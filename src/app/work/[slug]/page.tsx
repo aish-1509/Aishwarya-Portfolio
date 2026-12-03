@@ -187,11 +187,11 @@ export default async function CaseStudy({
 
       {/* Body — chapter rail + reading column */}
       <article className="section-tight">
-        <div className="container-wide grid gap-12 lg:grid-cols-12">
+        <div className="container-wide grid grid-cols-1 gap-12 lg:grid-cols-12">
           <aside className="hidden lg:col-span-3 lg:block">
             <CaseNav items={chapters} />
           </aside>
-          <div className="lg:col-span-8 lg:col-start-5">
+          <div className="min-w-0 lg:col-span-8 lg:col-start-5">
             <section id="problem" className="case-section">
               <h2 className="eyebrow mb-6">The problem</h2>
               <div className="flex flex-col gap-5">
