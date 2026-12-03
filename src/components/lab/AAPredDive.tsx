@@ -489,7 +489,7 @@ export function AAPredDive() {
       </AnimatePresence>
       {level === 3 && (
         <p className="lab-note">
-          Documented with the results: commands, hyperparameters and caveats. The work developed into the co-authored GEPBind manuscript (in progress),
+          Documented with the results: commands, hyperparameters and caveats. The work developed into the co-authored GEPBind manuscript submitted to ECCB 2026,
           which strengthened evaluation with antigen-cluster-aware splitting, an independent holdout and controlled ablations.
         </p>
       )}

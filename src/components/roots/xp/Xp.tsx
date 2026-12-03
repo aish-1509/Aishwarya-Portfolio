@@ -1,5 +1,7 @@
 "use client";
 
+import { useLatest } from "@/lib/useLatest";
+
 import { useCallback, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { ProvTag, type ProvKind } from "@/components/roots/home/Prov";
 
@@ -186,8 +188,7 @@ export function useDrag(handlers: {
   onMove: (p: { x: number; y: number; dx: number; dy: number }, e: RPointerEvent<Element>) => void;
   onEnd?: (e: RPointerEvent<Element>) => void;
 }) {
-  const h = useRef(handlers);
-  h.current = handlers;
+  const h = useLatest(handlers);
   const last = useRef<{ x: number; y: number } | null>(null);
   const at = (e: RPointerEvent<Element>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -199,18 +200,18 @@ export function useDrag(handlers: {
     const p = at(e);
     last.current = p;
     h.current.onStart?.(p, e);
-  }, []);
+  }, [h]);
   const onPointerMove = useCallback((e: RPointerEvent<Element>) => {
     if (!last.current) return;
     const p = at(e);
     const d = { dx: p.x - last.current.x, dy: p.y - last.current.y };
     last.current = p;
     h.current.onMove({ ...p, ...d }, e);
-  }, []);
+  }, [h]);
   const end = useCallback((e: RPointerEvent<Element>) => {
     if (!last.current) return;
     last.current = null;
     h.current.onEnd?.(e);
-  }, []);
+  }, [h]);
   return { onPointerDown, onPointerMove, onPointerUp: end, onPointerCancel: end };
 }

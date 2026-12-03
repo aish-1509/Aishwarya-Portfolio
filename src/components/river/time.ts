@@ -57,7 +57,7 @@ export function duration(c: Chapter, present: number): { short: string; long: st
   return c.end ? { short, long } : { short: `${short} so far`, long: `${long} so far` };
 }
 
-/** "Dec 2025 – Jul 2026", "Sep 2026 – now", "2022 – 2023" (the verified label when only years are known). */
+/** "Dec 2025 – Jun 2026", "Sep 2026 – now", "2022 – 2023" (the verified label when only years are known). */
 export function datesOf(c: Chapter) {
   if (precisionOf(c) === "year") return c.period;
   const a = monthLabel(month(c.start));
@@ -66,7 +66,7 @@ export function datesOf(c: Chapter) {
   return a === b ? a : `${a} – ${b}`;
 }
 
-/** The kicker on a card and its canvas: "Industry · Dec 2025 – Jul 2026", "Now · since Sep 2026". */
+/** The kicker on a card and its canvas: "Industry · Dec 2025 – Jun 2026", "Now · since Sep 2026". */
 export const kickerOf = (c: Chapter) => (c.now ? `Now · since ${monthLabel(month(c.start))}` : `${KIND[c.kind].label} · ${datesOf(c)}`);
 
 /** "2025–26", "2026–now", "2015–22". */

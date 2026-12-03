@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { ViewTransition } from "react";
 import Link from "next/link";
@@ -30,16 +31,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = projectBySlug(slug);
   if (!project) return {};
-  return {
-    title: project.shortTitle,
-    description: project.summary,
-    alternates: { canonical: `/work/${project.slug}` },
-    openGraph: {
-      title: `${project.shortTitle} — Aishwarya Anand`,
-      description: project.summary,
-      url: `/work/${project.slug}`,
-    },
-  };
+  return pageMetadata(`/work/${project.slug}`, project.shortTitle, project.summary);
 }
 
 /** Interactive explainers — each a labelled illustration of the idea, never the real data. */
@@ -141,6 +133,11 @@ export default async function CaseStudy({
             </ViewTransition>
           </h1>
           <p className="t-lead pretty mt-6 max-w-[56ch]">{project.tagline}</p>
+          <div className="mt-5 flex flex-wrap gap-5">
+            <a className="link" href="#results">Results</a>
+            <a className="link" href="#limits">Limitations</a>
+            {project.links?.map(link => <a className="link" key={link.href} href={link.href}>{link.label} ↗</a>)}
+          </div>
 
           <div className="mt-8 flex items-center gap-4">
             <CompanyLogo spec={logos[project.logoKey]} size={56} maxAspect={2.6} />

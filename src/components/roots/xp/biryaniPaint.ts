@@ -15,7 +15,6 @@ import {
   corianderLeaf,
   floret,
   fold,
-  ginger,
   grain,
   grainShadow,
   grainSprite,

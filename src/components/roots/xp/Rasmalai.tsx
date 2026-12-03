@@ -1,5 +1,7 @@
 "use client";
 
+import { useLatest } from "@/lib/useLatest";
+
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import { useAtlas } from "@/components/roots/atlas/state";
@@ -130,8 +132,7 @@ export function Rasmalai({ title, lead }: { title: string; lead: string }) {
   const real = !!o[KEY.real];
 
   const reached = soaked ? 7 : rabdiN === RABDI.length ? 6 : syrupDone ? 5 : shaped ? 4 : hung ? 3 : lemonN === 3 ? 2 : boiled ? 1 : 0;
-  const reachedRef = useRef(reached);
-  reachedRef.current = reached;
+  const reachedRef = useLatest(reached);
   const [step, setStep] = useState(0);
   const [prev, setPrev] = useState<number | null>(null);
   const restored = useRef(false);
@@ -139,7 +140,7 @@ export function Rasmalai({ title, lead }: { title: string; lead: string }) {
     if (restored.current) return;
     restored.current = true;
     later(() => setStep((s) => (s === 0 ? reachedRef.current : s)), 60);
-  }, [later]);
+  }, [later, reachedRef]);
 
   const [pick, setPick] = useState<PantryId | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
@@ -761,7 +762,7 @@ function ShotSplit({ n, fresh, stir, drag, onTap }: { n: number; fresh: string |
 }
 const CURD_FY = 0.37;
 
-function ShotStrain({ poured, rinsed, hung, fresh }: { poured: boolean; rinsed: boolean; hung: boolean; fresh: string | null }) {
+function ShotStrain({ poured, hung, fresh }: { poured: boolean; rinsed: boolean; hung: boolean; fresh: string | null }) {
   return (
     <g>
       {/* The bowl beneath, catching the whey. */}

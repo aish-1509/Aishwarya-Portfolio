@@ -134,12 +134,12 @@ section 6. Skills per role are in section 7.
 | EXP-augmentus-summary | Robotics software, 3D vision, CI/CD and developer tooling… | experience.ts:72-73 | SUM; ChapterView | Public (not itemised) | Preserved |
 | EXP-augmentus-tags | Robotics · 3D vision · CI/CD | experience.ts:74 | none | Public | Not rendered |
 | CAR-augmentus | Figure "3D": vision, robotics software and CI/CD tooling | career.ts:77-82 | FIG | Public | Expanded |
-| EXP-panasonic | Panasonic R&D Center Singapore · GenAI & LLM Evaluation Intern · Dec 2025 – Jul 2026 | experience.ts:77-88 | CH; `/work/llm-evaluation-panasonic` "See it in the career" link; chapter highlights = PRJ-llm-evaluation-panasonic-contribution | Public | Reorganized |
+| EXP-panasonic | Panasonic R&D Center Singapore · Generative AI Engineer Intern · Dec 2025 – Jun 2026 | experience.ts:77-88 | CH; `/work/llm-evaluation-panasonic` "See it in the career" link; chapter highlights = PRJ-llm-evaluation-panasonic-contribution | Public | Reorganized |
 | EXP-panasonic-summary | LLM evaluation framework, RAG by failure mode, efficient inference, YOLOv8 API, −35% peak GPU memory | experience.ts:89-90 | SUM | Public | Preserved |
 | EXP-panasonic-tags | LLM evaluation · RAG · FastAPI · GPU profiling | experience.ts:91 | none | Public | Not rendered |
 | CAR-panasonic | Figure "35%": lower peak GPU memory | career.ts:83-88 | FIG | Public | Expanded |
 | EXP-ccds-research | NTU College of Computing & Data Science · Undergraduate Research Assistant · Apr 2025 – Jun 2026 | experience.ts:94-105 | CH; `/work/aapred` career link; highlights = PRJ-aapred-contribution | Public | Reorganized |
-| EXP-ccds-research-summary | AAPred (graded A); GEPBind manuscript in progress | experience.ts:106-107 | SUM | Public (mentions PUB-gepbind) | Preserved |
+| EXP-ccds-research-summary | AAPred (graded A); GEPBind manuscript submitted to ECCB 2026 | experience.ts:106-107 | SUM | Public (mentions PUB-gepbind) | Preserved |
 | EXP-ccds-research-tags | Deep learning · Protein ML · Evaluation | experience.ts:108 | none | Public | Not rendered |
 | CAR-ccds-research | Figure "577": complexes, 10-fold GroupKFold by PDB identity | career.ts:89-95 | FIG | Public | Expanded |
 | EXP-misumi | Misumi Kaizen OÜ Group (NTU Venture) · Co-Lead, Student Project Team — LISA 1.0 · Aug – Dec 2025 | experience.ts:111-122 | CH; `/work/lisa-sales-ai` career link; `/experience` Leadership "LISA 1.0" tab (org, period) | Public | Reorganized |
@@ -171,7 +171,7 @@ EclipseScene). All roles are in Singapore, which the footer states on every rout
 | ID | Item | Source | Destination | Privacy | Status |
 |---|---|---|---|---|---|
 | EDU-ntu | Nanyang Technological University, Singapore · Bachelor of Computing (Honours), Computer Science | profile.ts:57-58 | `/about` LearningPath (reworded) and bio paragraph 1 (hardcoded); `/experience` Education "degree" layer, NTU chapter (CH); JSON-LD alumniOf (hardcoded name) | Public | Reorganized |
-| EDU-ntu-spec | Specialisation in Artificial Intelligence & Data Science | profile.ts:59 | `/about` LearningPath; `/experience` Education degree points, NTU chapter summary and highlights | Public | Reorganized |
+| EDU-ntu-spec | Specialisation in Artificial Intelligence | profile.ts:59 | `/about` LearningPath; `/experience` Education degree points, NTU chapter summary and highlights | Public | Reorganized |
 | EDU-ntu-period | 2022 – 2026 (2022-07 to 2026-08) | profile.ts:60, 63-64 | `/about` LearningPath; `/experience` Education, NTU chapter; timeline positions | Public | Preserved |
 | EDU-ntu-note | "Class of 2026" | profile.ts:61 | `/experience` Education degree points, NTU chapter summary, CAR-ntu caption (was on `/about` on 1 Nov) | Public | Reorganized |
 | EDU-nps | NPS International School, Singapore · International Baccalaureate Diploma Programme & IGCSE | profile.ts:69-70 | `/about` LearningPath; `/experience` Education IB and IGCSE layers, NPS chapter, Leadership "club" tab | Public | Reorganized |
@@ -182,12 +182,12 @@ EclipseScene). All roles are in Singapore, which the footer states on every rout
 | EDU-giis | Global Indian International School, Singapore · Kindergarten 1 & 2, then Primary School, Grades 1–6 · 2007 – 2015 · A+ in all academic subjects | profile.ts `primarySchool` | `/about` LearningPath stop 1; Experience list + river (two chapters); `/experience` Education Primary and Kindergarten layers; My story Foundations | Public | New (8 Nov 2026) |
 | EDU-giis-record | GIIS in full: 61 activities in nine groups (each with its count), skills as listed (Communication), five logos (GIIS lockup, stacked, swirl, Global Schools Group, Global Schools Foundation) | schools.ts `giis-primary`, `giis-kindergarten` | GIIS Primary chapter: "Everything I took part in" (count bars); both GIIS chapters: "The logos"; the swirl motif draws one point of light per activity | Public | New (8 Nov 2026) |
 | EDU-fyp | Final-year project: AAPred, 2025 – 2026 | about/page.tsx:73; career.ts:220-221; Education.tsx:28 | `/about` LearningPath stop 3; `/experience` Education "fyp" layer (AAPred summary, metrics, link), NTU chapter project link | Public | Expanded |
-| CAR-ntu | NTU chapter: composed summary, highlights, figure "2026" (Class of 2026, Nanyang Scholarship) | career.ts:152-162, 207-224 | CH (summary, highlights); FIG | Public | Reorganized |
+| CAR-ntu | NTU chapter: composed summary, highlights, figure "2026" (Class of 2026, MOE Tuition Grant) | career.ts:152-162, 207-224 | CH (summary, highlights); FIG | Public | Reorganized |
 | CAR-nps | NPS chapter: summary (IGCSE, IB at HL, founding, leading — "The years that got me into NTU"), highlights, figure "8 A*" ("and 3 A at IGCSE — then the IB Diploma…"), the full record | career.ts IDENTITY.nps, fromEducation | CH; FIG | Public | Expanded |
 | CAR-giis-primary | GIIS Primary chapter: Grades 1–6, figure "A+", facts (A+, 61 on the record, 6 language clubs), swirl motif | career.ts IDENTITY["giis-primary"], fromEducation | CH; FIG | Public | New (8 Nov 2026) |
 | CAR-giis-kindergarten | GIIS Kindergarten chapter (the pre-school): K1 & K2 from April 2007, figure "K1 · K2", blocks motif; the oldest chapter (1 of 16) | career.ts IDENTITY["giis-kindergarten"], fromEducation | CH; FIG | Public | New (8 Nov 2026) |
 
-Nanyang Scholarship and the A grade are in section 8. The Economics and Business Club is
+MOE Tuition Grant and the A grade are in section 8. The Economics and Business Club is
 LEAD-econ-club.
 
 ## 4. Leadership
@@ -233,7 +233,7 @@ closest is "Limitations & honesty".
 | PRJ-aapred-limitations | ~0.51 correlation framing; modest dataset; diagram conceptual | projects.ts:102-106 | `/work/aapred` | Public | Preserved |
 | PRJ-aapred-tech | PyTorch, ESM-2 (650M), GatedGCN, Mamba, Cross-attention, GroupKFold, SAbDab | projects.ts:53-61 | `/work/aapred` stack chips; JSON-LD; ⌘K keywords | Public | Preserved |
 | PRJ-aapred-demo | "Why the split matters" LeakageDemo (toy data, labelled) | work/[slug]/page.tsx:47-51; LeakageDemo.tsx | `/work/aapred#explore` | Public | Expanded |
-| PRJ-llm-evaluation-panasonic | LLM Evaluation: titles, tagline, Panasonic, intern, Dec 2025 – Jul 2026, AI Evaluation, summary | projects.ts:109-122 | `/` deck card, universe; `/work` card; `/work/llm-evaluation-panasonic` header, meta, JSON-LD; `/experience` Panasonic chapter link [W]; ⌘K | Public | Preserved |
+| PRJ-llm-evaluation-panasonic | LLM Evaluation: titles, tagline, Panasonic, intern, Dec 2025 – Jun 2026, AI Evaluation, summary | projects.ts:109-122 | `/` deck card, universe; `/work` card; `/work/llm-evaluation-panasonic` header, meta, JSON-LD; `/experience` Panasonic chapter link [W]; ⌘K | Public | Preserved |
 | PRJ-llm-evaluation-panasonic-problem | Model choice as an evaluation problem | projects.ts:129-131 | `/work/llm-evaluation-panasonic` | Public | Preserved |
 | PRJ-llm-evaluation-panasonic-contribution | 4 bullets: framework; RAG; SlimInfer/CODI/Qualcomm; YOLOv8 API, −35% | projects.ts:132-137 | case page; `/experience` Panasonic highlights | Public | Preserved |
 | PRJ-llm-evaluation-panasonic-approach | "Evaluation as a framework…"; "Failure modes, separated" | projects.ts:138-151 | case page | Public | Preserved |
@@ -245,10 +245,10 @@ closest is "Limitations & honesty".
 | PRJ-llm-evaluation-panasonic-demo | "Why tail latency, not the average" PercentileDemo (illustrative) | work/[slug]/page.tsx:52-56; PercentileDemo.tsx | `/work/llm-evaluation-panasonic#explore` | Public | Expanded |
 | PRJ-production-ocr | Production OCR: titles, tagline, Inspiraz, intern, Dec 2024 – Feb 2025, Computer Vision, summary | projects.ts:167-180 | `/` deck card, universe; `/work` card; case page header, meta, JSON-LD; `/experience` Inspiraz chapter link [W]; ⌘K | Public | Preserved |
 | PRJ-production-ocr-problem | Manual label checks on a live line | projects.ts:187-189 | case page | Public | Preserved |
-| PRJ-production-ocr-contribution | 4 bullets incl. 6,444 images, 43 classes, mAP50 0.973; 99.8%; −50%; −40% | projects.ts:190-195 | case page; `/experience` Inspiraz highlights | Uncertain (single-source figures, CONTENT_VERIFICATION.md:38, 102) | Preserved |
+| PRJ-production-ocr-contribution | 4 bullets incl. 6,444 images, 43 classes, character detection; 99.8%; −50%; −40% | projects.ts:190-195 | case page; `/experience` Inspiraz highlights | Uncertain (single-source figures, CONTENT_VERIFICATION.md:38, 102) | Preserved |
 | PRJ-production-ocr-approach | "Every character is its own class" (43 classes); "Let the errors lead" | projects.ts:196-209 | case page | Uncertain (43 classes) | Preserved |
-| PRJ-production-ocr-arch | "The pipeline": 6,444 images, mAP50 0.973, live line 99.8% | architectures.ts:134-176 | case page exploded diagram | Uncertain (single source) | Expanded |
-| PRJ-production-ocr-evaluation | mAP50 0.973 during training; per-class breakdown | projects.ts:210-213 | case page | Uncertain (single source) | Preserved |
+| PRJ-production-ocr-arch | "The pipeline": 6,444 images, character detection, live line 99.8% | architectures.ts:134-176 | case page exploded diagram | Uncertain (single source) | Expanded |
+| PRJ-production-ocr-evaluation | Per-class validation during training; per-class breakdown | projects.ts:210-213 | case page | Uncertain (single source) | Preserved |
 | PRJ-production-ocr-results | 99.8% on the live line; −50% inspection, −40% iteration | projects.ts:214-217 | case page | Public | Preserved |
 | PRJ-production-ocr-limitations | Internship figures; cover is conceptual | projects.ts:218-221 | case page | Public | Preserved |
 | PRJ-production-ocr-tech | YOLOv8, PyTorch, OCR, GAN augmentation, per-class error analysis | projects.ts:181 | case page chips; JSON-LD; ⌘K | Public | Preserved |
@@ -306,7 +306,7 @@ CareerIndex). Impact metrics render only in `/` #evidence. Chapter facts render 
 | PRJ-llm-evaluation-panasonic-metric-2 | P50/P95/P99 latency measured | projects.ts:126 | same | Public | Preserved |
 | PRJ-llm-evaluation-panasonic-metric-3 | 35% lower peak GPU memory | projects.ts:127 | same | Public | Preserved |
 | PRJ-production-ocr-metric-1 | 99.8% character accuracy on printed labels | projects.ts:183 | `/` deck; case page; `/experience` Inspiraz facts | Public | Preserved |
-| PRJ-production-ocr-metric-2 | 0.973 mAP50 across 43 character classes | projects.ts:184 | same | Uncertain (single source, CONTENT_VERIFICATION.md:38, 102) | Preserved |
+| PRJ-production-ocr-metric-2 | character detection across 43 character classes | projects.ts:184 | same | Uncertain (single source, CONTENT_VERIFICATION.md:38, 102) | Preserved |
 | PRJ-production-ocr-metric-3 | 50% less manual inspection time | projects.ts:185 | same | Public | Preserved |
 | PRJ-climate-risk-dashboard-metric-1 | React + Rails: full-stack delivery | projects.ts:239 | case page; `/experience` EOS facts | Public | Preserved |
 | PRJ-climate-risk-dashboard-metric-2 | Docker Compose: dev/prod parity | projects.ts:240 | same | Public (not itemised) | Preserved |
@@ -330,7 +330,7 @@ CareerIndex). Impact metrics render only in `/` #evidence. Chapter facts render 
 | CAR-scds-fact-2 | TOP 2025: Head of Safety | career.ts:139 | `/experience` chapter facts | Public | Expanded |
 | CAR-ccds-orientation-fact-1 | 30+ group leaders & facilitators led | career.ts:148 | `/experience` chapter facts | Public | Expanded |
 | CAR-ccds-orientation-fact-2 | 150+ participants | career.ts:149 | `/experience` chapter facts | Public | Expanded |
-| CAR-ntu-fact-1 | Nanyang: Scholarship | career.ts:158 | `/experience` chapter facts | Public | Expanded |
+| CAR-ntu-fact-1 | MOE Tuition Grant | career.ts:158 | `/experience` chapter facts | Public | Expanded |
 | CAR-ntu-fact-2 | AI & DS: specialisation | career.ts:159 | `/experience` chapter facts | Public | Expanded |
 | CAR-ntu-fact-3 | A: final-year project (AAPred) | career.ts:160 | `/experience` chapter facts | Public | Expanded |
 | CAR-nps-fact-1 | 8 A* · 3 A: IGCSE results | career.ts IDENTITY.nps | chapter facts | Public | Expanded |
@@ -425,8 +425,8 @@ profile.ts:2-3).
 
 | ID | Item | Source | Destination | Privacy | Status |
 |---|---|---|---|---|---|
-| PUB-gepbind | Co-authored GEPBind manuscript (in progress): investigation + software; antigen-cluster-aware splitting, holdout, ablations | projects.ts:74; experience.ts:107; profile.ts:143; principles.ts:40; hardcoded roles.ts:33, AAPredDive.tsx:492 | `/work/aapred` contribution; `/experience` CCDS research summary and highlights; `/` Narrative "02 Research", the opening index's "AI/LLM Researcher" line (the name's own AAPred line omits it), ProofLab dive note and through-line evidence [I] | Uncertain (keep "in progress" until confirmed; the résumés word it differently: CONTENT_VERIFICATION.md:27, 94-95) | Preserved |
-| AWD-nanyang | Nanyang Scholarship | profile.ts:62 | `/about` LearningPath; `/experience` Education degree layer, NTU chapter summary, highlights, fact, caption | Public (both résumés; not on LinkedIn export) | Reorganized |
+| PUB-gepbind | Co-authored GEPBind manuscript submitted to ECCB 2026: investigation + software; antigen-cluster-aware splitting, holdout, ablations | projects.ts:74; experience.ts:107; profile.ts:143; principles.ts:40; hardcoded roles.ts:33, AAPredDive.tsx:492 | `/work/aapred` contribution; `/experience` CCDS research summary and highlights; `/` Narrative "02 Research", the opening index's "AI/LLM Researcher" line (the name's own AAPred line omits it), ProofLab dive note and through-line evidence [I] | Uncertain (keep "in progress" until confirmed; the résumés word it differently: CONTENT_VERIFICATION.md:27, 94-95) | Preserved |
+| EDU-moe-grant | MOE Tuition Grant | profile.ts:62 | `/about` LearningPath; `/experience` Education degree layer, NTU chapter summary, highlights, fact, caption | Public (both résumés; not on LinkedIn export) | Reorganized |
 | AWD-fyp-grade | AAPred graded A | projects.ts:52, 100; experience.ts:107; career.ts:94, 160, 221 | `/about` LearningPath fact and heading ("From the IB to an A-graded thesis."), bio evidence note; `/` deck card; `/work/aapred` results; `/experience` Education fyp layer, NTU and CCDS chapters | Public | Preserved |
 
 No other publications, awards or certifications exist in the content (CONTENT_VERIFICATION.md:123:

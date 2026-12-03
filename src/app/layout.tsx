@@ -1,15 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import "./globals.css";
 import "./nav.css";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
-import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { HashLinks } from "@/components/layout/HashLinks";
 import { Spotlight } from "@/components/motion/Spotlight";
-import { Cursor } from "@/components/fx/Cursor";
 import { Toaster } from "@/components/fx/Toaster";
-import { EasterEgg } from "@/components/fx/EasterEgg";
 import { ThreadLine } from "@/components/fx/ThreadLine";
 import { CommandPalette } from "@/components/layout/CommandPalette";
 import { deepLinkInitScript, introInitScript, modeInitScript, themeInitScript } from "@/lib/init-scripts";
@@ -101,19 +99,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <ThemeProvider>
-          <SmoothScroll />
+
           <HashLinks />
           <Spotlight />
-          <Cursor />
+
           <a href="#main" className="skip-link">
             Skip to content
           </a>
           <Nav />
+          <noscript><nav className="no-script-links" aria-label="Pages"><Link href="/">Home</Link><Link href="/work">Work</Link><Link href="/experience">Experience</Link><Link href="/about">About</Link><Link href="/story">Story</Link><Link href="/contact">Contact</Link></nav></noscript>
           <main id="main">{children}</main>
           <Footer />
           <CommandPalette />
           <Toaster />
-          <EasterEgg />
+
           <ThreadLine />
         </ThemeProvider>
       </body>

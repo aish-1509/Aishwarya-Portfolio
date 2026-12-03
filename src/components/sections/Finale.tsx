@@ -18,11 +18,14 @@ import { useEnhancedMotion } from "@/lib/useEnhancedMotion";
  */
 export function Finale() {
   const enhanced = useEnhancedMotion();
-  const copy = () =>
-    navigator.clipboard?.writeText(profile.links.email).then(
-      () => toast("Email copied — talk soon"),
-      () => toast(profile.links.email),
-    );
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.links.email);
+      toast("Email address copied");
+    } catch {
+      toast(profile.links.email);
+    }
+  };
 
   return (
     <section id="contact" data-section="Contact" className="inverse finale relative overflow-hidden" aria-labelledby="finale-title">

@@ -38,7 +38,7 @@ type Layer = {
 /** Top of the stack first — the most recent layer of learning; kindergarten at the foot. */
 const LAYERS: Layer[] = [
   { id: "fyp", face: "AAPred", sub: "Final-year project · graded A", title: "Final-year project — AAPred", where: uni.school, color: "#e07bff", marks: ["ccds"] },
-  { id: "degree", face: "BComp (Hons) · CS", sub: "AI & Data Science · Nanyang Scholarship", title: uni.degree, where: uni.school, when: uni.period, color: "#ef4a54", marks: ["ntu"], chapter: "ntu" },
+  { id: "degree", face: "BComp (Hons) · CS", sub: "Artificial Intelligence · MOE Tuition Grant", title: uni.degree, where: uni.school, when: uni.period, color: "#ef4a54", marks: ["ntu"], chapter: "ntu" },
   { id: "ib", face: "IB Diploma", sub: "Maths AA · Physics · Economics at HL", title: "International Baccalaureate Diploma Programme", where: school.name, when: school.period, color: "#ffb340", marks: ["npsWordmark"], chapter: "nps" },
   { id: "igcse", face: "IGCSE", sub: `${stars} A* · ${grades.length - stars} A`, title: "IGCSE", where: school.name, when: school.period, color: "#ff8a4c", marks: ["npsWordmark"], chapter: "nps" },
   { id: "primary", face: "Primary · GIIS", sub: "Grades 1–6 · A+ in all academic subjects", title: "Primary School, Grades 1–6", where: giis.name, when: giis.primary.period, color: "#2bb8f2", marks: ["giisLockup", "gsg", "gsf"], chapter: "giis-primary" },
@@ -77,7 +77,7 @@ function Slab({ layer, i, gap, lift, selected, onSelect }: { layer: Layer; i: nu
 function Detail({ layer }: { layer: Layer }) {
   return (
     <div className="edu-detail">
-      <p className="edu-kicker" style={{ color: layer.color }}>
+      <p className="edu-kicker" style={{ color: "var(--fg-muted)" }}>
         {layer.where}
         {layer.when ? ` · ${layer.when}` : ""}
       </p>
@@ -141,7 +141,7 @@ function Detail({ layer }: { layer: Layer }) {
       {layer.id === "degree" && (
         <ul className="edu-points">
           <li>{uni.specialisation}</li>
-          <li>{uni.scholarship}</li>
+          <li>{uni.tuitionGrant}</li>
           <li>{uni.note}</li>
         </ul>
       )}

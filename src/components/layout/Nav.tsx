@@ -16,6 +16,7 @@ const NAV_LINKS = [
   { href: "/work", label: "Work" },
   { href: "/about", label: "About" },
   { href: "/experience", label: "Experience" },
+  { href: "/story", label: "Story" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -180,14 +181,14 @@ export function Nav() {
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <header className="nv" data-scrolled={scrolled || undefined}>
+    <header className="nv" data-home={pathname === "/" || undefined} data-scrolled={scrolled || undefined}>
       <nav className="container-wide nv-row" aria-label="Primary">
         <div className="nv-brand-wrap">
           <Link href="/" className="nv-brand" aria-label="Aishwarya Anand — home">
             <span className="nv-mark" aria-hidden />
             <span>Aishwarya&nbsp;Anand</span>
           </Link>
-          {(pathname === "/" || pathname === "/story") && <SectionIndicator key={pathname} />}
+          {pathname === "/story" && <SectionIndicator key={pathname} />}
         </div>
 
         <div className="nv-island" onPointerLeave={() => setHover(null)}>

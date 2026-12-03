@@ -14,7 +14,7 @@ export const profile = {
   roles: ["AI/ML Evaluation Engineer", "Data Scientist", "AI/LLM Researcher"], // the third in her own wording (7 Nov)
   tagline: "Engineering intelligence. Designing trust.",
   location: "Singapore",
-  availability: "Based in Singapore",
+  availability: "Open to full-time AI/ML engineering, LLM evaluation and data science roles",
 
   heroSub:
     "I build and evaluate AI systems with one question in front: do they actually work? Measured honestly, tested for failure, reproducible enough to decide on.",
@@ -47,6 +47,7 @@ export const profile = {
   ],
 
   links: {
+    resume: "/Aishwarya-Anand-Resume.pdf",
     linkedin: "https://www.linkedin.com/in/aishwarya-anand-b963661b3/",
     github: "https://github.com/aish-1509",
     email: "aishwaryaanand15@gmail.com", // on public LinkedIn contact card — confirm before deploy
@@ -56,12 +57,12 @@ export const profile = {
   education: {
     school: "Nanyang Technological University, Singapore",
     degree: "Bachelor of Computing (Honours), Computer Science",
-    specialisation: "Specialisation in Artificial Intelligence & Data Science",
+    specialisation: "Specialisation in Artificial Intelligence",
     period: "2022 – 2026",
-    note: "Class of 2026",
-    scholarship: "Nanyang Scholarship", // both résumés
+    note: "Graduated July 2026",
+    tuitionGrant: "MOE Tuition Grant",
     start: "2022-07", // career-map positioning (LinkedIn education dates)
-    end: "2026-08",
+    end: "2026-07",
   },
 
   // Secondary school — résumés + LinkedIn agree on programme and years. IGCSE: 8 A* and 3 A, from her own
@@ -150,14 +151,14 @@ export const profile = {
       id: "foundations",
       kicker: "01 — Foundations",
       title: "The schools that shaped me — then a degree built around AI.",
-      body: "Kindergarten and primary at GIIS, then IGCSE (8 A*) and the IB Diploma at NPS International, where I founded a club and a tutoring service — and on to Honours in Computer Science at NTU, on a Nanyang Scholarship.",
+      body: "Kindergarten and primary at GIIS, then IGCSE (8 A*) and the IB Diploma at NPS International, where I founded a club and a tutoring service — and on to Honours in Computer Science at NTU, with the MOE Tuition Grant.",
       logos: ["giis", "nps", "ntu", "ccds"],
     },
     {
       id: "research",
       kicker: "02 — Research",
       title: "Asking whether a model really generalises.",
-      body: "Antibody–antigen binding affinity with protein language models, structural graphs and leakage-aware evaluation — alongside climate-risk and national food research. Co-author on the GEPBind manuscript (in progress).",
+      body: "Antibody–antigen binding affinity with protein language models, structural graphs and leakage-aware evaluation — alongside climate-risk and national food research. Co-author on the GEPBind manuscript submitted to ECCB 2026.",
       logos: ["ccds", "eos", "sfa"],
     },
     {

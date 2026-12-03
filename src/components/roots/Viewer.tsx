@@ -82,7 +82,7 @@ export function PhotoButton({
       data-cursor="View"
       aria-label={`View larger: ${caption}`}
     >
-      <Image src={ph.src} alt={ph.alt} fill placeholder="blur" quality={80} sizes={sizes} priority={priority} style={{ objectFit: "cover", objectPosition: position }} />
+      <Image src={ph.src} alt={ph.alt} fill placeholder="blur" quality={75} sizes={sizes} priority={priority} style={{ objectFit: "cover", objectPosition: position }} />
     </button>
   );
 }
@@ -182,7 +182,7 @@ function Viewer({
       onClick={closeOnBackdrop}
     >
       <div key={p.id} className="r-view-stage" onClick={closeOnBackdrop}>
-        <Image src={ph.src} alt={ph.alt} fill quality={86} sizes="100vw" style={{ objectFit: "contain" }} />
+        <Image src={ph.src} alt={ph.alt} fill quality={75} sizes="100vw" style={{ objectFit: "contain" }} />
       </div>
       <div className="r-view-bar">
         <div className="r-view-text">

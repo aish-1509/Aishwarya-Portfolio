@@ -33,7 +33,7 @@ export function RootsHero({ children }: { children: ReactNode }) {
   return (
     <section ref={ref} className="r-hero" onPointerMove={onMove} onPointerLeave={() => ref.current?.removeAttribute("data-lit")} aria-labelledby="r-title">
       <motion.div className="r-hero-img" style={enhanced ? { y, scale } : undefined}>
-        <Image src={photo.src} alt={photo.alt} fill priority placeholder="blur" quality={80} sizes="100vw" style={{ objectFit: "cover", objectPosition: "50% 58%" }} />
+        <Image src={photo.src} alt={photo.alt} fill priority placeholder="blur" quality={75} sizes="100vw" style={{ objectFit: "cover", objectPosition: "50% 58%" }} />
       </motion.div>
       <div className="r-hero-veil" aria-hidden />
       <motion.div className="r-hero-night" aria-hidden style={enhanced ? { opacity: night } : undefined} />

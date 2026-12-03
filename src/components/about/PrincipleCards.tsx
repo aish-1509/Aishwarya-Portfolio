@@ -52,18 +52,26 @@ export function PrincipleCards({ items }: { items: Principle[] }) {
               animate={{ rotateY: on ? 180 : 0 }}
               transition={{ type: "spring", stiffness: 120, damping: 16, mass: 0.9 }}
             >
-              <div className="flip-face bento-card spotlight" aria-hidden={on}>
+              <div className="flip-face bento-card spotlight" aria-hidden={on} inert={on}>
                 <span className="text-[1.1rem] font-semibold tabular-nums" style={{ color: "var(--accent)" }}>{p.k}</span>
                 <h3 className="bento-title mt-3">{p.t}</h3>
                 <p className="case-text mt-3">{p.d}</p>
-                <button type="button" className="hint-chip mt-auto self-start" onClick={() => toggle(p.k)} aria-expanded={on} data-cursor="Turn">
+                <button type="button" className="hint-chip mt-auto self-start" onClick={(event) => {
+                    const card = event.currentTarget.closest(".flip");
+                    toggle(p.k);
+                    requestAnimationFrame(() => card?.querySelector<HTMLButtonElement>(".flip-face:not([inert]) button")?.focus({ preventScroll: true }));
+                  }} aria-expanded={on} data-cursor="Turn">
                   See it in practice
                 </button>
               </div>
-              <div className="flip-face flip-back inverse" aria-hidden={!on} style={{ background: `hsl(${210 + i * 28} 60% 14%)` }}>
+              <div className="flip-face flip-back inverse" aria-hidden={!on} inert={!on} style={{ background: `hsl(${210 + i * 28} 60% 14%)` }}>
                 <span className="annot-label">In practice · {p.source}</span>
                 <p className="mt-3 text-[clamp(1.15rem,1.6vw,1.45rem)] leading-[1.45] pretty">{p.example}</p>
-                <button type="button" className="hint-chip mt-auto self-start" onClick={() => toggle(p.k)} aria-label={`Back to: ${p.t}`} style={{ color: "#f5f5f7" }}>
+                <button type="button" className="hint-chip mt-auto self-start" onClick={(event) => {
+                    const card = event.currentTarget.closest(".flip");
+                    toggle(p.k);
+                    requestAnimationFrame(() => card?.querySelector<HTMLButtonElement>(".flip-face:not([inert]) button")?.focus({ preventScroll: true }));
+                  }} aria-label={`Back to: ${p.t}`} style={{ color: "#f5f5f7" }}>
                   <RotateCcw size={14} aria-hidden /> Back
                 </button>
               </div>

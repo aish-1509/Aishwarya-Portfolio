@@ -258,6 +258,17 @@ const PHOTOS: ViewItem[] = (["blr-tree-bloom", "blr-tree-bloom-2", "blr-tree-blo
 type Petal = { x: number; y: number; vx: number; vy: number; rot: number; vr: number; f: number; vf: number; s: number; c: string; land: number; ph: number; vt: number };
 type Landed = { x: number; y: number; s: number; rot: number; c: string };
 
+const petalPath = (g: CanvasRenderingContext2D, s: number, flip: number, c: string) => {
+  g.fillStyle = c;
+  g.beginPath();
+  g.ellipse(0, 0, s * Math.max(0.18, Math.abs(flip)), s * 0.62, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "rgba(255, 214, 236, 0.35)";
+  g.beginPath();
+  g.ellipse(-s * 0.18 * flip, -s * 0.12, s * 0.32 * Math.max(0.18, Math.abs(flip)), s * 0.22, 0, 0, Math.PI * 2);
+  g.fill();
+};
+
 export function FloweringAvenue() {
   const a = useAtlas();
   const enhanced = useEnhancedMotion();
@@ -290,6 +301,27 @@ export function FloweringAvenue() {
     a.explore("flowering-avenue");
   }, [a]);
 
+  const stamp = useCallback((p: Landed) => {
+    const g = ground.current?.getContext("2d");
+    if (!g) return;
+    const { k, ox, oy, dpr } = map.current;
+    g.save();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.translate(ox + p.x * k, oy + p.y * k);
+    g.rotate(p.rot);
+    g.scale(k, k * 0.55);
+    g.globalAlpha = 0.9;
+    petalPath(g, p.s, 1, p.c);
+    g.restore();
+  }, []);
+  const redrawGround = useCallback(() => {
+    const c = ground.current;
+    const g = c?.getContext("2d");
+    if (!c || !g) return;
+    g.clearRect(0, 0, c.width, c.height);
+    landed.current.forEach(stamp);
+  }, [stamp]);
+
   // The drawing's units → the stage's pixels (the SVG is "slice"-fitted, so read it from the SVG itself).
   const measure = useCallback(() => {
     const svg = mainSvg.current;
@@ -306,40 +338,7 @@ export function FloweringAvenue() {
       c.height = Math.round(r.height * dpr);
     }
     redrawGround();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const petalPath = (g: CanvasRenderingContext2D, s: number, flip: number, c: string) => {
-    g.fillStyle = c;
-    g.beginPath();
-    g.ellipse(0, 0, s * Math.max(0.18, Math.abs(flip)), s * 0.62, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = "rgba(255, 214, 236, 0.35)";
-    g.beginPath();
-    g.ellipse(-s * 0.18 * flip, -s * 0.12, s * 0.32 * Math.max(0.18, Math.abs(flip)), s * 0.22, 0, 0, Math.PI * 2);
-    g.fill();
-  };
-
-  function stamp(p: Landed) {
-    const g = ground.current?.getContext("2d");
-    if (!g) return;
-    const { k, ox, oy, dpr } = map.current;
-    g.save();
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.translate(ox + p.x * k, oy + p.y * k);
-    g.rotate(p.rot);
-    g.scale(k, k * 0.55);
-    g.globalAlpha = 0.9;
-    petalPath(g, p.s, 1, p.c);
-    g.restore();
-  }
-  function redrawGround() {
-    const c = ground.current;
-    const g = c?.getContext("2d");
-    if (!c || !g) return;
-    g.clearRect(0, 0, c.width, c.height);
-    landed.current.forEach(stamp);
-  }
+  }, [redrawGround]);
 
   const spawn = useCallback((i: number) => {
     const c = MAIN_CL[i];
@@ -365,7 +364,7 @@ export function FloweringAvenue() {
   }, []);
 
   // One loop for the swaying clusters and the falling petals; it sleeps when nothing moves.
-  const tick = useCallback((now: number) => {
+  const tick = useCallback(function animate(now: number) {
     const dt = Math.min(1 / 30, (now - (last.current || now)) / 1000);
     last.current = now;
     let moving = false;
@@ -421,8 +420,8 @@ export function FloweringAvenue() {
       }
       if (ps.length) moving = true;
     }
-    raf.current = moving ? requestAnimationFrame(tick) : 0;
-  }, []);
+    raf.current = moving ? requestAnimationFrame(animate) : 0;
+  }, [redrawGround, stamp]);
   const wake = useCallback(() => {
     if (!raf.current) {
       last.current = 0;

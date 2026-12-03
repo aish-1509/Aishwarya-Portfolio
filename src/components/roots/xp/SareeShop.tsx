@@ -1,6 +1,8 @@
 "use client";
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from "react";
+import { useLatest } from "@/lib/useLatest";
+
+import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { useAtlas } from "@/components/roots/atlas/state";
 import { chime } from "@/components/roots/home/sound";
 import { PhotoButton, PhotoSet, type ViewItem } from "@/components/roots/Viewer";
@@ -535,11 +537,11 @@ export function SareeShop() {
     if (r?.ok) r.draw(q, L, loupe, at === 4 ? 0.6 : at === 3 || at === 5 ? 0.25 : 0);
     else if (glFailed && canvas.current && s) drawFlat(canvas.current, s, q);
   }, [pose, weave, lensBox, at, glFailed, s]);
-  const paintRef = useRef(paint);
-  paintRef.current = paint;
+  const paintRef = useLatest(paint);
 
+  const sar = useLatest(s);
   const tick = useCallback(
-    (now: number) => {
+    function animate(now: number) {
       const S = sim.current;
       const dt = Math.min(1 / 30, Math.max(0, (now - (last.current || now)) / 1000)) || 1 / 60;
       last.current = now;
@@ -547,8 +549,14 @@ export function SareeShop() {
       const w0 = S.drag ? 13 : 2.9 + 1.1 * (1 - wt);
       S.v += (w0 * w0 * (S.pT - S.p) - 2 * w0 * S.v) * dt;
       S.p += S.v * dt;
-      if (S.p < 0) (S.p = 0), (S.v = Math.max(0, S.v));
-      if (S.p > 1) (S.p = 1), (S.v = Math.min(0, S.v));
+      if (S.p < 0) {
+        S.p = 0;
+        S.v = Math.max(0, S.v);
+      }
+      if (S.p > 1) {
+        S.p = 1;
+        S.v = Math.min(0, S.v);
+      }
       const speed = Math.abs(S.v) * CLOTH.L;
       const liftT = Math.min(0.085, speed * (0.042 + 0.04 * (1 - wt)));
       const wl = 6.4 - 1.6 * (1 - wt);
@@ -579,17 +587,15 @@ export function SareeShop() {
         S.wave > 0 ||
         Math.abs(S.lxT - S.lx) > 0.001 ||
         Math.abs(S.lyT - S.ly) > 0.001;
-      if (busy && visible.current) raf.current = requestAnimationFrame(tick);
+      if (busy && visible.current) raf.current = requestAnimationFrame(animate);
       else {
         raf.current = 0;
         last.current = 0;
         if (!busy) S.ripple = 0;
       }
     },
-    [],
+    [paintRef, sar],
   );
-  const sar = useRef<Saree | null>(s);
-  sar.current = s;
   /** Set things moving (or, with reduced motion, straight to where they're going, and draw once). */
   const run = useCallback(() => {
     const S = sim.current;
@@ -606,7 +612,7 @@ export function SareeShop() {
       return;
     }
     if (!raf.current) raf.current = requestAnimationFrame(tick);
-  }, [enhanced, tick]);
+  }, [enhanced, paintRef, tick]);
 
   /* --------------------------------------------------------------- the renderer's life */
   useEffect(() => {
@@ -646,7 +652,7 @@ export function SareeShop() {
       r.dispose();
       gl.current = null;
     };
-  }, [hydrated, low]);
+  }, [hydrated, low, paintRef]);
 
   // The chosen saree's textures, and its picture for the drape.
   useEffect(() => {
@@ -658,7 +664,7 @@ export function SareeShop() {
     return () => {
       live = false;
     };
-  }, [hydrated, s]);
+  }, [hydrated, paintRef, s]);
   useEffect(() => {
     if (!hydrated || !cmp) return;
     let live = true;
@@ -670,7 +676,7 @@ export function SareeShop() {
   // Redraw when the step changes (the lens comes and goes, the shop dims for the drape).
   useEffect(() => {
     paintRef.current();
-  }, [at, region, s, url]);
+  }, [at, paintRef, region, s, url]);
 
   /* --------------------------------------------------------------- what you can do */
   const resetCloth = () => {

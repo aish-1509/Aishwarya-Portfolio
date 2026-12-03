@@ -78,9 +78,7 @@ export function Footer() {
           <p className="shrink-0">© <Year /> Aishwarya Anand. Designed &amp; built from scratch.</p>
           <p className="pretty max-w-[78ch] md:text-right">
             Company, school and club names and logos are trademarks of their respective owners,
-            shown only to identify where I&apos;ve studied, worked and volunteered. Apple and the Apple
-            logo are trademarks of Apple Inc. A personal site — not affiliated with, sponsored or
-            endorsed by any of them.
+            shown only to identify where I&apos;ve studied, worked and volunteered. This is my personal portfolio.
           </p>
         </div>
       </div>

@@ -30,7 +30,7 @@ npx tsc --noEmit   # typecheck
 ```
 src/
   app/                      # routes (App Router)
-    page.tsx                # homepage with intro, overview, and contact
+    page.tsx                # recruiter introduction, résumé and featured work
     story/ roots/ about/ work/ work/[slug]/ experience/ contact/
     not-found.tsx  sitemap.ts  robots.ts  opengraph-image.tsx (portrait share card)
     layout.tsx  globals.css  # root layout + design tokens
@@ -38,8 +38,8 @@ src/
   components/
     layout/   # Nav, Footer, PageHeader
     sections/ # Hero, LogoMarquee, Manifesto, SelectedWork, ResearchShowcase, Impact,
-              # Foundations, Narrative, AppleChapter (+ EclipseScene), ContactCTA
-    river/    # The Living Career River (homepage): store (one source of truth), time (scales, lanes,
+              # Foundations, Narrative, ContactCTA
+    river/    # The Living Career River (Story): store (one source of truth), time (scales, lanes,
               # lens), Gallery, Timeline, ChapterCanvas, CareerRiver — styles in src/app/river.css
     projects/ # ProjectCard
     motion/   # Reveal (progressive-enhancement scroll reveal)
@@ -65,19 +65,8 @@ the components:
 - `experience.ts` — the career timeline, split into work and leadership (the Apple entry is
   intentionally employer/title/location/dates only).
 - `logos.ts` — every organisation, its real logo (`art`) and the marquee rows.
-- `media.ts` — every image import: portrait, logo artwork (tile background, fit, padding) and
-  the Apple artwork. How to add one is in `docs/IMAGE_MANIFEST.md`.
-
-## Apple artwork switch
-
-Apple's logo and event artwork appear in the hero badge, the "06 — Now" chapter, the "Apple
-at 50" gallery, the Experience "Now" card and the logo marquee. Apple's trademark guidelines
-restrict use of its logo, so **review before deploying publicly**
-. Turning it off is one line in `src/lib/site.ts`:
-
-```ts
-features: { appleArtwork: false }
-```
+- `media.ts` — portrait and organisation artwork. The current Apple contract uses a text label and a neutral monogram.
+- The public résumé is served at `/Aishwarya-Anand-Resume.pdf`. It preserves the applicant's supplied résumé, with personal phone information removed and the Apple description limited to the public summary.
 
 ## Testing
 
@@ -85,7 +74,7 @@ With the app running (`npm start` on a port), point the scripts at it:
 
 ```bash
 BASE=http://localhost:3100 node scripts/shots.mjs         # full-page screenshots to /tmp/shots + audit
-BASE=http://localhost:3100 node scripts/interactions.mjs  # 16 interaction assertions
+BASE=http://localhost:3100 node scripts/interactions.mjs  # recruiter and keyboard checks
 ```
 
 Inside the Claude Code sandbox (no ports), use the in-process harness instead — `scripts/qa/README.md`;

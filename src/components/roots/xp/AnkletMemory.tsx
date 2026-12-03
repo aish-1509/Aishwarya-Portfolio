@@ -118,7 +118,7 @@ export function AnkletMemory() {
         <figure className="am-photo">
           {/* The photograph itself is a second way in for the pointer; the button beside it is the real one. */}
           <div ref={frame} className="am-frame" data-hidden={film ? "" : undefined} onClick={play}>
-            <Image src={ph.src} alt={ph.alt} fill placeholder="blur" quality={85} sizes={SIZES} style={{ objectFit: "cover" }} />
+            <Image src={ph.src} alt={ph.alt} fill placeholder="blur" quality={75} sizes={SIZES} style={{ objectFit: "cover" }} />
           </div>
           <figcaption className="am-cap">
             <ProvTag kind="photo" />
@@ -222,7 +222,6 @@ function Film({ from, open, onDone }: { from: RefObject<HTMLDivElement | null>; 
     if (r && r.width > 0) setStart({ x: r.left, y: r.top, w: r.width, h: r.height });
     setPhase("exit");
     later(enhanced ? 1150 : 600, onDone);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enhanced, onDone, from]);
   const whole = () => {
     clear();
@@ -337,18 +336,18 @@ function Shot({
   const k = (v: number) => r2(v * k0);
   return (
     <div className={className} style={{ width: k(W), height: k(H), transform }} aria-hidden>
-      {base && <Image src={ph.src} alt="" width={W} height={H} sizes={SIZES} quality={80} className="am-shot-img" style={{ borderRadius: r2(baseR) }} />}
+      {base && <Image src={ph.src} alt="" width={W} height={H} sizes={SIZES} quality={75} className="am-shot-img" style={{ borderRadius: r2(baseR) }} />}
       {win && (
         <div className="am-win" style={{ left: k(w.x), top: k(w.y), width: k(w.w), height: k(w.h), borderRadius: r2(winR) }}>
           <div className="am-win-in" style={{ transformOrigin: `${k(CLASP.x - w.x)}px ${k(CLASP.y - w.y)}px`, "--k": L.k.toFixed(3) } as CSSProperties}>
-            <Image src={ph.src} alt="" width={W} height={H} sizes={SIZES} quality={80} className="am-win-base" style={{ left: k(-w.x), top: k(-w.y), width: k(W), height: k(H) }} />
+            <Image src={ph.src} alt="" width={W} height={H} sizes={SIZES} quality={75} className="am-win-base" style={{ left: k(-w.x), top: k(-w.y), width: k(W), height: k(H) }} />
             <Image
               src={det.src}
               alt=""
               width={det.src.width}
               height={det.src.height}
               sizes="100vw"
-              quality={86}
+              quality={75}
               className="am-win-detail"
               onLoad={(e) => (e.currentTarget.dataset.loaded = "")}
               style={{ left: k(CROP.x - w.x), top: k(CROP.y - w.y), width: k(CROP.w), height: k(CROP.h) }}

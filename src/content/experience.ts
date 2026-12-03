@@ -42,7 +42,7 @@ export const experience: Role[] = [
   {
     id: "apple",
     org: "Apple",
-    title: "AI/ML Evaluation Engineer & Data Scientist",
+    title: "Data Scientist, AI/ML & LLM Evaluation",
     engagement: "Contract role",
     location: "Singapore",
     period: "Sep 2026 – Present",
@@ -61,7 +61,7 @@ export const experience: Role[] = [
   {
     id: "augmentus",
     org: "Augmentus Robotics",
-    title: "Software Developer",
+    title: "Software Developer, Perception Team",
     location: "Singapore",
     period: "Jul 2026",
     logoKey: "augmentus",
@@ -77,14 +77,14 @@ export const experience: Role[] = [
   {
     id: "panasonic",
     org: "Panasonic R&D Center Singapore",
-    title: "GenAI & LLM Evaluation Intern",
+    title: "Generative AI Engineer Intern",
     location: "Singapore",
-    period: "Dec 2025 – Jul 2026",
+    period: "Dec 2025 – Jun 2026",
     logoKey: "panasonic",
     kind: "work",
     lane: "industry",
     start: "2025-12",
-    end: "2026-07",
+    end: "2026-06",
     project: "llm-evaluation-panasonic",
     summary:
       "Designed an LLM evaluation framework (LLaMA 3.1 vs Qwen2, 32K–128K context), evaluated RAG pipelines by failure mode, reproduced efficient-inference research, and built a production YOLOv8 inference API — cutting peak GPU memory by 35%.",
@@ -104,21 +104,21 @@ export const experience: Role[] = [
     end: "2026-06",
     project: "aapred",
     summary:
-      "Completed AAPred, a multimodal deep-learning system for antibody–antigen binding affinity with leakage-aware evaluation (graded A). Work developed into the co-authored GEPBind manuscript (in progress).",
+      "Completed AAPred, a multimodal deep-learning system for antibody–antigen binding affinity with leakage-aware evaluation (graded A). Work developed into the co-authored GEPBind manuscript submitted to ECCB 2026.",
     tags: ["Deep learning", "Protein ML", "Evaluation"],
     skills: ["ml-eval", "leakage", "repro", "failure", "pytorch", "groupkfold", "esm2", "gnn", "mamba", "xattn"],
   },
   {
     id: "misumi",
     org: "Misumi Kaizen OÜ Group (NTU Venture)",
-    title: "Co-Lead, Student Project Team — LISA 1.0",
+    title: "Student Co-Lead, LISA 1.0 Sales AI MVP",
     location: "Singapore",
-    period: "Aug 2025 – Dec 2025",
+    period: "Aug 2025 – Nov 2025",
     logoKey: "misumi",
     kind: "work",
     lane: "industry",
     start: "2025-08",
-    end: "2025-12",
+    end: "2025-11",
     project: "lisa-sales-ai",
     summary:
       "Co-led a student venture team building LISA 1.0, a Singapore-focused sales-AI MVP — workflow design, prototype, testing and documentation on a lightweight deployed stack.",
@@ -128,7 +128,7 @@ export const experience: Role[] = [
   {
     id: "dxc",
     org: "DXC Technology",
-    title: "Software Developer Intern",
+    title: "Software Engineering Intern",
     location: "Singapore",
     period: "May 2025 – Sep 2025",
     logoKey: "dxc",
@@ -145,7 +145,7 @@ export const experience: Role[] = [
   {
     id: "eos",
     org: "Earth Observatory of Singapore · NTU",
-    title: "Research Assistant — Full-Stack Development & Deployment",
+    title: "Research Assistant, Full-Stack Web Development",
     location: "Singapore",
     period: "Jul 2025 – Aug 2025",
     logoKey: "eos",
@@ -162,7 +162,7 @@ export const experience: Role[] = [
   {
     id: "wkw",
     org: "Wee Kim Wee School of Communication & Information · NTU",
-    title: "Research Assistant — Quantitative & Human-Centred Research",
+    title: "Research Assistant, Singapore Food Agency Study",
     location: "Singapore",
     period: "May 2025 – Aug 2025",
     logoKey: "wkw",

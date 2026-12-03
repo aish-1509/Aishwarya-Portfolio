@@ -554,3 +554,8 @@ html[data-mode="focus"] .roots :is(.r-rise, .r-flame, .r-lamp-glow, .r-star, .r-
   .r-rail-link { padding: 9px 9px; }
 }
 
+
+.memory-slot { min-width: 0; }
+.memory-preview { padding: clamp(28px,5vw,64px); border:1px solid currentColor; border-radius:18px; scroll-margin-top:80px; }
+.memory-preview h4 { font-size:clamp(1.4rem,3vw,2.2rem);font-weight:600; }
+.memory-preview p { max-width:54ch;margin:12px 0 20px;line-height:1.5; }

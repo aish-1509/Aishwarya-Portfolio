@@ -1,11 +1,11 @@
 "use client";
 
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from "react";
 import { useAtlas } from "@/components/roots/atlas/state";
 import { chime } from "@/components/roots/home/sound";
 import { useEnhancedMotion, useHydrated } from "@/lib/useEnhancedMotion";
 import { Xp, XpButton } from "@/components/roots/xp/Xp";
-import { KM, KX, LADDER, MARK, MARKS, OVERVIEW, S, STOPS, THEMES, WORLD, courseAt, along, kaveri, proj, type Built, type Cam, type Glow, type Range, type View, type XY } from "@/components/roots/xp/kaveriMap";
+import { KX, LADDER, MARK, MARKS, OVERVIEW, S, STOPS, THEMES, WORLD, courseAt, along, kaveri, proj, type Built, type Cam, type Glow, type Range, type View, type XY } from "@/components/roots/xp/kaveriMap";
 
 /**
  * The Kaveri — also called the Cauvery — from its source at Talakaveri to the sea at Poompuhar, as one aerial map
@@ -135,8 +135,14 @@ function dashFor(ranges: Range[], len: number) {
   const parts = [0, 0, 0, 0, 0, len + 100];
   if (!r.length) return { array: parts.join(" "), offset: "0", on: false };
   parts[0] = r[0][1] - r[0][0];
-  if (r[1]) (parts[1] = r[1][0] - r[0][1]), (parts[2] = r[1][1] - r[1][0]);
-  if (r[2]) (parts[3] = r[2][0] - r[1][1]), (parts[4] = r[2][1] - r[2][0]);
+  if (r[1]) {
+    parts[1] = r[1][0] - r[0][1];
+    parts[2] = r[1][1] - r[1][0];
+  }
+  if (r[2]) {
+    parts[3] = r[2][0] - r[1][1];
+    parts[4] = r[2][1] - r[2][0];
+  }
   return { array: parts.map((v) => v.toFixed(1)).join(" "), offset: (-r[0][0]).toFixed(1), on: true };
 }
 const glowOf = (ids: string[]): Glow => {
@@ -526,7 +532,7 @@ function useKaveriEngine(motion: boolean, calm: boolean) {
   };
 
   /** One frame: the camera (if moving), the light, the current. */
-  const frame = useCallback((now: number) => {
+  const frame = useCallback(function animate(now: number) {
     raf.current = 0;
     const svg = art.current;
     const { W, H, ins } = size.current;
@@ -564,7 +570,7 @@ function useKaveriEngine(motion: boolean, calm: boolean) {
       again = true;
     }
     lastT.current = now;
-    if (again) raf.current = requestAnimationFrame(frame);
+    if (again) raf.current = requestAnimationFrame(animate);
   }, []);
   const kick = useCallback(() => {
     if (!raf.current) {
@@ -599,8 +605,11 @@ function useKaveriEngine(motion: boolean, calm: boolean) {
     [kick, redraw],
   );
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => ({ stage, art, fx, layer, size, cam, target, flight, R, live, viewRef, selRef, onArrive, uses, els, measure, kick, redraw, fly, motionRef }), [measure, kick, redraw, fly]);
+  useEffect(() => () => {
+    cancelAnimationFrame(raf.current);
+    raf.current = 0;
+  }, []);
+  return { stage, art, fx, layer, size, cam, target, flight, R, live, viewRef, selRef, onArrive, uses, els, measure, kick, redraw, fly, motionRef };
 }
 
 /* ---------------------------------------------------------------- what the caption says */
@@ -688,18 +697,21 @@ export function Kaveri() {
   const a = useAtlas();
   const motion = useEnhancedMotion();
   const calm = useHydrated() && !motion;
-  const E = useKaveriEngine(motion, calm);
-  const [view, setView] = useState<View>("geo");
+  const {
+    stage: stageRef, art: artRef, fx: fxRef, layer: layerRef, size: sizeRef, cam: camRef, target: targetRef, flight: flightRef, R: reachRef, live: liveRef, viewRef, selRef, onArrive: onArriveRef, uses: usesRef, els: elsRef, measure, kick, redraw, fly, motionRef
+  } = useKaveriEngine(motion, calm);
+  const [chosenView, setView] = useState<View | null>(null);
+  const view = chosenView ?? (a.opened["kaveri-culture"] ? "culture" : "geo");
   const [focus, setFocus] = useState<Focus>({ kind: "overview", id: "river" });
   const [stop, setStop] = useState(-1);
   const [playing, setPlaying] = useState(false);
   const [arrived, setArrived] = useState(0);
-  const [atSea, setAtSea] = useState(false);
+  const [reachedSea, setAtSea] = useState(false);
+  const atSea = reachedSea || !!a.opened["kaveri-sea"] || calm;
   const stopRef = useRef(-1);
   const playFrom = useRef(-1);
   const aRef = useRef(a);
   const touchedOnce = useRef(false);
-  const viewChosen = useRef(false);
   const drag = useRef<{ id: number; x0: number; y0: number; t0: number; s0: number; from: CamState; on: boolean; xs: [number, number][] } | null>(null);
   const suppressClick = useRef(false);
   useLayoutEffect(() => {
@@ -714,20 +726,20 @@ export function Kaveri() {
 
   // Arrival: the play loop moves on, and reaching the sea is remembered for the visit.
   useLayoutEffect(() => {
-    E.onArrive.current = () => {
+    onArriveRef.current = () => {
       setArrived((n) => n + 1);
-      if (E.R.current >= B.total - 1) {
+      if (reachRef.current >= B.total - 1) {
         setAtSea(true);
         if (!aRef.current.opened["kaveri-sea"]) aRef.current.open("kaveri-sea");
       }
     };
-  }, [E]);
+  }, [onArriveRef, reachRef]);
 
   // Set up once: find the drawing's parts, give the current its lines, measure, and draw the overview.
   useLayoutEffect(() => {
-    const svg = E.art.current;
-    const layer = E.layer.current;
-    const root = E.stage.current?.parentElement;
+    const svg = artRef.current;
+    const layer = layerRef.current;
+    const root = stageRef.current?.parentElement;
     if (!svg || !layer || !root) return;
     const u = {} as Record<Layer, Record<PathKey, SVGUseElement | null>>;
     for (const l of LAYERS) {
@@ -741,8 +753,8 @@ export function Kaveri() {
         if (el) el.style.strokeDasharray = `${len.toFixed(1)} ${(len + 100).toFixed(1)}`;
       }
     }
-    E.uses.current = u;
-    const flows = [...(E.fx.current?.querySelectorAll<SVGPathElement>(".kv-flow path") ?? [])];
+    usesRef.current = u;
+    const flows = [...(fxRef.current?.querySelectorAll<SVGPathElement>(".kv-flow path") ?? [])];
     flows.forEach((f) => f.setAttribute("d", LINE[f.dataset.p as PathKey].d));
     const veg = vegetation();
     const vg = svg.querySelector(".kv-veg");
@@ -755,7 +767,7 @@ export function Kaveri() {
         vg.appendChild(p);
       }
     }
-    E.els.current = {
+    elsRef.current = {
       marks: new Map([...layer.querySelectorAll<HTMLElement>(".kv-mark")].map((el) => [el.dataset.id ?? "", el])),
       areas: new Map([...layer.querySelectorAll<HTMLElement>(".kv-area")].map((el) => [el.dataset.id ?? "", el])),
       names: [...layer.querySelectorAll<HTMLElement>(".kv-rname")],
@@ -765,61 +777,59 @@ export function Kaveri() {
       flows,
       res: [...svg.querySelectorAll<SVGPathElement>(".kv-res-lit")],
     };
-    if (E.measure()) {
-      const { W, H, ins } = E.size.current;
-      E.cam.current = stateFor(E.target.current, W, H, ins);
-      E.redraw();
+    if (measure()) {
+      const { W, H, ins } = sizeRef.current;
+      camRef.current = stateFor(targetRef.current, W, H, ins);
+      redraw();
     }
     root.setAttribute("data-ready", "");
     const refit = () => {
-      if (!E.measure()) return;
-      const { W, H, ins } = E.size.current;
-      const f = E.flight.current;
-      if (f) f.b = stateFor(E.target.current, W, H, ins);
-      else if (!drag.current?.on) E.cam.current = stateFor(E.target.current, W, H, ins);
-      E.redraw();
+      if (!measure()) return;
+      const { W, H, ins } = sizeRef.current;
+      const f = flightRef.current;
+      if (f) f.b = stateFor(targetRef.current, W, H, ins);
+      else if (!drag.current?.on) camRef.current = stateFor(targetRef.current, W, H, ins);
+      redraw();
     };
     const ro = new ResizeObserver(refit);
-    ro.observe(E.stage.current!);
+    ro.observe(stageRef.current!);
     root.querySelectorAll(".kv-caption, .kv-top, .kv-ladder, .kv-transport").forEach((el) => ro.observe(el));
     const io = new IntersectionObserver(([e]) => {
-      E.live.current = !!e?.isIntersecting;
-      if (E.live.current) E.kick();
+      liveRef.current = !!e?.isIntersecting;
+      if (liveRef.current) kick();
     });
     io.observe(root);
-    document.fonts?.ready.then(refit).catch(() => {});
+    let mounted = true;
+    document.fonts?.ready.then(() => { if (mounted) refit(); }).catch(() => {});
     return () => {
+      mounted = false;
+      liveRef.current = false;
+      vg?.replaceChildren();
       ro.disconnect();
       io.disconnect();
     };
-  }, [E]);
+  }, [artRef, camRef, elsRef, flightRef, fxRef, kick, layerRef, liveRef, measure, redraw, sizeRef, stageRef, targetRef, usesRef]);
 
   // The visit remembered: the river lit whole once it has been followed to the sea, and the view last chosen.
   const seaSeen = !!a.opened["kaveri-sea"];
-  const cultureSeen = !!a.opened["kaveri-culture"];
   useEffect(() => {
-    if (!seaSeen || E.R.current >= B.total) return;
-    E.R.current = B.total;
-    setAtSea(true);
-    E.redraw();
-  }, [seaSeen, E]);
-  useEffect(() => {
-    if (cultureSeen && !viewChosen.current) setView("culture");
-  }, [cultureSeen]);
+    if (!seaSeen || reachRef.current >= B.total) return;
+    reachRef.current = B.total;
+    redraw();
+  }, [reachRef, redraw, seaSeen]);
   useEffect(() => {
     if (!calm) return;
-    setAtSea(true);
-    E.redraw();
-  }, [calm, E]);
+    redraw();
+  }, [calm, redraw]);
 
   // What is chosen lights its reach of the river; the view decides which places are named.
   const selected = selectedOf(focus);
   const selKey = selected.join(" ");
   useEffect(() => {
     const ids = selKey ? selKey.split(" ") : [];
-    E.selRef.current = ids;
+    selRef.current = ids;
     const g = glowOf(ids);
-    const u = E.uses.current;
+    const u = usesRef.current;
     if (u) {
       for (const p of PATHS) {
         const d = dashFor(localRanges(g, p), LINE[p].len);
@@ -841,13 +851,13 @@ export function Kaveri() {
         }
       }
     }
-    E.art.current?.querySelectorAll<SVGPathElement>(".kv-res-hl").forEach((el) => el.toggleAttribute("data-on", g.res.includes(el.dataset.res as "krs" | "mettur")));
-    E.redraw();
-  }, [selKey, E]);
+    artRef.current?.querySelectorAll<SVGPathElement>(".kv-res-hl").forEach((el) => el.toggleAttribute("data-on", g.res.includes(el.dataset.res as "krs" | "mettur")));
+    redraw();
+  }, [artRef, redraw, selKey, selRef, usesRef]);
   useEffect(() => {
-    E.viewRef.current = view;
-    E.redraw();
-  }, [view, E]);
+    viewRef.current = view;
+    redraw();
+  }, [redraw, view, viewRef]);
 
   /* -------------------------------------------- moving along the river */
   const goStop = useCallback(
@@ -858,10 +868,10 @@ export function Kaveri() {
       stopRef.current = k;
       setStop(k);
       setFocus({ kind: "stop", id: STOPS[k].id });
-      E.fly(stopTarget(k));
+      fly(stopTarget(k));
       if (aRef.current.audio && fromPlay && (k === 0 || k === STOPS.length - 1)) chime("pour");
     },
-    [E, touched],
+    [fly, touched],
   );
   const goOverview = useCallback(
     (fromPlay = false) => {
@@ -869,9 +879,9 @@ export function Kaveri() {
       stopRef.current = -1;
       setStop(-1);
       setFocus({ kind: "overview", id: "river" });
-      E.fly(overviewTarget((E.cam.current?.s ?? 0) > B.total / 2 || E.R.current >= B.total - 1));
+      fly(overviewTarget((camRef.current?.s ?? 0) > B.total / 2 || reachRef.current >= B.total - 1));
     },
-    [E],
+    [camRef, fly, reachRef],
   );
   const goMark = useCallback(
     (id: string) => {
@@ -886,9 +896,9 @@ export function Kaveri() {
       stopRef.current = k;
       setStop(k);
       setFocus({ kind: "mark", id });
-      E.fly(markTarget(id));
+      fly(markTarget(id));
     },
-    [E, goStop, touched],
+    [fly, goStop, touched],
   );
   const goLadder = useCallback(
     (i: number) => {
@@ -899,13 +909,12 @@ export function Kaveri() {
       stopRef.current = STOP_AT.srirangam;
       setStop(STOP_AT.srirangam);
       setFocus({ kind: "ladder", id: L.id });
-      E.fly(targetOf(L.cam, B.marks[L.mark ?? "srirangam"].s, true));
+      fly(targetOf(L.cam, B.marks[L.mark ?? "srirangam"].s, true));
     },
-    [E, goOverview, touched],
+    [fly, goOverview, touched],
   );
   const chooseView = useCallback(
     (v: View) => {
-      viewChosen.current = true;
       touched();
       setView(v);
       aRef.current.open("kaveri-culture", v === "culture");
@@ -920,9 +929,9 @@ export function Kaveri() {
       chooseView("culture");
       const ss = t.marks.map((m) => B.marks[m].s);
       setFocus({ kind: "theme", id });
-      E.fly(targetOf(t.cam, (Math.min(...ss) + Math.max(...ss)) / 2, false));
+      fly(targetOf(t.cam, (Math.min(...ss) + Math.max(...ss)) / 2, false));
     },
-    [E, chooseView],
+    [chooseView, fly],
   );
   const next = useCallback(() => (stopRef.current >= STOPS.length - 1 ? goOverview() : goStop(stopRef.current + 1)), [goOverview, goStop]);
   const prev = useCallback(() => (stopRef.current <= 0 ? goOverview() : goStop(stopRef.current - 1)), [goOverview, goStop]);
@@ -936,7 +945,7 @@ export function Kaveri() {
 
   // Following: a pause at each place, then on down the river; at the sea, the whole river.
   useEffect(() => {
-    if (!playing || E.flight.current) return;
+    if (!playing || flightRef.current) return;
     const t = window.setTimeout(
       () => {
         if (stopRef.current >= STOPS.length - 1) {
@@ -947,13 +956,13 @@ export function Kaveri() {
       playFrom.current === arrived ? 700 : DWELL,
     );
     return () => window.clearTimeout(t);
-  }, [playing, arrived, E, goOverview, goStop]);
+  }, [playing, arrived, goOverview, goStop, flightRef]);
 
   /* -------------------------------------------- drag or swipe along the river; the keyboard */
   const onDown = (e: RPointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 || !E.cam.current || (e.target as Element).closest(".kv-caption")) return;
+    if (e.button !== 0 || !camRef.current || (e.target as Element).closest(".kv-caption")) return;
     suppressClick.current = false;
-    drag.current = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), s0: E.cam.current.s, from: E.cam.current, on: false, xs: [[performance.now(), e.clientX]] };
+    drag.current = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), s0: camRef.current.s, from: camRef.current, on: false, xs: [[performance.now(), e.clientX]] };
   };
   const onMove = (e: RPointerEvent<HTMLDivElement>) => {
     const d = drag.current;
@@ -967,18 +976,18 @@ export function Kaveri() {
       e.currentTarget.setPointerCapture(e.pointerId);
       setPlaying(false);
       touched();
-      E.flight.current = null;
+      flightRef.current = null;
       e.currentTarget.setAttribute("data-dragging", "");
     }
     d.xs.push([performance.now(), e.clientX]);
     if (d.xs.length > 6) d.xs.shift();
-    const { W, H, ins } = E.size.current;
+    const { W, H, ins } = sizeRef.current;
     const s = clamp(d.s0 - (dx / d.from.z) * 1.15, 0, B.total);
     const sc = scrubState(s, W, H, ins);
     const k = clamp(Math.abs(dx) / 180, 0, 1);
-    E.cam.current = { s, ox: lerp(d.from.ox, sc.ox, k), oy: lerp(d.from.oy, sc.oy, k), z: Math.exp(lerp(Math.log(d.from.z), Math.log(sc.z), k)) };
-    if (E.motionRef.current) E.R.current = Math.max(E.R.current, s);
-    E.kick();
+    camRef.current = { s, ox: lerp(d.from.ox, sc.ox, k), oy: lerp(d.from.oy, sc.oy, k), z: Math.exp(lerp(Math.log(d.from.z), Math.log(sc.z), k)) };
+    if (motionRef.current) reachRef.current = Math.max(reachRef.current, s);
+    kick();
   };
   const onUp = (e: RPointerEvent<HTMLDivElement>) => {
     const d = drag.current;
@@ -989,7 +998,7 @@ export function Kaveri() {
     const [t0, x0] = d.xs[0];
     const v = (x1 - x0) / Math.max(1, t1 - t0);
     const dx = e.clientX - d.x0;
-    const s = E.cam.current?.s ?? d.s0;
+    const s = camRef.current?.s ?? d.s0;
     // A quick flick moves one place along; a slow drag settles on the nearest place.
     if (Math.abs(v) > 0.45 && Math.abs(dx) < 220) return v < 0 ? next() : prev();
     let best = RIVER_STOPS[0];
@@ -1049,7 +1058,7 @@ export function Kaveri() {
       </nav>
 
       <div
-        ref={E.stage}
+        ref={stageRef}
         className="kv-map"
         tabIndex={0}
         role="group"
@@ -1068,10 +1077,10 @@ export function Kaveri() {
           }
         }}
       >
-        <svg ref={E.art} className="kv-art" viewBox={`${proj(75.1, 0)[0]} ${proj(0, 13.2)[1]} ${(5.2 * KX * S).toFixed(0)} ${(2.7 * S).toFixed(0)}`} preserveAspectRatio="xMidYMid slice" aria-hidden>
+        <svg ref={artRef} className="kv-art" viewBox={`${proj(75.1, 0)[0]} ${proj(0, 13.2)[1]} ${(5.2 * KX * S).toFixed(0)} ${(2.7 * S).toFixed(0)}`} preserveAspectRatio="xMidYMid slice" aria-hidden>
           <Art />
         </svg>
-        <svg ref={E.fx} className="kv-fx" viewBox={`${proj(75.1, 0)[0]} ${proj(0, 13.2)[1]} ${(5.2 * KX * S).toFixed(0)} ${(2.7 * S).toFixed(0)}`} preserveAspectRatio="xMidYMid slice" aria-hidden>
+        <svg ref={fxRef} className="kv-fx" viewBox={`${proj(75.1, 0)[0]} ${proj(0, 13.2)[1]} ${(5.2 * KX * S).toFixed(0)} ${(2.7 * S).toFixed(0)}`} preserveAspectRatio="xMidYMid slice" aria-hidden>
           <g className="kv-flow">
             {PATHS.map((p) => (
               <path key={p} data-p={p} />
@@ -1079,7 +1088,7 @@ export function Kaveri() {
           </g>
         </svg>
         <div className="kv-light" aria-hidden />
-        <div ref={E.layer} className="kv-labels">
+        <div ref={layerRef} className="kv-labels">
           {B.areas.map((ar) => (
             <span key={ar.id} className="kv-area" data-id={ar.id} data-kind={ar.kind} aria-hidden>
               {ar.text}

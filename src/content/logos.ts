@@ -17,7 +17,7 @@ export type LogoSpec = {
 };
 
 export const logos: Record<string, LogoSpec> = {
-  apple: { key: "apple", name: "Apple", shortName: "Apple", mark: "A", hue: 220, dark: true, art: "apple" },
+  apple: { key: "apple", name: "Apple", shortName: "Apple", mark: "A", hue: 220, dark: true },
   panasonic: { key: "panasonic", name: "Panasonic R&D Center Singapore", shortName: "Panasonic", mark: "Pa", hue: 218, art: "panasonic" },
   augmentus: { key: "augmentus", name: "Augmentus Robotics", shortName: "Augmentus", mark: "Au", hue: 160, art: "augmentus" },
   inspiraz: { key: "inspiraz", name: "Inspiraz Technology (VizCam)", shortName: "Inspiraz", mark: "In", hue: 100, art: "inspiraz" },
@@ -44,7 +44,6 @@ export const logos: Record<string, LogoSpec> = {
  */
 export const marqueeRows: { key: string; art: BrandArtKey }[][] = [
   [
-    { key: "apple", art: "apple" },
     { key: "panasonic", art: "panasonic" },
     { key: "augmentus", art: "augmentusWordmark" },
     { key: "inspiraz", art: "inspiraz" },

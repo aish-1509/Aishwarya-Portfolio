@@ -37,6 +37,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: "aapred",
+    links: [{ label: "Code and evaluation protocol", href: "https://github.com/aish-1509/AAPred" }],
     logoKey: "ntu",
     title:
       "AAPred: Integrative Multimodal Sequence–Structure Deep Learning for Antibody–Antigen Binding Affinity Prediction",
@@ -71,7 +72,7 @@ export const projects: Project[] = [
     contribution: [
       "Designed and built the full multimodal system end-to-end — the three representation branches, the fusion, and the regression head.",
       "Designed the evaluation protocol: leakage-aware grouped cross-validation, baseline benchmarking, residual and variance analysis, and reproducibility documentation.",
-      "The work developed into the co-authored GEPBind manuscript (in progress), where I contributed investigation and software and strengthened evaluation with antigen-cluster-aware splitting, an independent holdout and controlled ablations.",
+      "The work developed into the co-authored GEPBind manuscript submitted to ECCB 2026, where I contributed investigation and software and strengthened evaluation with antigen-cluster-aware splitting, an independent holdout and controlled ablations.",
     ],
     approach: [
       {
@@ -113,8 +114,8 @@ export const projects: Project[] = [
     shortTitle: "LLM Evaluation",
     tagline: "Making large language models reliable enough to put into production.",
     org: "Panasonic R&D Center Singapore",
-    context: "GenAI & LLM Evaluation Intern",
-    period: "Dec 2025 – Jul 2026",
+    context: "Generative AI Engineer Intern",
+    period: "Dec 2025 – Jun 2026",
     kind: "AI Evaluation",
     featured: true,
     accentHue: "265",
@@ -181,14 +182,14 @@ export const projects: Project[] = [
     tech: ["YOLOv8", "PyTorch", "OCR", "GAN augmentation", "Per-class error analysis"],
     metrics: [
       { value: "99.8%", label: "character accuracy on printed labels" },
-      { value: "0.973", label: "mAP50 across 43 character classes" },
+      { value: "43", label: "character classes" },
       { value: "50%", label: "less manual inspection time" },
     ],
     problem: [
       "Printed labels on a production line were being checked by hand — slow, repetitive work where every misread label matters. The question was whether a vision model could read them reliably enough to take over that check on the live line.",
     ],
     contribution: [
-      "Trained YOLOv8 OCR models on 6,444 images across 43 character classes, reaching mAP50 of 0.973.",
+      "Trained YOLOv8 OCR models on 6,444 images across 43 character classes.",
       "Deployed the defect-detection and OCR pipeline on a live production line at 99.8% character accuracy on printed labels, replacing manual QA checks and cutting inspection time by 50%.",
       "Built the image labelling, training and validation tools, and ran per-class error analysis to trace false negatives.",
       "Automated PyTorch training with GAN-based augmentation, cutting model iteration time by 40%.",
@@ -208,7 +209,7 @@ export const projects: Project[] = [
       },
     ],
     evaluation: [
-      "Validated during training with mAP50 (0.973 across 43 character classes), then measured again at the character level once deployed on the line (99.8%).",
+      "Checked errors by character class during training and measured character accuracy on the production line (99.8%).",
       "Results broken down per class, so a strong average couldn't hide a weak character.",
     ],
     results: [
@@ -332,7 +333,7 @@ export const projects: Project[] = [
     tagline: "Co-leading a student team to a working sales-AI prototype.",
     org: "NTU Venture × Misumi Kaizen OÜ Group",
     context: "Co-Lead, Student Project Team",
-    period: "Aug 2025 – Dec 2025",
+    period: "Aug 2025 – Nov 2025",
     kind: "Product",
     accentHue: "330",
     summary:

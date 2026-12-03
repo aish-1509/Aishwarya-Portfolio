@@ -1,0 +1,37 @@
+"use client";
+
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+
+const scenes = {
+  "flowering-avenue": lazy(() => import("./xp/FloweringAvenue").then(m => ({ default: m.FloweringAvenue }))),
+  jhumkas: lazy(() => import("./xp/Jhumkas").then(m => ({ default: m.Jhumkas }))),
+  "banana-plant": lazy(() => import("./xp/BananaPlant").then(m => ({ default: m.BananaPlant }))),
+  "pani-puri": lazy(() => import("./xp/PaniPuri").then(m => ({ default: m.PaniPuri }))),
+  "ginger-tea": lazy(() => import("./xp/GingerTea").then(m => ({ default: m.GingerTea }))),
+  "saree-shop": lazy(() => import("./xp/SareeShop").then(m => ({ default: m.SareeShop }))),
+};
+
+export function MemoryScene({ id, title, description }: { id: keyof typeof scenes; title: string; description: string }) {
+  const container = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const el = container.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) {
+        setReady(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "750px" });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const Scene = scenes[id];
+  const preview = <section id={id} className="memory-preview">
+    <h4>{title}</h4><p>{description}</p>
+    <button type="button" className="xp-btn" onClick={() => setReady(true)}>Open {title}</button>
+  </section>;
+  return <div ref={container} className="memory-slot">
+    {ready ? <Suspense fallback={preview}><Scene title={title} lead={description} /></Suspense> : preview}
+  </div>;
+}

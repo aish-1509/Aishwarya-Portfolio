@@ -41,7 +41,7 @@ export default function OpengraphImage() {
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 96, fontWeight: 700, letterSpacing: -4, lineHeight: 1 }}>Aishwarya Anand</div>
             <div style={{ marginTop: 26, fontSize: 36, color: "#a1a1a6", letterSpacing: -1 }}>
-              Engineering intelligence. Designing trust.
+              Language models, computer vision and the evidence behind them.
             </div>
           </div>
 

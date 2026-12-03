@@ -1,11 +1,9 @@
 import type { LogoSpec } from "@/content/logos";
 import { brandArt, type BrandArtKey } from "@/content/media";
-import { site } from "@/lib/site";
 import { LogoTile } from "@/components/ui/LogoTile";
 
-/** Apple's marks only render while `site.features.appleArtwork` is on. */
 export const artAllowed = (key: BrandArtKey | undefined): key is BrandArtKey =>
-  !!key && (key !== "apple" || site.features.appleArtwork);
+  !!key;
 
 /**
  * Company logo tile — the org's real mark (see `LogoTile`), or an original,

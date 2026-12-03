@@ -282,24 +282,27 @@ export function Mehendi() {
   // The visit's drawing comes back if she returns (sessionStorage — nothing personal); a first visit starts on a
   // skin tone chosen at random, so that no tone is the one the hand "is".
   useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem(STORE);
-      const s = raw ? JSON.parse(raw) : null;
-      if (s && TONES.some((t) => t.id === s.tone)) setTone(s.tone);
-      else setTone(TONES[Math.floor(Math.random() * TONES.length)].id);
-      if (s) {
-        if (PATTERNS.some((p) => p.id === s.pattern)) setPattern(s.pattern);
-        if (Array.isArray(s.strokes)) setStrokes(s.strokes.slice(0, 600));
-        if (s.auto === "done") setAuto("done");
-        if (typeof s.stage === "number") {
-          setStage(Math.min(4, s.stage));
-          setReached(Math.min(4, s.reached ?? s.stage));
+    const restore = requestAnimationFrame(() => {
+      try {
+        const raw = sessionStorage.getItem(STORE);
+        const s = raw ? JSON.parse(raw) : null;
+        if (s && TONES.some((t) => t.id === s.tone)) setTone(s.tone);
+        else setTone(TONES[Math.floor(Math.random() * TONES.length)].id);
+        if (s) {
+          if (PATTERNS.some((p) => p.id === s.pattern)) setPattern(s.pattern);
+          if (Array.isArray(s.strokes)) setStrokes(s.strokes.slice(0, 600));
+          if (s.auto === "done") setAuto("done");
+          if (typeof s.stage === "number") {
+            setStage(Math.min(4, s.stage));
+            setReached(Math.min(4, s.reached ?? s.stage));
+          }
+          if (typeof s.level === "number") setLevel(Math.min(2, s.level));
+          if (s.bare) setBare(true);
         }
-        if (typeof s.level === "number") setLevel(Math.min(2, s.level));
-        if (s.bare) setBare(true);
-      }
-    } catch {}
-    loaded.current = true;
+      } catch {}
+      loaded.current = true;
+    });
+    return () => cancelAnimationFrame(restore);
   }, []);
   useEffect(() => {
     if (!loaded.current) return;
@@ -437,10 +440,10 @@ export function Mehendi() {
   /* --- "Fill it in for me": the design drawn line by line, the cone moving along each --- */
   const fillIn = useCallback(() => {
     if (auto === "running") return;
-    setAuto("running");
+    setAuto(enhanced ? "running" : "done");
     a.explore("mehendi");
     if (stage === 0) go(1);
-  }, [auto, a, stage, go]);
+  }, [auto, a, stage, go, enhanced]);
   useEffect(() => {
     if (auto !== "running") return;
     const root = svg.current;
@@ -458,8 +461,8 @@ export function Mehendi() {
       });
     if (!enhanced) {
       reset();
-      setAuto("done");
-      return;
+      const finish = requestAnimationFrame(() => setAuto("done"));
+      return () => cancelAnimationFrame(finish);
     }
     // About seven seconds for a whole hand, never too quick for a small motif.
     const speed = Math.max(220, total / 7.2);
@@ -508,7 +511,7 @@ export function Mehendi() {
     animRaf.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animRaf.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auto, pattern]);
+  }, [auto, pattern, enhanced]);
   const skip = () => {
     cancelAnimationFrame(animRaf.current);
     svg.current?.querySelectorAll<SVGPathElement>("path[data-auto]").forEach((g) => {
@@ -954,7 +957,7 @@ function Frame({ id, on }: { id: RootsPhotoId; on: boolean }) {
   return (
     <div className="mh-gal-frame" data-on={on || undefined}>
       <div className="mh-gal-photo" onPointerMove={onMove} onPointerLeave={() => setLens(null)}>
-        <Image src={ph.src} alt={ph.alt} fill placeholder="blur" quality={82} sizes="(min-width: 1681px) 22vw, (min-width: 1024px) 30vw, 86vw" style={{ objectFit: "cover", objectPosition: FOCUS[id] }} />
+        <Image src={ph.src} alt={ph.alt} fill placeholder="blur" quality={75} sizes="(min-width: 1681px) 22vw, (min-width: 1024px) 30vw, 86vw" style={{ objectFit: "cover", objectPosition: FOCUS[id] }} />
         {lens && <span className="mh-lens" aria-hidden style={lensStyle} />}
         <button type="button" className="mh-gal-open" onClick={(e) => openViewer(e.currentTarget)} aria-label={`See it whole: ${ph.caption}`}>
           See it whole

@@ -31,7 +31,7 @@ export const ROLES: Role[] = [
   {
     id: "research",
     label: RESEARCH,
-    line: "AAPred: multimodal deep learning for antibody–antigen binding, built around leakage-aware evaluation — co-author on GEPBind (manuscript in progress).",
+    line: "AAPred: multimodal deep learning for antibody–antigen binding, built around leakage-aware evaluation — co-author on GEPBind (manuscript submitted to ECCB 2026).",
     href: "/work/aapred",
     cta: "AAPred case study",
   },

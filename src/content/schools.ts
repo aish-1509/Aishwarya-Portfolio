@@ -292,7 +292,7 @@ const nps: SchoolRecord = {
     { art: "npsWordmark", name: "NPS International School", note: "The school" },
     { art: "nps", name: "The NPS flame", note: "Its mark" },
   ],
-  next: { id: "ntu", line: "Then NTU — Computer Science, on a Nanyang Scholarship" },
+  next: { id: "ntu", line: "Then NTU — Computer Science, with the MOE Tuition Grant" },
 };
 
 export const schools: Record<string, SchoolRecord> = {

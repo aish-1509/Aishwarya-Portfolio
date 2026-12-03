@@ -187,7 +187,7 @@ function CoreNumber({ progress, i }: { progress: MotionValue<number>; i: number 
 /* ---- Chapter rail: where you are in the story ---- */
 function RailItem({ progress, i }: { progress: MotionValue<number>; i: number }) {
   const { c, span } = beatWindow(i);
-  const opacity = useTransform(progress, [c - span, c - span * 0.6, c + span * 0.6, c + span], [0.38, 1, 1, 0.38]);
+  const opacity = useTransform(progress, [c - span, c - span * 0.6, c + span * 0.6, c + span], [0.88, 1, 1, 0.88]);
   return (
     <motion.li className={`path-rail-item${i === NOW ? " path-rail-now" : ""}`} style={{ opacity, color: HUES[i] }}>
       <span className="tabular-nums">{String(i + 1).padStart(2, "0")}</span>
@@ -336,8 +336,8 @@ export function Narrative() {
       </header>
       {enhanced ? (
         <>
+          <details className="container mt-8"><summary className="link cursor-pointer">Read the career chapters</summary><BeatList /></details>
           <ScrollStage />
-          <BeatList srOnly />
         </>
       ) : (
         <BeatList />

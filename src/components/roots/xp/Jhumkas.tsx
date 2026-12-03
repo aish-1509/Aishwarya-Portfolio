@@ -182,7 +182,6 @@ const norm = (v: V3): V3 => {
 };
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
 const rgb = (c: number[]) => `rgb(${Math.round(clamp(c[0], 0, 255))},${Math.round(clamp(c[1], 0, 255))},${Math.round(clamp(c[2], 0, 255))})`;
 const hex = (h: string) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
@@ -852,7 +851,7 @@ export function Jhumkas({ title = "Jhumkas and jimikkis", lead }: { title?: stri
   }, []);
 
   const tick = useCallback(
-    (now: number) => {
+    function animate(now: number) {
       const P = phys.current;
       const dt = Math.min(1 / 30, Math.max(0, (now - (last.current || now)) / 1000)) || 1 / 60;
       last.current = now;
@@ -875,7 +874,7 @@ export function Jhumkas({ title = "Jhumkas and jimikkis", lead }: { title?: stri
         energy += Math.abs(P.spin);
       } else if (!drag.current) P.spin = 0;
       apply();
-      if (energy > 0.0015 || drag.current) raf.current = requestAnimationFrame(tick);
+      if (energy > 0.0015 || drag.current) raf.current = requestAnimationFrame(animate);
       else {
         raf.current = 0;
         last.current = 0;

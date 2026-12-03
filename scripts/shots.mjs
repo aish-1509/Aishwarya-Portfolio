@@ -46,7 +46,8 @@ for (const [scheme, vpName, which] of MATRIX) {
     const page = await context.newPage();
     const errors = [];
     page.on("console", (m) => {
-      if (m.type() === "error") errors.push(m.text());
+      const expected404 = key === "notfound" && m.location().url === BASE + path && m.text().includes("404");
+      if (m.type() === "error" && !expected404) errors.push(m.text());
     });
     page.on("pageerror", (e) => errors.push("PAGEERROR: " + e.message));
 
@@ -80,3 +81,5 @@ await browser.close();
 console.log("\n==== AUDIT ====");
 if (problems.length === 0) console.log("No console errors, no horizontal overflow, statuses & h1 counts OK.");
 else problems.forEach((p) => console.log("✗ " + p));
+
+if (problems.length) process.exitCode = 1;

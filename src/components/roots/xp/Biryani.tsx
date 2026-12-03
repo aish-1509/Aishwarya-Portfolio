@@ -1,5 +1,7 @@
 "use client";
 
+import { useLatest } from "@/lib/useLatest";
+
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useAtlas } from "@/components/roots/atlas/state";
 import { chime } from "@/components/roots/home/sound";
@@ -271,15 +273,14 @@ export function VegBiryani({ title, lead }: { title: string; lead: string }) {
   const reached = lidOpen ? 8 : dumDone ? 7 : layerN === LAYERS.length ? 6 : cookN === COOK.length ? 5 : washed ? 2 : 0;
   const [step, setStep] = useState(0);
   const [prev, setPrev] = useState<number | null>(null);
-  const reachedRef = useRef(reached);
-  reachedRef.current = reached;
+  const reachedRef = useLatest(reached);
   const restored = useRef(false);
   useEffect(() => {
     if (restored.current) return;
     restored.current = true;
     // Picked up where the visit left it (sessionStorage hydrates after the first render).
     later(() => setStep((s) => (s === 0 ? reachedRef.current : s)), 60);
-  }, [later]);
+  }, [later, reachedRef]);
 
   const [ing, setIng] = useState<IngId | null>(null);
   const [veg, setVeg] = useState<VegId | null>(null);
@@ -304,8 +305,7 @@ export function VegBiryani({ title, lead }: { title: string; lead: string }) {
   /* ---- washing: starch in the rice R, cloudiness in the water W */
   const [wash, setWash] = useState({ R: 1, W: 0.32, rot: 0, rinses: 0 });
   const [draining, setDraining] = useState(false);
-  const washRef = useRef(wash);
-  washRef.current = wash;
+  const washRef = useLatest(wash);
   const swirl = (rad: number) => {
     const w = washRef.current;
     const moved = w.R * (1 - Math.exp(-0.085 * Math.abs(rad)));

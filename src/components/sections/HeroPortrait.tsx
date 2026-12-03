@@ -3,11 +3,9 @@
 import { useRef, ViewTransition, type CSSProperties } from "react";
 import Image from "next/image";
 import { motion, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
-import { brandArt, portrait } from "@/content/media";
-import { site } from "@/lib/site";
+import { portrait } from "@/content/media";
 import { scrollSpring } from "@/lib/motion";
 import { useEnhancedMotion } from "@/lib/useEnhancedMotion";
-import { LogoTile } from "@/components/ui/LogoTile";
 
 const tiltSpring = { stiffness: 150, damping: 20, mass: 0.7 };
 
@@ -82,15 +80,6 @@ export function HeroPortrait({ style }: { style?: CSSProperties }) {
           )}
         </motion.div>
         </ViewTransition>
-        {site.features.appleArtwork && (
-          <p className="hero-badge glass-chip">
-            <LogoTile art={brandArt.apple} height={28} radiusRatio={0.3} />
-            <span>
-              <span className="font-semibold">Now</span>
-              <span style={{ color: "var(--fg-muted)" }}> · Apple, Singapore · contract role</span>
-            </span>
-          </p>
-        )}
       </motion.div>
     </div>
   );

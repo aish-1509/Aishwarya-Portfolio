@@ -158,7 +158,7 @@ module.exports = async (page, { ok, note, wait }) => {
   ok(founded === 3 && took === 2 && all === 13, `NPS: the filters show one kind at a time (founded ${founded}, took part ${took}, all ${all})`);
   ok(c?.groups.length === 2 && c.groups.every((g) => g.bar === null), `NPS: two groups of everything else, listed without bars (${c?.groups.map((g) => `${g.label} ${g.n}`).join(", ")})`);
   ok(c?.marks.length === 2 && c.recordSkills === 2, `NPS: both NPS logos, and Communication and Python as her record lists them`);
-  ok(/Then NTU — Computer Science, on a Nanyang Scholarship/.test(c?.next || ""), "NPS → NTU, and why");
+  ok(/Then NTU — Computer Science, with the MOE Tuition Grant/.test(c?.next || ""), "NPS → NTU, and why");
   ok(c?.motif === "school" && c.motifInk > 0.01, "NPS: the grade tiles are drawn");
   await page.shot("b5-nps");
   await page.eval(() => document.querySelector(".ch-roles")?.scrollIntoView({ block: "start", behavior: "instant" }));

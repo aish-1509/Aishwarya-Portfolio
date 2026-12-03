@@ -334,7 +334,7 @@ function PhotoPage({
           >
             <span className="keep-print-photo">
               <span className="keep-print-img">
-                <Image src={ph.src} alt={ph.alt} fill placeholder="blur" quality={78} sizes="(min-width: 1060px) 380px, (min-width: 700px) 36vw, 76vw" style={{ objectFit: "cover" }} />
+                <Image src={ph.src} alt={ph.alt} fill placeholder="blur" quality={75} sizes="(min-width: 1060px) 380px, (min-width: 700px) 36vw, 76vw" style={{ objectFit: "cover" }} />
               </span>
               {(["tl", "tr", "bl", "br"] as const).map((c) => (
                 <span key={c} className="keep-pc" data-at={c} aria-hidden />

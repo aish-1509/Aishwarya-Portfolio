@@ -88,7 +88,10 @@ const simplify = (pts, tol) => {
     for (let i = a + 1; i < b; i++) {
       // A closed ring starts and ends on one point: measure from it, not from a line.
       const d = len < 1e-9 ? Math.hypot(pts[i][0] - ax, pts[i][1] - ay) : Math.abs(dy * pts[i][0] - dx * pts[i][1] + bx * ay - by * ax) / len;
-      if (d > best) (best = d), (bi = i);
+      if (d > best) {
+        best = d;
+        bi = i;
+      }
     }
     if (best > tol) {
       keep[bi] = 1;

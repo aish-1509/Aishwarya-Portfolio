@@ -948,3 +948,8 @@ html[data-mode="focus"] .u-node[data-now]::after { animation: none; }
 /* The role's own focus tags (experience.ts), under the organisation. */
 .chapter-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
 .chapter-tags li { padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; color: rgba(245, 245, 247, 0.78); border: 1px solid rgba(255, 255, 255, 0.14); }
+
+.role-list li { display:grid;grid-template-columns:minmax(9rem,.38fr) minmax(0,1fr);gap:16px;padding:22px 0;border-top:1px solid var(--hairline); }
+.role-list h2 { font-size:clamp(1.35rem,2.8vw,2.2rem);font-weight:600;letter-spacing:-.045em;line-height:1.12; }
+.role-list p { max-width:68ch;color:var(--fg-muted);line-height:1.48; }.role-list strong { display:block;margin:.45rem 0; }.role-list .link { display:inline-block;margin-top:8px; }
+@media(max-width:600px){.role-list li{grid-template-columns:1fr;gap:4px;}}

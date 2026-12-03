@@ -338,7 +338,7 @@ module.exports = async (page, { ok, note, wait }) => {
   }));
   ok(cv.path === "/story" && cv.url === "?chapter=panasonic" && cv.dialog, `Inspect opens the chapter as a dialog with its own URL (${cv.path}${cv.url})`);
   ok(/inset\(0px/.test(cv.clip) || cv.clip === "none", `…full-screen once it lands (${cv.clip})`);
-  ok(cv.focus === "ch-title" && /GenAI & LLM Evaluation Intern/.test(cv.title || ""), `focus moves to the chapter's title (${cv.focus}: ${cv.title})`);
+  ok(cv.focus === "ch-title" && /Generative AI Engineer Intern/.test(cv.title || ""), `focus moves to the chapter's title (${cv.focus}: ${cv.title})`);
   ok(cv.inert, "the page behind is inert while a chapter is open");
   ok(cv.list >= 3 && cv.facts.includes("35%"), `Panasonic's verified contributions (${cv.list}) and results (${cv.facts.join(", ")}) are shown`);
   ok(cv.hist === hist0 + 1, "opening a chapter adds one history entry");

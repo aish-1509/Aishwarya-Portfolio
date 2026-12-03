@@ -9,13 +9,6 @@ export const site = {
   locale: "en_SG",
   features: {
     /**
-     * Apple's logo and event artwork (the "Now" chapter, the Apple logo tile,
-     * the journey's final card). Apple's trademark guidelines restrict use of its
-     * logo, so review before deploying publicly — `false` swaps every Apple mark
-     * for a neutral monogram and removes the chapter, with no other changes.
-     */
-    appleArtwork: true,
-    /**
      * /roots: show the full date of birth rather than the year (src/content/roots-birth.ts). Off by default —
      * a full birth date on a public page is a common identity-verification detail; turn on only once
      * she has explicitly approved it for the public version.
@@ -28,5 +21,6 @@ export const navRoutes = [
   { href: "/work", label: "Work" },
   { href: "/about", label: "About" },
   { href: "/experience", label: "Experience" },
+  { href: "/story", label: "Story" },
   { href: "/contact", label: "Contact" },
 ];

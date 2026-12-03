@@ -72,7 +72,7 @@ export function LittleThings() {
                 >
                   <span className="r-bead-flower" aria-hidden>
                     {t.photos[0] ? (
-                      <Image src={rootsPhotos[t.photos[0]].src} alt="" fill sizes="(min-width: 1024px) 160px, 64px" quality={72} style={{ objectFit: "cover" }} />
+                      <Image src={rootsPhotos[t.photos[0]].src} alt="" fill sizes="(min-width: 1024px) 160px, 64px" quality={75} style={{ objectFit: "cover" }} />
                     ) : (
                       <LittleIcon id={t.id} className="r-bead-icon" />
                     )}

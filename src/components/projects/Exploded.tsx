@@ -244,15 +244,27 @@ export function Exploded({ list, hue }: { list: Architecture[]; hue: number }) {
   return (
     <div>
       {list.length > 1 && (
-        <div className="seg mb-6" role="tablist" aria-label="Architecture">
+        <div className="seg mb-6" role="tablist" aria-label="Architecture" onKeyDown={event => {
+          const n = list.length;
+          const next = event.key === "ArrowRight" ? (i + 1) % n : event.key === "ArrowLeft" ? (i + n - 1) % n : event.key === "Home" ? 0 : event.key === "End" ? n - 1 : null;
+          if (next === null) return;
+          event.preventDefault();
+          setI(next);
+          event.currentTarget.querySelectorAll<HTMLButtonElement>("button")[next]?.focus();
+        }}>
           {list.map((a, k) => (
-            <button key={a.id} type="button" role="tab" aria-selected={k === i} className="seg-btn" onClick={() => setI(k)}>
+            <button key={a.id} type="button" role="tab" tabIndex={k === i ? 0 : -1} aria-selected={k === i} className="seg-btn" onClick={() => setI(k)}>
               {a.title}
             </button>
           ))}
         </div>
       )}
       <Diagram key={list[i].id} arch={list[i]} hue={hue} />
+      <details className="mt-6"><summary className="link cursor-pointer">Read the architecture as text</summary>
+        {list.map(arch => <section key={arch.id} className="mt-5"><h3 className="font-semibold">{arch.title}</h3>
+          {arch.layers.map(layer => <div key={layer.id} className="mt-3"><h4>{layer.label}</h4><ul className="list-disc pl-6">{layer.parts.map(part => <li key={part.id}><strong>{part.label}.</strong> {part.detail}</li>)}</ul></div>)}
+        </section>)}
+      </details>
     </div>
   );
 }

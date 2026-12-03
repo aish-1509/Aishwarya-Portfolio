@@ -7,7 +7,7 @@ import { experience } from "@/content/experience";
 import { projects, type Project } from "@/content/projects";
 import { domains, skills } from "@/content/skills";
 import { logos } from "@/content/logos";
-import { brandArt, rootsPhotos } from "@/content/media";
+import { rootsPhotos } from "@/content/media";
 import { KIND, type Kind } from "@/content/career";
 import { ORDER, N, dataPresent, spanOf } from "@/components/river/time";
 import { CompanyLogo } from "@/components/ui/CompanyLogo";
@@ -44,7 +44,7 @@ function NowTile() {
         Now
       </span>
       <span className="ov-now-mark" aria-hidden>
-        <Image src={brandArt.apple.src} alt="" sizes="160px" style={{ width: "100%", height: "auto" }} />
+        A
       </span>
       <span className="ov-foot">
         <span className="ov-title">{apple.title}</span>

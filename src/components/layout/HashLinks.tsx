@@ -22,7 +22,7 @@ export function HashLinks() {
       const el = document.getElementById(decodeURIComponent(url.hash.slice(1)));
       if (!el) return;
       e.preventDefault();
-      window.history.replaceState(null, "", url.hash);
+      window.history.replaceState(window.history.state, "", url.hash);
       if (!document.documentElement.classList.contains("lenis")) {
         const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 64;
         window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - margin, behavior: "auto" });

@@ -152,7 +152,7 @@ export const architectures: Record<string, Architecture[]> = {
         {
           id: "model",
           label: "Model",
-          parts: [{ id: "yolo", label: "YOLOv8 OCR", sub: "mAP50 0.973", detail: "Every character is its own class, so each character on a label is located and read in a single pass. mAP50 0.973 across 43 classes." }],
+          parts: [{ id: "yolo", label: "YOLOv8 OCR", sub: "Character detection", detail: "Every character is its own class, so each character on a label is located and read in a single pass. The detector distinguishes 43 character classes." }],
         },
         {
           id: "analysis",

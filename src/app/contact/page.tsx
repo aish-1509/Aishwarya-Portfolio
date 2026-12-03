@@ -1,15 +1,13 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import Image from "next/image";
 import { portrait } from "@/content/media";
 import { profile } from "@/content/profile";
 import { ContactCards, ContactLight } from "@/components/sections/ContactParts";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description:
-    "Get in touch with Aishwarya Anand — AI/ML evaluation engineer and data scientist in Singapore. Open to rigorous AI evaluation, engineering and research collaboration.",
-  alternates: { canonical: "/contact" },
-};
+export const metadata = pageMetadata(
+  "/contact", "Contact",
+  "Get in touch with Aishwarya Anand — AI/ML evaluation engineer and data scientist in Singapore. Open to rigorous AI evaluation, engineering and research collaboration.",
+);
 
 export default function ContactPage() {
   return (
@@ -42,6 +40,8 @@ export default function ContactPage() {
 
       <section className="relative pb-28 pt-6 md:pb-36">
         <div className="container-wide">
+          <p className="t-lead mb-6">{profile.availability}.</p>
+          <a href={profile.links.resume} download className="btn btn-primary mb-8">Download résumé</a>
           <ContactCards />
           <p className="mt-10 max-w-[60ch] text-[0.98rem]" style={{ color: "var(--fg-faint)" }}>
             For the quickest response, LinkedIn or email work best. A short note about what you&apos;re working on goes a long way.

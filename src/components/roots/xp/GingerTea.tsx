@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { useAtlas } from "@/components/roots/atlas/state";
 import { chime, type Sound } from "@/components/roots/home/sound";
 import { seeded } from "@/components/roots/home/Street";
@@ -23,7 +23,6 @@ import { Xp, XpButton, XpStatus, XpSteps, useDrag } from "@/components/roots/xp/
 /* ------------------------------------------------------------------ the scene's measures */
 
 const W = 1200;
-const H = 660;
 const n1 = (v: number) => +v.toFixed(1);
 const n2 = (v: number) => +v.toFixed(2);
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -311,20 +310,22 @@ export function GingerTea({
   const [say, setSay] = useState<string>(ARRIVE[0]);
   /** The brew as last drawn — read by handlers and timers, so no decision is made inside a state update. */
   const live = useRef(b);
-  live.current = b;
   const timers = useRef<number[]>([]);
   const touched = useRef(false);
   const calm = useRef(!enhanced);
-  calm.current = !enhanced;
   const audio = useRef(a.audio);
-  audio.current = a.audio;
   const atlas = useRef(a);
-  atlas.current = a;
+  useLayoutEffect(() => {
+    live.current = b;
+    calm.current = !enhanced;
+    audio.current = a.audio;
+    atlas.current = a;
+  }, [b, enhanced, a]);
 
   /** A beat later — or at once, in calm modes. */
   const later = useCallback((ms: number, fn: () => void) => {
     timers.current.push(window.setTimeout(fn, calm.current ? Math.min(ms, 40) : ms));
-  }, []);
+  }, [calm]);
   const clear = () => {
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
@@ -333,12 +334,12 @@ export function GingerTea({
   const set = useCallback((patch: Partial<Brew> | ((s: Brew) => Partial<Brew>)) => setB((s) => ({ ...s, ...(typeof patch === "function" ? patch(s) : patch) })), []);
   const sound = useCallback((k: Sound) => {
     if (audio.current) chime(k);
-  }, []);
+  }, [audio]);
   const touch = useCallback(() => {
     if (touched.current) return;
     touched.current = true;
     atlas.current.explore("ginger-tea");
-  }, []);
+  }, [atlas]);
 
   // The stage's shape, so the camera can frame each step to fill it.
   const stageEl = useRef<HTMLDivElement>(null);
@@ -381,7 +382,7 @@ export function GingerTea({
         setB((cur) => (cur.stage !== from ? cur : { ...cur, ...arrive(to, cur) }));
         setSay(ARRIVE[to]);
       }),
-    [later],
+    [later, live],
   );
 
   const toggleSpice = (k: Spice) => {
@@ -443,7 +444,7 @@ export function GingerTea({
         advance(1, 1700);
       }
     },
-    [advance, later, sound],
+    [advance, later, live, sound],
   );
 
   const pourWater = () => {
@@ -540,7 +541,7 @@ export function GingerTea({
       set({ rise: 2, flame: 1 });
       setSay(live.current.sweet === "jaggery" ? "…and the flame is turned down. Now the jaggery, off the boil." : "…and the flame is turned down. Strain it.");
     });
-  }, [b.stage, b.tea, b.milk, b.milkIn, b.sweet, b.sweetIn, later, set, sound]);
+  }, [b.stage, b.tea, b.milk, b.milkIn, b.sweet, b.sweetIn, later, set, sound, live]);
   useEffect(() => {
     if (b.stage !== 4 || b.rise !== 2 || (b.sweet === "jaggery" && b.sweetIn !== 2)) return;
     advance(4, 1300);
@@ -558,7 +559,7 @@ export function GingerTea({
     setSay("Strained. The leaves and spices stay behind in the strainer.");
     sound("clink");
     later(1300, () => setB((cur) => (cur.stage === 5 ? { ...cur, stage: 6 } : cur)));
-  }, [later, set, sound]);
+  }, [atlas, later, live, set, sound]);
 
   const again = () => {
     clear();
@@ -595,7 +596,7 @@ export function GingerTea({
   const splash = useRef<SVGGElement>(null);
   const tiltIn = useRef<HTMLInputElement>(null);
   const doneRef = useRef(done);
-  doneRef.current = done;
+  useLayoutEffect(() => { doneRef.current = done; }, [done]);
 
   /** Draws the strain as it is: the pan's tilt, the liquid kept level and running low, the stream, the cup filling. */
   const paintStrain = useCallback((tilt: number, rate: number, poured: number) => {
@@ -659,7 +660,7 @@ export function GingerTea({
       }
     };
     L.raf = requestAnimationFrame(loop);
-  }, [paintStrain]);
+  }, [calm, doneRef, paintStrain]);
 
   // Entering the strain step: the pan upright and full, the tumbler empty. Leaving it: stop.
   useEffect(() => {

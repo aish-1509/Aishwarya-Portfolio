@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Languages, UsersRound } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -14,15 +14,13 @@ import { logos } from "@/content/logos";
 import { profile } from "@/content/profile";
 import { countWord } from "@/lib/format";
 
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "About Aishwarya Anand — an AI/ML evaluation engineer and data scientist in Singapore, focused on reliability, honest measurement and reproducibility.",
-  alternates: { canonical: "/about" },
-};
+export const metadata = pageMetadata(
+  "/about", "About",
+  "About Aishwarya Anand — an AI/ML evaluation engineer and data scientist in Singapore, focused on reliability, honest measurement and reproducibility.",
+);
 
 const BIO = [
-  "I'm an AI/ML evaluation engineer and data scientist based in Singapore. I completed a Bachelor of Computing (Honours) in Computer Science at NTU in 2026, specialising in Artificial Intelligence and Data Science, and I currently work as an AI/ML Evaluation Engineer & Data Scientist at Apple, in a contract role.",
+  "I'm an AI/ML evaluation engineer and data scientist based in Singapore. I completed a Bachelor of Computing (Honours) in Computer Science at NTU in 2026, specialising in Artificial Intelligence, and I currently work as a Data Scientist in AI/ML & LLM Evaluation at Apple on contract.",
   `Most of my work is about measurement. ${profile.manifesto}`,
   "That instinct runs through everything I've done: evaluating large language models at Panasonic R&D, building a leakage-aware deep-learning system for antibody–antigen binding in my final-year project, putting OCR onto a live production line, shipping full-stack and engineering tools, and contributing to national human-centred research. Different domains, same discipline.",
 ];
@@ -71,7 +69,7 @@ export default function AboutPage() {
   const steps: Step[] = [
     { logoKey: "giis", period: giis.period, title: "Global Indian International School", detail: giis.programme, fact: giis.results },
     { logoKey: "nps", period: school.period, title: "NPS International School", detail: school.programme, fact: school.results },
-    { logoKey: "ntu", period: uni.period, title: "Nanyang Technological University", detail: `${uni.degree.replace("Bachelor of Computing (Honours), ", "")} (Honours) — ${uni.specialisation.replace("Specialisation in ", "specialising in ")}`, fact: uni.scholarship },
+    { logoKey: "ntu", period: uni.period, title: "Nanyang Technological University", detail: `${uni.degree.replace("Bachelor of Computing (Honours), ", "")} (Honours) — ${uni.specialisation.replace("Specialisation in ", "specialising in ")}`, fact: uni.tuitionGrant },
     { logoKey: "ccds", period: "2025 – 2026", title: "Final-year project · CCDS", detail: "AAPred — multimodal deep learning for antibody–antigen binding affinity", fact: "Graded A" },
   ];
 
@@ -79,7 +77,7 @@ export default function AboutPage() {
     <>
       <PageHeader eyebrow="About" title="I build AI systems — and I'm honest about whether they work." />
 
-      <section className="section-tight" style={{ paddingTop: 8 }}>
+      <section className="section-tight about-introduction" style={{ paddingTop: 8 }}>
         <div className="container-wide grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
             <div className="lg:sticky lg:top-[calc(var(--nav-h)+40px)]">

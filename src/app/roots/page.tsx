@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { MemoryScene } from "@/components/roots/MemoryScene";
+import { pageMetadata } from "@/lib/page-metadata";
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
@@ -36,17 +37,10 @@ import { FamilyAlbum, MemoryShelf } from "@/components/roots/home/Keepsakes";
 import { KolamTrace } from "@/components/roots/home/Kolam";
 import { Album, PhotoWall } from "@/components/roots/home/Album";
 import { DayBar } from "@/components/roots/home/DayBar";
-import { FloweringAvenue } from "@/components/roots/xp/FloweringAvenue";
-import { FestivalStreet } from "@/components/roots/xp/FestivalStreet";
 import { Alankaram } from "@/components/roots/xp/Alankaram";
-import { BananaPlant } from "@/components/roots/xp/BananaPlant";
 import { AnkletMemory } from "@/components/roots/xp/AnkletMemory";
 import { Mehendi } from "@/components/roots/xp/Mehendi";
-import { GingerTea } from "@/components/roots/xp/GingerTea";
-import { PaniPuri } from "@/components/roots/xp/PaniPuri";
 import { HotButta } from "@/components/roots/xp/Butta";
-import { SareeShop } from "@/components/roots/xp/SareeShop";
-import { Jhumkas } from "@/components/roots/xp/Jhumkas";
 import { VegBiryani } from "@/components/roots/xp/Biryani";
 import { Rasmalai } from "@/components/roots/xp/Rasmalai";
 import { Kaveri } from "@/components/roots/xp/Kaveri";
@@ -77,12 +71,10 @@ import "./xp-rasmalai.css";
 import "./xp-kaveri.css";
 import "./wide.css";
 
-export const metadata: Metadata = {
-  title: "Roots — Woraiyur, Bangalore and Singapore",
-  description:
-    "Before the work: Aishwarya Anand's family roots in Woraiyur, Tiruchirappalli, and the places around it — Srirangam, Kumbakonam, Thanjavur — the beginning of her own story in Bangalore, and Singapore, where she grew up.",
-  alternates: { canonical: "/roots" },
-};
+export const metadata = pageMetadata(
+  "/roots", "Roots — Woraiyur, Bangalore and Singapore",
+  "Before the work: Aishwarya Anand's family roots in Woraiyur, Tiruchirappalli, and the places around it — Srirangam, Kumbakonam, Thanjavur — the beginning of her own story in Bangalore, and Singapore, where she grew up.",
+);
 
 const { hero, leaves, temples, journey: J, beginnings, birth, belonging, home: H, becoming, closing, credit } = roots;
 const [feature, ...shrines] = temples.list;
@@ -222,7 +214,7 @@ export default function RootsPage() {
                 <div className="r-story-side" aria-hidden>
                   {(["kamalavalli-corridor", "thiruvanaikaval-corridor", "thiruvanaikaval-bananas"] as const).map((id, i) => (
                     <Reveal key={id} className="r-story-photo" delay={200 + i * 140} style={vars({ "--i": i })}>
-                      <Image src={rootsPhotos[id].src} alt="" fill sizes="(min-width: 1200px) 22vw, 30vw" placeholder="blur" quality={72} style={{ objectFit: "cover" }} />
+                      <Image src={rootsPhotos[id].src} alt="" fill sizes="(min-width: 1200px) 22vw, 30vw" placeholder="blur" quality={75} style={{ objectFit: "cover" }} />
                     </Reveal>
                   ))}
                 </div>
@@ -519,7 +511,7 @@ export default function RootsPage() {
                     </div>
                   </Prov>
                 </div>
-                <BananaPlant />
+                <MemoryScene id="banana-plant" title="One plant, from root to leaf" description="Explore the banana plant and the ways its leaves and fruit are used at home." />
                 <PhotoWall ids={["blr-garden-front-2", "blr-hibiscus-garden", "blr-garden-crotons", "blr-garden-canopy", "blr-garden-front", "blr-snake-plant", "blr-hibiscus-morning", "blr-banana-pot", "blr-banana-pot-2", "blr-garden-path"]} />
                 <Ambience dapple sources={[]} />
               </Room>
@@ -590,7 +582,7 @@ export default function RootsPage() {
                     <OmapodiPress title="Omapodi" note="Gram-flour dough with omam (carom seeds), pressed into hot oil." />
                   </Prov>
                 </div>
-                <GingerTea />
+                <MemoryScene id="ginger-tea" title="Ginger, sukku and clove tea" description="Fresh and dried ginger, cloves and cardamom, boiled together and strained." />
                 <VegBiryani title="A vegetable biryani, from scratch" lead="Basmati washed until the water runs clear, whole spices bloomed in ghee, the layers sealed for the dum — then the lid lifted." />
                 <Rasmalai title="Rasmalai" lead="Milk split into soft chenna, shaped into discs, swollen in syrup and soaked in saffron milk — then the real thing." />
                 <Prov kind="illustration">
@@ -610,19 +602,18 @@ export default function RootsPage() {
                     <BakeryCase title="An Iyengar bakery's glass case" note="The kind of bakery Bangalore is known for, not any one shop." />
                   </Prov>
                 </div>
-                <PaniPuri title="Pani puri" lead="A shell so thin it gives at a tap; a little filling; pani poured in to the brim — and then all of it, in one bite. Choose a puri from the plate to begin." />
+                <MemoryScene id="pani-puri" title="Pani puri" description="A crisp shell, filling and pani, with photographs of the street-food stall." />
                 <h4 className="wall-title" id="street-food">Street food</h4>
                 <PhotoWall
                   tone="night"
                   ids={["blr-butta-roasted", "blr-butta", "blr-masala-puri", "blr-masala-puri-2", "blr-chaat-pair", "blr-chaat-pair-2", "blr-pani-puri-set", "blr-pani-puri", "blr-chaat-stall", "blr-chaat-bowl", "blr-sweet-corn", "blr-sweet-corn-2", "blr-puffed-rice", "blr-chaat-pair-3", "blr-chaat-pair-4", "blr-fruit-cart"]}
                 />
-                <FloweringAvenue />
-                <h4 className="wall-title">The streets</h4>
+                <MemoryScene id="flowering-avenue" title="Purple blossom over the street" description="I photographed this tree in Bangalore in January, bare of leaves and covered in purple flowers." />
+                <h4 id="festival-street" className="wall-title">Festival lights and the streets of Bangalore</h4>
                 <PhotoWall
                   tone="night"
                   ids={["blr-street-night", "blr-streamers", "blr-market-lane", "blr-tree-bloom", "blr-tree-bloom-2", "blr-tree-bloom-3", "blr-house-garden", "blr-house-garden-2", "blr-bookshop", "blr-bookshop-2", "blr-mall-night", "blr-shopfront-night", "blr-auto-lpg", "blr-gas-cylinders"]}
                 />
-                <FestivalStreet />
                 <h4 className="wall-title">Eating out</h4>
                 <PhotoWall
                   tone="night"
@@ -632,8 +623,8 @@ export default function RootsPage() {
               </Room>
 
               <Room id="silk">
-                <SareeShop />
-                <Jhumkas />
+                <MemoryScene id="saree-shop" title="A saree shop I remember" description="Patterns, woven borders and the movement of cloth, alongside photographs from Bangalore." />
+                <MemoryScene id="jhumkas" title="Jhumkas" description="Bell-shaped earrings from the jewellery shops I remember. Explore their shapes, materials and movement." />
                 <h4 className="wall-title">From the shops</h4>
                 <PhotoWall
                   tone="night"

@@ -158,6 +158,7 @@
 @media (max-width: 1023px) {
   .dive-stop { padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.12); }
   .dive-stop[aria-current] { background: #f5f5f7; color: #000; }
+  .dive-stop[aria-current] span { color: #713586; }
 }
 .dive-stage { position: relative; border-radius: 26px; overflow: hidden; background: radial-gradient(80% 70% at 50% 40%, rgba(224, 123, 255, 0.07), transparent 70%), #06050a; border: 1px solid rgba(255, 255, 255, 0.1); }
 .dive-svg { display: block; width: 100%; height: auto; }
