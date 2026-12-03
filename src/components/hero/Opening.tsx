@@ -7,7 +7,8 @@ import { useMotionValueEvent, useScroll, useSpring } from "motion/react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { profile } from "@/content/profile";
 import { portrait } from "@/content/media";
-import { useEnhancedMotion, useFinePointer, useLowPower, useMediaQuery } from "@/lib/useEnhancedMotion";
+import { useEnhancedMotion, useFinePointer, useHydrated, useLowPower, useMediaQuery } from "@/lib/useEnhancedMotion";
+import { useMode } from "@/lib/mode";
 import { SIGNAL_EVENT } from "@/components/fx/EasterEgg";
 import { requestChapter } from "@/components/river/store";
 import { NOW, ROLES } from "@/components/hero/roles";
@@ -83,6 +84,12 @@ function SayLink({ href, children }: { href: string; children: React.ReactNode }
  */
 export function Opening() {
   const enhanced = useEnhancedMotion();
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const mode = useMode();
+  const [allowNameMotion, setAllowNameMotion] = useState(false);
+  const [software, setSoftware] = useState(false);
+  const hydrated = useHydrated();
+  const nameEnabled = hydrated && mode === "explore" && (!reduced || allowNameMotion);
   const fine = useFinePointer();
   const wide = useMediaQuery("(min-width: 1180px)");
   const phone = useMediaQuery("(max-width: 719px)");
@@ -244,26 +251,33 @@ export function Opening() {
   };
 
   useEffect(() => {
-    if (!enhanced) return;
+    if (!nameEnabled) return;
     const el = root.current;
     const cv = modelCanvas.current;
     if (!el || !cv) return;
     const w = window.innerWidth;
     // A larger name (a wide screen) gets more points, a little larger, so it reads as densely as at 205 px.
     const grow = w < 1180 ? 1 : Math.max(1, parseFloat(getComputedStyle(nameRef.current ?? el).fontSize) / 205);
+    const capacity = (w < 720 ? 5200 : w < 1180 ? 11000 : 16000 * Math.min(2.4, grow ** 1.4)) * (lowPower ? 0.6 : 1);
     let m: NameModel;
     try {
       m = new NameModel(cv, {
-        capacity: (w < 720 ? 5200 : w < 1180 ? 11000 : 16000 * Math.min(2.4, grow ** 1.4)) * (lowPower ? 0.6 : 1),
-        size: (w < 720 ? 1.8 : 2.1) * Math.min(1.4, grow ** 0.4),
+        software,
+        capacity: software ? Math.min(capacity, 6500) : capacity,
+        size: (w < 720 ? 1.8 : 2.1) * Math.min(1.4, grow ** 0.4) * (software ? Math.sqrt(Math.max(1, capacity / 6500)) : 1),
         dark: isDark(),
         onStats: (st) => onStats(st),
       });
     } catch {
-      // No WebGL: the letters stay the name (and arrive as they would in Focus mode).
-      const r = requestAnimationFrame(() => setGl("off"));
+      // Canvas contexts are exclusive. Remount on a fresh canvas for the software renderer.
+      const r = requestAnimationFrame(() => software ? setGl("off") : setSoftware(true));
       return () => cancelAnimationFrame(r);
     }
+    const loseContext = (event: Event) => {
+      event.preventDefault();
+      setSoftware(true);
+    };
+    cv.addEventListener("webglcontextlost", loseContext);
     model.current = m;
     let alive = true;
     let timer = 0;
@@ -275,10 +289,10 @@ export function Opening() {
       const t = place(identityRef.current);
       if (!t) return;
       paint(identityRef.current);
-      if (scrollYProgress.get() > 0.3) {
+      if (!reduced && scrollYProgress.get() > 0.3) {
         outRef.current = true;
         m.compose(lanePoints(el.clientWidth, el.clientHeight, m.count), { from: "targets" });
-      } else if (seen || late) m.compose(t.pts, { from: "targets" });
+      } else if (reduced || seen || late) m.compose(t.pts, { from: "targets" });
       else {
         m.compose(t.pts, { from: "nebula", sweep: 760 });
         hubRef.current?.begin(null); // the first training run, shown as it happens
@@ -315,6 +329,7 @@ export function Opening() {
       ro.disconnect();
       io.disconnect();
       mo.disconnect();
+      cv.removeEventListener("webglcontextlost", loseContext);
       window.removeEventListener(SIGNAL_EVENT, scatter);
       m.destroy();
       model.current = null;
@@ -324,7 +339,7 @@ export function Opening() {
     };
     // Mount-time: identity, layout and paint are read through refs, not as dependencies.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enhanced]);
+  }, [nameEnabled, software, reduced]);
 
   /* A new identity: the points retrain toward it — outward from where it was clicked — and change their light. */
   useEffect(() => {
@@ -425,6 +440,8 @@ export function Opening() {
   const onLeave = () => {
     field.current?.pointer(-1e5, -1e5, false);
     model.current?.pointer(-1e5, -1e5, false);
+    onNameRef.current = false;
+    root.current?.removeAttribute("data-on-name");
     nx.set(0);
     ny.set(0);
     plateRef.current?.style.setProperty("--edge", "0");
@@ -463,7 +480,7 @@ export function Opening() {
     const p = local(e);
     const tap = e.type === "pointerup" && performance.now() - pr.t < 280 && Math.hypot(p.x - pr.x, p.y - pr.y) < 10;
     m?.press(false, { fling: !tap });
-    if (tap && m && !outRef.current && inName(p)) retrain(p);
+    if (tap && m && !reduced && !outRef.current && inName(p)) retrain(p);
     if (e.pointerType !== "mouse") m?.pointer(-1e5, -1e5, false);
   };
 
@@ -508,11 +525,18 @@ export function Opening() {
         ))}
       </div>
       {enhanced && <canvas ref={canvas} className="op-field" aria-hidden />}
-      {enhanced && <canvas ref={modelCanvas} className="op-model" aria-hidden />}
+      {nameEnabled && <canvas key={software ? "canvas2d" : "webgl"} ref={modelCanvas} className="op-model" aria-hidden />}
 
       <div className="op-frame container-wide">
         <div className="op-main">
-          {enhanced && (
+          {reduced && mode === "explore" && (
+            <div className="op-signal op-motion-choice">
+              <button type="button" className="op-sig-btn" aria-pressed={allowNameMotion} onClick={() => setAllowNameMotion(!allowNameMotion)}>
+                {allowNameMotion ? "Pause name animation" : "Animate name"}
+              </button>
+            </div>
+          )}
+          {enhanced && !reduced && (
             <Signal
               hubRef={hubRef}
               compact={phone}
@@ -526,7 +550,7 @@ export function Opening() {
             {profile.roles.join(" · ")}
           </p>
           <div className="op-lockup">
-            <h1 ref={nameRef} className="op-name" data-cursor={gl === "on" ? "Retrain" : undefined}>
+            <h1 ref={nameRef} className="op-name">
               <span className="op-l op-l1">
                 <span className="op-w" style={vars({ "--d": "80ms" })}>
                   Aishwarya

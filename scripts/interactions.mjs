@@ -28,6 +28,46 @@ const ok = (c, m) => (c ? pass : fail).push(m);
   await ctx.close();
 }
 
+// Cursor-only input must move the letters even on a browser without WebGL.
+{
+  const p = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  await p.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      if (type === "webgl" && this.classList.contains("op-model")) return null;
+      return getContext.call(this, type, ...args);
+    };
+  });
+  await p.goto(BASE);
+  ok(await p.locator(".op-model").count() === 0, "reduced motion starts with a static name");
+  await p.getByRole("button", { name: "Animate name", exact: true }).click();
+  await p.locator('.op[data-gl="on"]').waitFor();
+  const position = await p.locator(".op-model").evaluate(canvas => {
+    const ctx = canvas.getContext("2d");
+    const scale = canvas.width / canvas.clientWidth;
+    const name = document.querySelector(".op-l1 .op-w").getBoundingClientRect();
+    const box = canvas.getBoundingClientRect();
+    const x = Math.round((name.left - box.left + name.width * 0.4) * scale);
+    const y = Math.round((name.top - box.top + name.height * 0.5) * scale);
+    const scan = ctx.getImageData(x, y, 240, 1).data;
+    const dot = scan.findIndex((value, i) => i % 4 === 3 && value > 120);
+    if (dot === -1) throw new Error("No coloured name particles found");
+    return { x: x + Math.floor(dot / 4), y, scale, left: box.left, top: box.top };
+  });
+  const ink = () => p.locator(".op-model").evaluate((canvas, { x, y }) => {
+    const pixels = canvas.getContext("2d").getImageData(x - 6, y - 6, 12, 12).data;
+    return pixels.reduce((sum, value, i) => sum + (i % 4 === 3 ? value : 0), 0);
+  }, position);
+  const before = await ink();
+  await p.mouse.move(position.left + position.x / position.scale, position.top + position.y / position.scale);
+  await p.waitForTimeout(450);
+  ok((await ink()) < before * 0.5, "hover parts the name dots with no click and no WebGL");
+  await p.getByRole("button", { name: "Pause name animation" }).click();
+  await p.locator(".op-model").waitFor({ state: "detached" });
+  ok(await p.locator(".op-name").isVisible(), "pausing restores the readable name");
+  await p.close();
+}
+
 // ---- 2. Theme toggle + persistence ----
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });

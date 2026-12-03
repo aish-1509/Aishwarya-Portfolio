@@ -74,14 +74,14 @@ export function Signal({ hubRef, compact, touch, next, onRetrain, onScatter }: {
 
   const max = Math.max(1e-3, ...r.spark);
   const d = r.spark.length > 1 ? `M${r.spark.map((v, i) => `${((i / (r.spark.length - 1)) * 64).toFixed(1)},${(13 - (Math.log1p(v) / Math.log1p(max)) * 11).toFixed(1)}`).join(" L")}` : "";
-  const verb = touch ? "tap" : "click";
+  const hint = touch ? "Tap the name to retrain it." : "Move over the letters to brush the dots.";
 
   return (
     <div className="op-signal" data-state={r.phase}>
       <p className="op-sig-status" aria-live="off">
         <span className="op-sig-dot" aria-hidden />
         {r.phase === "idle" ? (
-          <span>{compact ? `Your name is a model — ${verb} it.` : `Your name is a model — ${verb} it, drag it, hold it.`}</span>
+          <span>{hint}</span>
         ) : r.phase === "live" ? (
           <>
             <span className="op-sig-what">

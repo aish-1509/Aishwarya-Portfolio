@@ -31,8 +31,8 @@ export const IDENTITIES: Identity[] = [
     id: "name",
     label: profile.name,
     lines: [["Aishwarya", "Anand"]],
-    light: palette("#f4f7ff", "#a9c6ff", "#c9b4ff"),
-    ink: palette("#121212", "#1b1e33", "#2348d9"),
+    light: palette("#dfedff", "#89caff", "#c4a4ff"),
+    ink: palette("#181a35", "#244bba", "#6536ce"),
   },
   {
     id: "eval",

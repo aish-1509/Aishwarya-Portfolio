@@ -59,6 +59,7 @@ void main(){
   float a = mix(soft * (0.6 + 0.4 * soft), ink * ink, uInk) * uAlpha;
   vec3 col = vT < 0.5 ? mix(uA, uB, vT * 2.0) : mix(uB, uC, (vT - 0.5) * 2.0);
   col = mix(col, uHot, clamp(vHeat * uHeat, 0.0, 1.0));
+  col = mix(col, uC, 0.65 * vNear);
   col *= 1.0 + vNear * 0.3 * (1.0 - uInk);
   gl_FragColor = vec4(col * a * uGain, a);
 }`;
@@ -79,7 +80,7 @@ function program(gl: WebGLRenderingContext) {
   return p;
 }
 
-type Options = { capacity: number; size: number; dark: boolean; onStats?: (s: ModelStats) => void };
+type Options = { software?: boolean; capacity: number; size: number; dark: boolean; onStats?: (s: ModelStats) => void };
 
 export type Compose = {
   /** "nebula": gather out of a turning cloud (the arrival); "targets": already formed; default: flow from where they are. */
@@ -92,15 +93,22 @@ export type Compose = {
   key?: (x: number, y: number) => number;
 };
 
+function webGLRenderer(canvas: HTMLCanvasElement) {
+  const g = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
+  if (!g || g.isContextLost()) throw new Error("WebGL unavailable");
+  const prog = program(g);
+  const attr = (name: string) => g.getAttribLocation(prog, name);
+  const uniform = (name: string) => g.getUniformLocation(prog, name);
+  return {
+    g, prog, posBuf: g.createBuffer(), tBuf: g.createBuffer(), dynBuf: g.createBuffer(),
+    a: { pos: attr("aPos"), t: attr("aT"), dyn: attr("aDyn") },
+    u: { res: uniform("uRes"), size: uniform("uSize"), mouse: uniform("uMouse"), over: uniform("uOver"), alpha: uniform("uAlpha"), ink: uniform("uInk"), heat: uniform("uHeat"), gain: uniform("uGain"), A: uniform("uA"), B: uniform("uB"), C: uniform("uC"), hot: uniform("uHot") }
+  };
+}
+
 export class NameModel {
   private c: HTMLCanvasElement;
-  private g: WebGLRenderingContext;
-  private prog: WebGLProgram;
-  private posBuf: WebGLBuffer;
-  private tBuf: WebGLBuffer;
-  private dynBuf: WebGLBuffer;
-  private a: { pos: number; t: number; dyn: number };
-  private u: Record<"res" | "size" | "mouse" | "over" | "alpha" | "ink" | "heat" | "gain" | "A" | "B" | "C" | "hot", WebGLUniformLocation | null>;
+  private renderer: ReturnType<typeof webGLRenderer> | CanvasRenderingContext2D;
   private o: Options;
   readonly count: number;
   private x: Float32Array;
@@ -145,13 +153,9 @@ export class NameModel {
   constructor(canvas: HTMLCanvasElement, options: Options) {
     this.c = canvas;
     this.o = options;
-    const g = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
-    if (!g || g.isContextLost()) throw new Error("webgl");
-    this.g = g;
-    this.prog = program(g);
-    this.a = { pos: g.getAttribLocation(this.prog, "aPos"), t: g.getAttribLocation(this.prog, "aT"), dyn: g.getAttribLocation(this.prog, "aDyn") };
-    const u = (n: string) => g.getUniformLocation(this.prog, n);
-    this.u = { res: u("uRes"), size: u("uSize"), mouse: u("uMouse"), over: u("uOver"), alpha: u("uAlpha"), ink: u("uInk"), heat: u("uHeat"), gain: u("uGain"), A: u("uA"), B: u("uB"), C: u("uC"), hot: u("uHot") };
+    const renderer = options.software ? canvas.getContext("2d") : webGLRenderer(canvas);
+    if (!renderer) throw new Error("Canvas unavailable");
+    this.renderer = renderer;
     const n = (this.count = Math.max(1, Math.round(options.capacity)));
     this.x = new Float32Array(n);
     this.y = new Float32Array(n);
@@ -164,9 +168,6 @@ export class NameModel {
     this.tcol = new Float32Array(n);
     this.pos = new Float32Array(n * 2);
     this.dyn = new Float32Array(n * 2);
-    this.posBuf = g.createBuffer()!;
-    this.tBuf = g.createBuffer()!;
-    this.dynBuf = g.createBuffer()!;
     this.measure();
     for (let i = 0; i < n; i++) {
       this.x[i] = this.tx[i] = Math.random() * this.W;
@@ -214,7 +215,7 @@ export class NameModel {
     }
     const cx = (this.cx = sx / N);
     const cy = (this.cy = sy / N);
-    const nebula = how.from === "nebula" || !this.placed;
+    const nebula = how.from === "nebula" || (!this.placed && how.from !== "targets");
     if (nebula) {
       for (let i = 0; i < N; i++) {
         const a = Math.random() * Math.PI * 2;
@@ -300,9 +301,12 @@ export class NameModel {
   pointer(x: number, y: number, over: boolean) {
     const now = performance.now();
     const dt = Math.max(1, now - this.ptr.t);
-    this.ptr.vx = ((x - this.ptr.x) / dt) * 16;
-    this.ptr.vy = ((y - this.ptr.y) / dt) * 16;
-    if (!over || this.ptr.x < -1e4) this.ptr.vx = this.ptr.vy = 0;
+    const moving = over && this.ptr.over;
+    const vx = moving ? (x - this.ptr.x) * 16 / dt : 0;
+    const vy = moving ? (y - this.ptr.y) * 16 / dt : 0;
+    const limit = Math.min(1, 45 / Math.max(1, Math.hypot(vx, vy)));
+    this.ptr.vx = vx * limit;
+    this.ptr.vy = vy * limit;
     Object.assign(this.ptr, { x, y, over, t: now });
     this.wake();
   }
@@ -364,10 +368,13 @@ export class NameModel {
     this.raf = 0;
     document.removeEventListener("visibilitychange", this.onVisibility);
     // Free the GPU objects but keep the context: once lost, a canvas's context stays lost.
-    this.g.deleteBuffer(this.posBuf);
-    this.g.deleteBuffer(this.tBuf);
-    this.g.deleteBuffer(this.dynBuf);
-    this.g.deleteProgram(this.prog);
+    if ("g" in this.renderer) {
+      const { g, posBuf, tBuf, dynBuf, prog } = this.renderer;
+      g.deleteBuffer(posBuf);
+      g.deleteBuffer(tBuf);
+      g.deleteBuffer(dynBuf);
+      g.deleteProgram(prog);
+    }
   }
 
   /* ----------------------------------------------------------- internals */
@@ -418,12 +425,13 @@ export class NameModel {
   }
 
   private upload() {
-    const g = this.g;
-    g.bindBuffer(g.ARRAY_BUFFER, this.tBuf);
+    if (!("g" in this.renderer)) return;
+    const { g, posBuf, tBuf, dynBuf } = this.renderer;
+    g.bindBuffer(g.ARRAY_BUFFER, tBuf);
     g.bufferData(g.ARRAY_BUFFER, this.tcol, g.STATIC_DRAW);
-    g.bindBuffer(g.ARRAY_BUFFER, this.posBuf);
+    g.bindBuffer(g.ARRAY_BUFFER, posBuf);
     g.bufferData(g.ARRAY_BUFFER, this.pos, g.DYNAMIC_DRAW);
-    g.bindBuffer(g.ARRAY_BUFFER, this.dynBuf);
+    g.bindBuffer(g.ARRAY_BUFFER, dynBuf);
     g.bufferData(g.ARRAY_BUFFER, this.dyn, g.DYNAMIC_DRAW);
   }
 
@@ -459,9 +467,12 @@ export class NameModel {
   private step(now: number, dt: number) {
     const { x: px, y: py, over, down } = this.ptr;
     // A pointer that has stopped has no velocity (the last move's speed must not linger).
-    const fresh = now - this.ptr.t < 60;
-    const pvx = fresh ? this.ptr.vx : 0;
-    const pvy = fresh ? this.ptr.vy : 0;
+    const decay = Math.exp(-(now - this.ptr.t) / 80);
+    const pvx = this.ptr.vx * decay;
+    const pvy = this.ptr.vy * decay;
+    // The whole word leans subtly toward the cursor. The stronger brush acts only on nearby dots.
+    const leanX = over ? (px / this.W - 0.5) * 14 : 0;
+    const leanY = over ? (py / this.H - 0.5) * 10 : 0;
     const speed = Math.hypot(pvx, pvy);
     const R = this.radius();
     const R2 = R * R;
@@ -469,7 +480,7 @@ export class NameModel {
     const AR2 = AR * AR;
     const eye = AR * 0.22;
     const damp = Math.pow(this.mu, dt);
-    const smear = down && speed > 0.6 ? 0.32 : !down && over && speed > 1.2 ? 0.05 : 0; // dragged: smear; brushed past: a wake
+    const smear = down && speed > 0.6 ? 0.32 : !down && over && speed > 0.25 ? 0.23 : 0; // dragged: smear; brushed past: a wake
     const spin = 1.9 + (this.attract ? Math.min(1, (now - this.holdAt) / 1400) : 0) * 1.5; // the longer it's held, the faster it turns
     const ob = this.obstacle;
     const swirl = now < this.swirlUntil ? (this.swirlUntil - now) / this.swirlSpan : 0;
@@ -494,8 +505,8 @@ export class NameModel {
       } else if (over && d2 < R2) {
         const d = Math.sqrt(d2) + 0.001;
         const f = (1 - d / R) * (1 - d / R);
-        ax += (dx / d) * f * 3.4;
-        ay += (dy / d) * f * 3.4;
+        ax += (dx / d) * f * 5.0;
+        ay += (dy / d) * f * 5.0;
       }
       if (smear && d2 < R2 * 1.6) {
         const f = 1 - d2 / (R2 * 1.6);
@@ -518,8 +529,11 @@ export class NameModel {
           else ay += push;
         }
       }
-      ax += (tx[i] - x[i]) * k;
-      ay += (ty[i] - y[i]) * k;
+      const depth = 0.35 + this.tcol[i] * 0.65;
+      const homeX = tx[i] + leanX * depth;
+      const homeY = ty[i] + leanY * depth;
+      ax += (homeX - x[i]) * k;
+      ay += (homeY - y[i]) * k;
       if (swirl > 0) {
         const rx = x[i] - this.cx;
         const ry = y[i] - this.cy;
@@ -534,8 +548,8 @@ export class NameModel {
       y[i] += vy[i] * dt;
       pos[i * 2] = x[i];
       pos[i * 2 + 1] = y[i];
-      const ex = x[i] - tx[i];
-      const ey = y[i] - ty[i];
+      const ex = x[i] - homeX;
+      const ey = y[i] - homeY;
       const e2 = ex * ex + ey * ey;
       dyn[i * 2] = Math.min(1, Math.sqrt(e2) / 46);
       dyn[i * 2 + 1] = Math.min(1, (Math.abs(vx[i]) + Math.abs(vy[i])) / 9);
@@ -552,25 +566,46 @@ export class NameModel {
     return cnt ? sum / cnt : 0;
   }
 
+  private drawCanvas(ctx: CanvasRenderingContext2D) {
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.clearRect(0, 0, this.W, this.H);
+    const colors = Array.from({ length: 16 }, (_, i) => {
+      const t = i * 2 / 15;
+      const start = t < 1 ? 0 : 1;
+      const rgb = this.col[start].map((v, k) => Math.round(255 * (v + (this.col[start + 1][k] - v) * (t - start))));
+      return `rgb(${rgb.join(",")})`;
+    });
+    ctx.globalAlpha = this.alpha;
+    for (let i = 0; i < this.count; i++) {
+      const speed = this.dyn[i * 2 + 1];
+      ctx.fillStyle = speed > 0.35 ? colors[15] : colors[Math.round(this.tcol[i] * 15)];
+      const size = this.o.size * (0.82 + speed * 0.3);
+      ctx.fillRect(this.x[i] - size / 2, this.y[i] - size / 2, size, size);
+    }
+  }
+
   private draw() {
-    const g = this.g;
+    if (!("g" in this.renderer)) {
+      this.drawCanvas(this.renderer);
+      return;
+    }
+    const { g, prog, a, u, posBuf, tBuf, dynBuf } = this.renderer;
     g.viewport(0, 0, this.c.width, this.c.height);
     g.clearColor(0, 0, 0, 0);
     g.clear(g.COLOR_BUFFER_BIT);
-    g.useProgram(this.prog);
+    g.useProgram(prog);
     g.enable(g.BLEND);
     if (this.o.dark) g.blendFunc(g.ONE, g.ONE);
     else g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
-    const bind = (buf: WebGLBuffer, loc: number, size: number, data?: Float32Array) => {
+    const bind = (buf: WebGLBuffer | null, loc: number, size: number, data?: Float32Array) => {
       g.bindBuffer(g.ARRAY_BUFFER, buf);
       if (data) g.bufferSubData(g.ARRAY_BUFFER, 0, data);
       g.enableVertexAttribArray(loc);
       g.vertexAttribPointer(loc, size, g.FLOAT, false, 0, 0);
     };
-    bind(this.posBuf, this.a.pos, 2, this.pos);
-    bind(this.tBuf, this.a.t, 1);
-    bind(this.dynBuf, this.a.dyn, 2, this.dyn);
-    const u = this.u;
+    bind(posBuf, a.pos, 2, this.pos);
+    bind(tBuf, a.t, 1);
+    bind(dynBuf, a.dyn, 2, this.dyn);
     g.uniform2f(u.res, this.W, this.H);
     g.uniform1f(u.size, this.o.size * this.dpr * (this.o.dark ? 1.12 : 1));
     g.uniform2f(u.mouse, this.ptr.x, this.ptr.y);
