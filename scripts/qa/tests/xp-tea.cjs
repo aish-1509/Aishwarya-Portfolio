@@ -20,6 +20,7 @@ module.exports = async (page, { ok, wait }) => {
     await page.goto("/roots", { clear: true, idle: 1200 });
   };
   const toTea = async () => {
+    await page.revealScene("ginger-tea");
     await page.eval(() => document.getElementById("ginger-tea").scrollIntoView({ block: "start", behavior: "instant" }));
     await wait(1100);
   };
@@ -78,6 +79,7 @@ module.exports = async (page, { ok, wait }) => {
 
   /* ------------------------------------------------ A. where it is, and what it says */
   await fresh(DESK);
+  await page.revealScene("ginger-tea");
   const place = await page.eval(() => {
     const t = document.getElementById("ginger-tea");
     const k = document.getElementById("home-kitchen");

@@ -18,6 +18,7 @@ module.exports = async (page, { ok, note, wait }) => {
     await wait(900);
   };
   const toKaveri = async () => {
+    await page.revealScene("kaveri");
     await page.eval(() => {
       const el = document.getElementById("kaveri");
       window.scrollBy(0, el.getBoundingClientRect().top - (innerWidth < 720 ? 60 : 76));
@@ -245,3 +246,7 @@ module.exports = async (page, { ok, note, wait }) => {
   }
   const shelf = await page.eval(() => JSON.parse(sessionStorage.getItem("roots-atlas") || "{}"));
   ok((shelf.explored || []).includes("kaveri") && shelf.opened?.["kaveri-sea"] === true, `kept for the visit: the Kaveri on the memory shelf, the sea reached (${(shelf.explored || []).join(", ")})`);
+
+  errors.push(...page.errors);
+  ok(errors.length === 0, "Kaveri has no runtime errors");
+};

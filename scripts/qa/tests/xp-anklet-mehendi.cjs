@@ -15,6 +15,7 @@ module.exports = async (page, { ok, note, wait }) => {
     await wait(600);
   };
   const toEl = async (sel, off = 0) => {
+    if (sel === "#anklet-memory" || sel === "#mehendi") await page.revealScene(sel.slice(1));
     await page.eval((sel, off) => {
       const el = document.querySelector(sel);
       scrollTo(0, el.getBoundingClientRect().top + scrollY - off);

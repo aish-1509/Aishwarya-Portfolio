@@ -110,7 +110,6 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
   /* Large displays (above 1680 CSS px — a 27" at 2560, a 5K at 3008): everything sized in rem grows with the
      screen, 1.25× at 2560 px and up to 1.375× by 3000, so the page fills the screen instead of shrinking into its middle.
      At 1680 and below nothing changes; the visitor's own default size is kept (percentages, not pixels). */

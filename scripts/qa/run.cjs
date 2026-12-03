@@ -109,6 +109,20 @@ app.whenReady().then(async () => {
       if (vp.mobile) await send("Emulation.setUserAgentOverride", { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
       else await send("Emulation.setUserAgentOverride", { userAgent: wc.getUserAgent() });
     },
+    async revealScene(id) {
+      // A direct anchor can first point to a server-rendered preview. Approach it like a visitor.
+      const limit = Date.now() + 10000;
+      while (Date.now() < limit) {
+        const ready = await page.eval((id) => {
+          const scene = document.getElementById(id);
+          scene?.scrollIntoView({ behavior: "instant", block: "center" });
+          return !!scene && !scene.classList.contains("memory-preview");
+        }, id);
+        if (ready) return;
+        await wait(100);
+      }
+      throw new Error("Scene did not load: " + id);
+    },
     async media({ scheme = "light", reduced = false } = {}) {
       await send("Emulation.setEmulatedMedia", {
         features: [
