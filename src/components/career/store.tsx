@@ -118,7 +118,7 @@ export const BEATS: { kicker: string; title: string; body: string; ids: string[]
     kicker: "03 — Engineering",
     title: "Shipping systems that other people depend on.",
     body: "Production OCR on a live line, QA automation, a sales-AI MVP and robotics tooling — through real review and documentation.",
-    ids: ["inspiraz", "dxc", "misumi", "augmentus"],
+    ids: ["schaeffler", "inspiraz", "dxc", "misumi", "augmentus"],
   },
   {
     kicker: "04 — Evaluation",

@@ -82,6 +82,12 @@ const IDENTITY: Record<string, Identity> = {
     palette: ["#f5f5f7", "#963d97", "#009ddc"],
     figure: { text: "Now", caption: "The current chapter" },
   },
+  schaeffler: {
+    short: "Schaeffler",
+    motif: "robotics",
+    palette: ["#55b995", "#9fddcc", "#347f68"],
+    figure: { text: "C", caption: "embedded software tested on industrial sensor hardware" },
+  },
   augmentus: {
     short: "Augmentus",
     motif: "robotics",

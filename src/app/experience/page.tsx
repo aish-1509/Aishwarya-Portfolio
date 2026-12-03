@@ -30,7 +30,7 @@ export default function ExperiencePage() {
       <section className="container-wide pb-12" aria-label="Selected roles">
         <ol className="role-list">{experience.filter(role => role.kind === "work" && role.id !== "ccds-research").map(role => <li key={role.id}>
           <p>{role.period}</p><div><h2>{role.org}</h2><strong>{role.title}{role.engagement ? ` (${role.engagement})` : ""}</strong><p>{role.summary}</p>{role.project && <Link className="link" href={`/work/${role.project}`}>Read the case study →</Link>}</div>
-        </li>)}<li><p>May 2024 – Aug 2024</p><div><h2>Schaeffler Hub for Advanced Research</h2><strong>Embedded Engineering Intern</strong><p>Developed and hardware-tested embedded C for industrial sensors.</p></div></li></ol>
+        </li>)}</ol>
       </section>
       <Career />
       <Leadership />

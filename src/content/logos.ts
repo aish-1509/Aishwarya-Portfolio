@@ -17,6 +17,7 @@ export type LogoSpec = {
 };
 
 export const logos: Record<string, LogoSpec> = {
+  schaeffler: { key: "schaeffler", name: "Schaeffler Hub for Advanced Research", shortName: "Schaeffler", mark: "S", hue: 155 },
   apple: { key: "apple", name: "Apple", shortName: "Apple", mark: "A", hue: 220, dark: true },
   panasonic: { key: "panasonic", name: "Panasonic R&D Center Singapore", shortName: "Panasonic", mark: "Pa", hue: 218, art: "panasonic" },
   augmentus: { key: "augmentus", name: "Augmentus Robotics", shortName: "Augmentus", mark: "Au", hue: 160, art: "augmentus" },

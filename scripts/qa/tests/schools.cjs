@@ -31,7 +31,7 @@ module.exports = async (page, { ok, note, wait }) => {
     }),
   );
   const [nps, primary, kg] = list.slice(-3);
-  ok(list.length === 16, `the list has every role and school (${list.length})`);
+  ok(list.length === 17, `the list has every role and school (${list.length})`);
   ok(
     nps?.org === "NPS International School, Singapore" && primary?.title === "Primary School · Grades 1–6" && kg?.title === "Kindergarten 1 & 2",
     `the schools close the list, oldest last: ${list.slice(-4).map((r) => r.title).join(" · ")}`,
@@ -234,7 +234,7 @@ module.exports = async (page, { ok, note, wait }) => {
   await page.click('[data-arrange="story"]', { wait: 1600 });
   const pos = await page.eval(() => [...document.querySelectorAll(".u-node")].map((n) => { const b = n.getBoundingClientRect(); return [Math.round(b.left + b.width / 2), Math.round(b.top + b.height / 2)]; }));
   const distinct = new Set(pos.map((p) => p.join(","))).size;
-  ok(pos.length === 16 && distinct === 16 && pos.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y)), `story arrangement: all ${pos.length} chapters placed, none on top of another (${distinct} places)`);
+  ok(pos.length === 17 && distinct === 17 && pos.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y)), `story arrangement: all ${pos.length} chapters placed, none on top of another (${distinct} places)`);
   await page.click('[data-arrange="clusters"]', { wait: 1600 });
   const edu = await page.eval(() => {
     const ids = ["ntu", "nps", "giis-primary", "giis-kindergarten"];
