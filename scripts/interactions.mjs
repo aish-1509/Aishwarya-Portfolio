@@ -72,6 +72,20 @@ const ok = (c, m) => (c ? pass : fail).push(m);
   await ctx.close();
 }
 
+// A closing Motion layer must keep its active chapter until its exit completes.
+{
+  const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const exceptions = [];
+  p.on("pageerror", (error) => exceptions.push(error.message));
+  await p.goto(BASE + "/experience#chapter-apple");
+  const chapter = p.locator("article.chapter");
+  await chapter.waitFor();
+  await p.keyboard.press("Escape");
+  await chapter.waitFor({ state: "detached" });
+  ok(exceptions.length === 0, "Apple chapter closes without a render error");
+  await p.close();
+}
+
 await browser.close();
 
 console.log("\n==== INTERACTION TESTS ====");

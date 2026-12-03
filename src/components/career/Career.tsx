@@ -65,19 +65,21 @@ function Controls() {
 
 function StageSwitch() {
   const { s } = useCareer();
-  const view = s.open ? "chapter" : s.picks.length === 2 ? "compare" : "stage";
+  const chapter = s.open ? chapterById(s.open) : undefined;
+  const [first, second] = s.picks.map(chapterById);
+  const view = chapter ? "chapter" : first && second ? "compare" : "stage";
   return (
     <div className="career-stage">
       <AnimatePresence initial={false}>
         <motion.div
-          key={view === "chapter" ? `chapter` : view}
+          key={view}
           className="career-layer"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.35 }}
         >
-          {view === "chapter" ? <ChapterView /> : view === "compare" ? <CompareView /> : <Stage />}
+          {chapter ? <ChapterView chapter={chapter} /> : first && second ? <CompareView a={first} b={second} /> : <Stage />}
         </motion.div>
       </AnimatePresence>
       {s.comparing && s.picks.length < 2 && (

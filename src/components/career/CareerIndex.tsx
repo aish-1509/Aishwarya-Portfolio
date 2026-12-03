@@ -141,12 +141,13 @@ export function CareerIndex({ touch = false }: { touch?: boolean }) {
   const lit = litTest(s, present);
   const testing = s.filter !== null || s.time !== null;
   const years = [...new Set(chapters.map(year))];
+  const [first, second] = s.picks.map(chapterById);
   return (
     <div className="cindex">
       {enhanced && touch && <TouchLens />}
-      {s.picks.length === 2 && (
+      {first && second && (
         <div className="cindex-compare">
-          <CompareView />
+          <CompareView a={first} b={second} />
         </div>
       )}
       {years.map((y) => (

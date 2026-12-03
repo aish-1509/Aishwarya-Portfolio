@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
-import { chapterById, chapters, chaptersWithSkill, KIND, linksOf, projectsOf, skillsOf } from "@/content/career";
+import { chapterById, chapters, chaptersWithSkill, KIND, linksOf, projectsOf, skillsOf, type Chapter } from "@/content/career";
 import { domainById, skillById } from "@/content/skills";
 import { Orb } from "@/components/career/Stage";
 import { useCareer } from "@/components/career/store";
@@ -16,9 +16,8 @@ const vars = (v: Record<string, string | number>) => v as CSSProperties;
  * (shared element) and flies back on close; focus returns to that node.
  * Arrow keys step through chapters, Escape closes.
  */
-export function ChapterView() {
-  const { s, d } = useCareer();
-  const c = chapterById(s.open!)!;
+export function ChapterView({ chapter: c }: { chapter: Chapter }) {
+  const { d } = useCareer();
   const head = useRef<HTMLHeadingElement>(null);
   const index = chapters.findIndex((x) => x.id === c.id);
 

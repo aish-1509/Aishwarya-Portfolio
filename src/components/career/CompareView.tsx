@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { X } from "lucide-react";
-import { chapterById, endMonth, KIND, month, onlyIn, projectsOf, sharedSkills, type Chapter } from "@/content/career";
+import { endMonth, KIND, month, onlyIn, projectsOf, sharedSkills, type Chapter } from "@/content/career";
 import { domainById, type Skill } from "@/content/skills";
 import { Orb } from "@/components/career/Stage";
 import { useCareer } from "@/components/career/store";
@@ -66,9 +66,8 @@ function Spans({ a, b, present }: { a: Chapter; b: Chapter; present: number }) {
 }
 
 /** Two chapters side by side: the skills they share and the ones only each has. */
-export function CompareView() {
-  const { s, d, present } = useCareer();
-  const [a, b] = s.picks.map((id) => chapterById(id)!) as [Chapter, Chapter];
+export function CompareView({ a, b }: { a: Chapter; b: Chapter }) {
+  const { d, present } = useCareer();
   const shared = sharedSkills(a, b);
   const onlyA = onlyIn(a, b);
   const onlyB = onlyIn(b, a);
