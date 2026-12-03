@@ -1180,6 +1180,7 @@ export function Kaveri() {
   return (
     <Xp
       id="kaveri"
+      heading="h3"
       className="kv-xp"
       kicker="The Kaveri · from Karnataka to Tamil Nadu"
       title="The Kaveri, from the hills to the sea"

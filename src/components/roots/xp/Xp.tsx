@@ -20,6 +20,7 @@ export type XpLink = { href: string; label: string };
 export function Xp({
   id,
   kicker,
+  heading: Heading = "h4",
   title,
   lead,
   prov,
@@ -34,6 +35,7 @@ export function Xp({
 }: {
   id: string;
   kicker?: string;
+  heading?: "h3" | "h4";
   title: string;
   lead?: ReactNode;
   prov: ProvKind;
@@ -54,9 +56,9 @@ export function Xp({
       <div className="xp-panel">
         <header className="xp-head">
           {kicker && <p className="xp-kicker">{kicker}</p>}
-          <h4 id={`${id}-title`} className="xp-title">
+          <Heading id={`${id}-title`} className="xp-title">
             {title}
-          </h4>
+          </Heading>
           {lead && <p className="xp-lead">{lead}</p>}
         </header>
         {children}
