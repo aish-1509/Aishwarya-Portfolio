@@ -38,9 +38,9 @@ export function MemoryScene({ id, title, description }: { id: keyof typeof scene
   const Heading = id === "kaveri" ? "h3" : "h4";
   const preview = <section id={id} className="memory-preview">
     <Heading>{title}</Heading><p>{description}</p>
-    <button type="button" className="xp-btn" onClick={() => setReady(true)}>Open {title}</button>
+    <button type="button" className="xp-btn" onClick={() => { container.current?.focus({ preventScroll: true }); setReady(true); }}>Open {title}</button>
   </section>;
-  return <div ref={container} className="memory-slot">
+  return <div ref={container} className="memory-slot" role="group" aria-label={title} tabIndex={-1}>
     {ready ? <Suspense fallback={preview}><Scene title={title} lead={description} /></Suspense> : preview}
   </div>;
 }
