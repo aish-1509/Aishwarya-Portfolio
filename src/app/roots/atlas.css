@@ -1,0 +1,480 @@
+/* ==========================================================================
+   The atlas of /roots (atlas/*.tsx): one map for the whole story, fixed on the screen, never replaced.
+   Modes: off (out of the way) · globe (the Earth, full screen, within its own section) · split (beside the
+   story — the right of the screen, or a band across the top of a phone) · dock (a small map in the corner,
+   Bangalore lit, through the house). The panel moves between modes; the map inside never reloads.
+   Night palette throughout: a dark sea, the land in warm umber with a gold coast, and lines in the colours
+   of their kinds — the temple tradition in ice-blue, the maternal branch in rose, the Chola landscape in
+   bronze, family life in gold, the journey she made in white-gold.
+   ========================================================================== */
+
+.atlas {
+  --at-gold: #f1d38a;
+  --at-ink: #f7efdf;
+  --at-muted: rgba(247, 239, 223, 0.66);
+  --at-sacred: #cfe0ff;
+  --at-maternal: #f0a3a0;
+  --at-cultural: #d6aa6e;
+  --at-family: #f1d38a;
+  --at-journey: #fff3c8;
+  /* One box for every mode: beside the story. The modes are drawn on it with transform, scale, opacity and a
+     clip — never by moving or resizing the box, which the browser counts as the page shifting under the reader
+     (the panel used to animate top/left/right/bottom: CLS 1.1 over one read of the page). */
+  position: fixed;
+  z-index: 30;
+  top: calc(var(--nav-h) + 12px);
+  right: 12px;
+  bottom: 12px;
+  left: 54%;
+  /* Clip, not hide: a hidden box can still be scrolled (by focus or scrollIntoView), and the map would slide. */
+  overflow: clip;
+  border-radius: 26px;
+  color: var(--at-ink);
+  box-shadow: 0 0 0 6px rgba(23, 8, 6, 0.28), 0 32px 80px -30px rgba(0, 0, 0, 0.85);
+  /* A circle as large as the box, to shrink from into the porthole (its size is set by Atlas.tsx). */
+  clip-path: circle(var(--dock-rfull, 150vmax) at 50% 50%);
+  transform-origin: 50% 50%;
+  isolation: isolate;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    translate 0.9s var(--r-ease),
+    scale 0.9s var(--r-ease),
+    clip-path 0.9s var(--r-ease),
+    box-shadow 0.9s,
+    opacity 0.6s ease,
+    transform 0.9s var(--r-ease),
+    visibility 0s linear 0s;
+}
+/* The panel's own night, as a layer, so the globe can fade it out and back. */
+.atlas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(70% 55% at 50% 40%, rgba(70, 110, 190, 0.14), transparent 70%),
+    radial-gradient(90% 75% at 50% 45%, #13203d, #0b1328 70%, #070c1a);
+  box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.3);
+  transition: opacity 0.9s ease;
+}
+/* A faint grain over the whole panel, in screen space, so the land reads as paper and not as flat colour. */
+.atlas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: radial-gradient(circle at 1px 1px, rgba(241, 211, 138, 0.06) 1px, transparent 1.4px);
+  background-size: 7px 7px;
+  mix-blend-mode: screen;
+}
+.atlas[data-mode="off"] { opacity: 0; visibility: hidden; transform: translateX(28px); pointer-events: none; transition-property: translate, scale, clip-path, box-shadow, opacity, transform, visibility; transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0.6s; }
+.atlas[data-mode="globe"] {
+  z-index: 2;
+  overflow: visible;
+  box-shadow: none;
+  clip-path: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.atlas[data-mode="globe"]::before,
+.atlas[data-mode="globe"]::after { opacity: 0; }
+/* In the house: shrunk into a round porthole in the corner (South India, Bangalore lit), small enough to keep off
+   the room — mapped by Atlas.tsx from the panel onto the porthole's frame (.at-port). */
+.atlas[data-mode="dock"] {
+  translate: var(--dock-dx, 0px) var(--dock-dy, 0px);
+  scale: var(--dock-s, 0.2);
+  clip-path: circle(var(--dock-r, 50%) at 50% 50%);
+  box-shadow: none;
+}
+.atlas[data-mode="dock"]::before { box-shadow: none; }
+/* The porthole's frame — where it sits, its ring, its shadow — still, so nothing moves but the map into it. */
+.at-port { position: fixed; z-index: 29; right: 18px; bottom: 18px; width: max(112px, 6.6rem); height: max(112px, 6.6rem); border-radius: 50%; pointer-events: none; opacity: 0; box-shadow: 0 0 0 5px rgba(23, 8, 6, 0.22), 0 24px 50px -20px rgba(0, 0, 0, 0.7); transition: opacity 0.4s ease; }
+html[data-atlas="dock"] .at-port { opacity: 1; transition-delay: 0.5s; }
+html[data-viewer] .at-port { opacity: 0; }
+html[data-viewer] .atlas { opacity: 0; pointer-events: none; }
+/* Stepped aside, the map is gone for the hand as well as the eye: its pins and controls take no clicks (the map
+   layer sets its own visibility, so the panel's alone didn't reach them — invisible pins sat over the temple's lotus). */
+.atlas[data-mode="off"] .at-map { visibility: hidden; transition: opacity 0.8s ease, visibility 0s linear 0.6s; }
+.atlas[data-mode="off"] :is(.at-pin, .at-chip, .at-lens-btn, .at-dock-btn, .at-card) { pointer-events: none; }
+
+/* -------------------------------------------------------------- the map */
+.at-map { position: absolute; inset: 0; visibility: visible; transition: opacity 0.8s ease 0.12s, visibility 0s; }
+.atlas[data-mode="globe"] .at-map { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
+.at-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.at-grid line { stroke: rgba(241, 211, 138, 0.08); stroke-width: 1; stroke-dasharray: 2 6; }
+.at-grid line[data-major] { stroke: rgba(241, 211, 138, 0.15); stroke-dasharray: none; }
+.at-land { fill: #4a3222; fill-rule: evenodd; stroke: rgba(241, 211, 138, 0.7); stroke-width: 1.2; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(241, 211, 138, 0.18)); }
+/* The Kaveri, beneath the pins and threads: the real course, the Kollidam and the two reservoirs (Atlas.tsx RIVER) — a
+   cool line against the gold coast, so it reads as water, never as one of the story's threads. */
+.at-river { pointer-events: none; }
+.at-river path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.at-river .at-river-glow { stroke: rgba(126, 206, 232, 0.16); stroke-width: 6; }
+.at-river .at-river-line { stroke: #95d4e8; stroke-opacity: 0.88; stroke-width: 1.6; }
+.at-river .at-river-branch { stroke-width: 1.3; stroke-opacity: 0.78; }
+.at-river .at-river-res { fill: rgba(118, 196, 224, 0.4); stroke: rgba(160, 222, 240, 0.66); stroke-width: 1; }
+.atlas[data-close] .at-river .at-river-line { stroke-width: 2.6; }
+.atlas[data-close] .at-river .at-river-branch { stroke-width: 2.2; }
+.atlas[data-close] .at-river .at-river-glow { stroke-width: 12; stroke: rgba(126, 206, 232, 0.12); }
+/* Close in: a survey grid of about a kilometre, rings round the heart, and its lamp-light. */
+.at-fine { position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: linear-gradient(rgba(241, 211, 138, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(241, 211, 138, 0.07) 1px, transparent 1px); }
+.at-ring { fill: none; stroke: rgba(241, 211, 138, 0.42); stroke-width: 1; stroke-dasharray: 3 5; }
+.at-ring-km { position: absolute; left: 0; top: 0; translate: 6px -50%; font-size: 0.66rem; font-weight: 650; letter-spacing: 0.1em; color: rgba(241, 211, 138, 0.8); text-shadow: 0 0 6px #0b1328; white-space: nowrap; }
+.at-glow { position: absolute; left: 0; top: 0; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255, 196, 108, 0.26), rgba(255, 170, 80, 0.08) 38%, transparent 68%); mix-blend-mode: screen; transition: opacity 0.6s; }
+.atlas:not([data-close]) .at-glow { opacity: 0.8; }
+.at-link { fill: none; stroke-width: 2; stroke-linecap: round; transition: opacity 0.4s; }
+.at-link[data-kind="ancestral"] { stroke: var(--at-gold); stroke-width: 3; }
+.at-link[data-kind="maternal"] { stroke: var(--at-maternal); stroke-width: 2.2; }
+.at-link[data-kind="sacred"] { stroke: var(--at-sacred); stroke-dasharray: 1 6; stroke-width: 2.6; }
+.at-link[data-kind="cultural"] { stroke: var(--at-cultural); stroke-dasharray: 8 6; }
+.at-link[data-kind="family"] { stroke: var(--at-family); stroke-width: 2.4; filter: drop-shadow(0 0 4px rgba(241, 211, 138, 0.55)); }
+.at-link[data-kind="journey"] { stroke: var(--at-journey); stroke-dasharray: 14 7; stroke-width: 2.2; }
+
+/* Pins and medallions, placed each frame in screen space. */
+.at-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.at-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--at-ink);
+  pointer-events: auto;
+  transition: opacity 0.45s var(--r-ease);
+}
+.at-pin[data-hidden="true"] { opacity: 0; pointer-events: none; }
+.at-pin-mark { position: relative; width: 12px; height: 12px; border-radius: 50%; background: var(--at-gold); box-shadow: 0 0 0 3px rgba(11, 9, 18, 0.9), 0 0 0 4px rgba(241, 211, 138, 0.55); transition: transform 0.4s var(--r-ease), box-shadow 0.4s; }
+.at-pin[data-role="heart"] .at-pin-mark { width: 18px; height: 18px; background: radial-gradient(circle at 38% 34%, #fff6d8, var(--at-gold) 55%, #b88a3a); box-shadow: 0 0 0 3px rgba(11, 9, 18, 0.92), 0 0 0 5px var(--at-gold), 0 0 22px 6px rgba(241, 211, 138, 0.45); }
+.at-pin[data-role="heart"] .at-pin-mark::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.6); animation: at-ripple 3.2s ease-out infinite; }
+.at-pin[data-role="sacred"] .at-pin-mark { width: 11px; height: 11px; border-radius: 2px; transform: rotate(45deg); background: var(--at-sacred); box-shadow: 0 0 0 3px rgba(11, 9, 18, 0.9), 0 0 0 4px rgba(207, 224, 255, 0.6); }
+.at-pin[data-role="maternal"] .at-pin-mark { background: var(--at-maternal); box-shadow: 0 0 0 3px rgba(11, 9, 18, 0.9), 0 0 0 4px rgba(240, 163, 160, 0.6); }
+.at-pin[data-role="cultural"] .at-pin-mark { background: transparent; box-shadow: inset 0 0 0 3px var(--at-cultural), 0 0 0 3px rgba(11, 9, 18, 0.9); }
+.at-pin[data-role="birthplace"] .at-pin-mark { width: 15px; height: 15px; background: radial-gradient(circle, #fffaf0 0 3px, var(--at-gold) 3.5px); box-shadow: 0 0 0 3px rgba(11, 9, 18, 0.9), 0 0 0 4px var(--at-gold), 0 0 16px rgba(241, 211, 138, 0.5); }
+.at-pin[data-role="upbringing"] .at-pin-mark { background: #fff; box-shadow: 0 0 0 3px rgba(11, 9, 18, 0.9), 0 0 0 4px #2997ff, 0 0 16px rgba(41, 151, 255, 0.55); }
+.at-pin[data-active] .at-pin-mark { transform: scale(1.3); }
+.at-pin[data-role="sacred"][data-active] .at-pin-mark { transform: rotate(45deg) scale(1.35); }
+.at-pin-name {
+  position: absolute;
+  white-space: nowrap;
+  font-family: var(--r-serif);
+  font-size: 0.98rem;
+  letter-spacing: 0.01em;
+  color: var(--at-ink);
+  text-shadow: 0 0 8px #0b0912, 0 0 3px #0b0912, 0 1px 2px #0b0912;
+  transition: color 0.3s;
+}
+.at-pin[data-role="heart"] .at-pin-name { font-size: 1.15rem; font-weight: 600; letter-spacing: 0.04em; color: #fff6d8; }
+.at-pin[data-active] .at-pin-name { color: var(--at-gold); }
+.at-pin[data-quiet="true"] .at-pin-name { opacity: 0; transition: opacity 0.25s; }
+.at-pin[data-quiet="true"]:is(:hover, :focus-visible) .at-pin-name { opacity: 1; }
+.atlas[data-close] .at-pin[data-role="heart"] .at-pin-name { font-size: 1.5rem; font-weight: 500; letter-spacing: 0.32em; text-transform: uppercase; }
+.at-pin[data-side="right"] .at-pin-name { left: calc(50% + 16px); top: 50%; transform: translateY(-50%); }
+.at-pin[data-side="left"] .at-pin-name { right: calc(50% + 16px); top: 50%; transform: translateY(-50%); }
+.at-pin[data-side="top"] .at-pin-name { bottom: calc(50% + 14px); left: 50%; transform: translateX(-50%); }
+.at-pin[data-side="bottom"] .at-pin-name { top: calc(50% + 14px); left: 50%; transform: translateX(-50%); }
+.at-pin:hover .at-pin-mark { transform: scale(1.25); }
+.at-pin:focus-visible { outline: 2px solid var(--at-gold); outline-offset: 2px; }
+
+/* One size (the largest), scaled to the size it should be by Atlas.tsx — its rings drawn thicker as it shrinks. */
+.at-medal { --R: 4.75rem; --k: 1; position: absolute; left: 0; top: 0; width: calc(var(--R) * 2); height: calc(var(--R) * 2); margin: calc(var(--R) * -1) 0 0 calc(var(--R) * -1); transition: opacity 0.5s var(--r-ease); }
+.at-medal[data-hidden="true"] { opacity: 0; }
+.at-medal-leader { position: absolute; left: 50%; top: 50%; width: hypot(var(--lx, 0px), var(--ly, 0px)); height: 1px; transform-origin: 0 50%; rotate: atan2(var(--ly, 0px), var(--lx, 1px)); background: linear-gradient(90deg, rgba(241, 211, 138, 0.15), rgba(241, 211, 138, 0.75)); }
+.at-medal-face { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; background: #1d1220; box-shadow: 0 0 0 calc(2px / var(--k)) rgba(241, 211, 138, 0.85), 0 0 0 calc(5px / var(--k)) rgba(11, 9, 18, 0.85), 0 0 0 calc(6px / var(--k)) rgba(241, 211, 138, 0.3), 0 calc(14px / var(--k)) calc(30px / var(--k)) calc(-10px / var(--k)) rgba(0, 0, 0, 0.8); }
+.at-medal .at-medal-leader { height: calc(1px / var(--k)); }
+.at-medal-emblem { position: absolute; inset: 16%; width: 68%; height: 68%; overflow: visible; }
+.at-medal-emblem path,
+.at-medal-emblem polygon { fill: none; stroke: var(--at-gold); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The caption beneath the map: what you are looking at, how it joins the heart, and which lines to show. */
+.at-card {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 10px 20px;
+  align-items: end;
+  padding: 16px 18px 14px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(26, 18, 30, 0.8), rgba(14, 10, 20, 0.78));
+  box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.3), inset 0 1px 0 rgba(255, 246, 220, 0.12), 0 18px 40px -20px rgba(0, 0, 0, 0.8);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  transition: opacity 0.4s, transform 0.5s var(--r-ease);
+}
+/* One height from place to place, so nothing above it jumps as the words change. */
+@media (min-width: 1024px) {
+  .at-card { min-height: 10.5rem; }
+}
+.at-card-main { min-width: 0; }
+.at-card-kind { margin: 0; font-size: 0.68rem; font-weight: 650; letter-spacing: 0.2em; text-transform: uppercase; color: var(--at-gold); }
+.at-card-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 6px 0 0; font-family: var(--r-serif); font-size: 1.6rem; font-weight: 500; line-height: 1.1; }
+.at-card-region { font-family: inherit; font-size: 0.92rem; font-style: italic; color: var(--at-muted); }
+.at-card-line { margin: 8px 0 0; font-family: var(--r-serif); font-size: 1rem; line-height: 1.45; color: rgba(247, 239, 223, 0.86); text-wrap: pretty; }
+.at-card-coord { margin: 8px 0 0; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--at-muted); font-variant-numeric: tabular-nums; }
+.at-card-dist { color: var(--at-gold); }
+.at-card-more { margin-top: 10px; }
+.at-card-detail { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; font-family: var(--r-serif); font-size: 0.95rem; line-height: 1.45; background: rgba(241, 211, 138, 0.08); box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.22); animation: r-fade 0.35s ease both; }
+.at-chip,
+.at-lens-btn { display: inline-flex; align-items: center; min-height: 32px; padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; color: var(--at-ink); background: rgba(247, 239, 223, 0.06); box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.35); transition: background-color 0.25s, color 0.25s; }
+.at-chip:hover,
+.at-lens-btn:hover { background: rgba(241, 211, 138, 0.16); }
+.at-lens-btn[aria-checked="true"] { color: #1b1208; background: var(--at-gold); box-shadow: none; }
+.at-chip:focus-visible,
+.at-lens-btn:focus-visible,
+.at-dock-btn:focus-visible { outline: 2px solid var(--at-gold); outline-offset: 2px; }
+.at-card-foot { display: grid; gap: 10px; padding-left: 20px; border-left: 1px solid rgba(241, 211, 138, 0.18); }
+.at-lens { display: flex; flex-wrap: wrap; gap: 6px; }
+.at-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font-size: 0.76rem; color: var(--at-muted); }
+.at-legend:empty { display: none; }
+.at-legend li { display: inline-flex; align-items: center; gap: 7px; }
+.at-legend i { width: 22px; height: 0; border-top: 2px solid; }
+.at-legend [data-kind="maternal"] i { border-color: var(--at-maternal); }
+.at-legend [data-kind="sacred"] i { border-top-style: dotted; border-top-width: 3px; border-color: var(--at-sacred); }
+.at-legend [data-kind="cultural"] i { border-top-style: dashed; border-color: var(--at-cultural); }
+.at-legend [data-kind="family"] i { border-color: var(--at-family); box-shadow: 0 0 6px rgba(241, 211, 138, 0.6); }
+.at-legend [data-kind="journey"] i { border-top-style: dashed; border-color: var(--at-journey); }
+.at-legend [data-kind="ancestral"] i { border-top-width: 3px; border-color: var(--at-gold); }
+
+.at-tools { position: absolute; z-index: 2; top: 14px; right: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; transition: opacity 0.4s; }
+.at-compass { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 0.66rem; font-weight: 700; color: var(--at-gold); background: rgba(11, 9, 18, 0.6); box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.35); }
+.at-compass::before { content: ""; position: absolute; top: -7px; left: 50%; border: 5px solid transparent; border-bottom: 7px solid var(--at-gold); transform: translateX(-50%); }
+.at-scale { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 0.68rem; letter-spacing: 0.06em; color: var(--at-muted); }
+.at-scale i { display: block; width: var(--bar, 80px); height: 5px; border: 1px solid rgba(241, 211, 138, 0.7); border-top: 0; transition: width 0.2s; }
+/* Inside the porthole's circle, its sizes divided by the shrink so they read at their size on screen. */
+.at-dock-btn { position: absolute; z-index: 4; left: 50%; top: 50%; width: calc(var(--dock-r, 60px) * 2); height: calc(var(--dock-r, 60px) * 2); translate: -50% -50%; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 calc(15px / var(--dock-s, 1)); border-radius: 50%; cursor: pointer; background: linear-gradient(180deg, transparent 52%, rgba(11, 9, 18, 0.78)); box-shadow: inset 0 0 0 calc(1.5px / var(--dock-s, 1)) rgba(241, 211, 138, 0.62); }
+.at-dock-label { font-size: calc(0.58rem / var(--dock-s, 1)); font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--at-gold); }
+.at-dock-btn:hover { background: linear-gradient(180deg, rgba(241, 211, 138, 0.06) 40%, rgba(11, 9, 18, 0.72)); }
+.atlas[data-mode="dock"] :is(.at-card, .at-tools, .at-medal, .at-ring-km) { opacity: 0 !important; pointer-events: none; }
+.atlas[data-mode="dock"] .at-card { visibility: hidden; }
+.atlas[data-mode="dock"] .at-pin { pointer-events: none; }
+/* The pins keep their size on screen as the map shrinks into the porthole. */
+.atlas[data-mode="dock"] .at-pin-mark { scale: calc(0.62 / var(--dock-s, 1)); }
+.at-pin-mark { transition: transform 0.4s var(--r-ease), box-shadow 0.4s, scale 0.9s var(--r-ease); }
+/* The porthole's ring and name arrive once the map has shrunk into it (they are sized for its end). */
+.at-dock-btn { animation: at-dock-in 0.4s ease 0.7s both; }
+@keyframes at-dock-in { from { opacity: 0; } }
+.atlas[data-mode="dock"] .at-pin:not([data-active]) .at-pin-name,
+.atlas[data-mode="dock"] .at-pin[data-active] .at-pin-name { display: none; }
+
+/* The globe, inside the atlas (Globe.tsx). */
+/* Full screen, as its own layer (the panel's box doesn't grow for it), shown only within its own part of the story. */
+.at-globe-wrap { position: fixed; inset: 0; z-index: 0; transition: opacity 1s ease; pointer-events: none; }
+.atlas[data-mode="globe"] .at-globe-wrap { clip-path: inset(var(--clip-t, 0px) 0 var(--clip-b, 0px) 0); pointer-events: auto; }
+/* Leaving the Earth: it recedes into the map beside the story as it fades (a transform — nothing shifts). */
+.atlas:not([data-mode="globe"]) .at-globe-wrap { opacity: 0; transform: translateX(22vw) scale(0.55); transition: opacity 0.55s ease, transform 0.9s var(--r-ease); }
+.at-globe-wrap { transform-origin: 70% 50%; }
+.at-globe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.at-globe-labels { position: absolute; inset: 0; pointer-events: none; }
+.at-globe-label { position: absolute; left: 0; top: 0; white-space: nowrap; font-family: var(--r-serif); font-size: 0.95rem; color: var(--at-ink); text-shadow: 0 0 10px #05040a, 0 0 3px #05040a; opacity: 0; }
+.at-globe-label[data-side="left"] { translate: -100% -50%; }
+.at-globe-label[data-side="right"] { translate: 0 -50%; }
+.at-globe-label[data-heart] { font-size: 1.2rem; font-weight: 600; letter-spacing: 0.04em; color: #fff6d8; }
+.atlas[data-holding] .at-globe { filter: brightness(1.08); }
+
+/* The chapter rail sits under the story while the map holds the right of the screen. */
+@media (min-width: 1024px) {
+  html[data-atlas="split"] .r-rail { translate: -23vw 0; }
+}
+
+/* =====================================================================
+   The globe section (GlobeSection.tsx): the words, over the Earth
+   ===================================================================== */
+.r-globe {
+  position: relative;
+  min-height: 190vh;
+  padding: clamp(80px, 14vh, 160px) 0 20vh;
+  color: var(--r-ivory);
+  background:
+    radial-gradient(1.2px 1.2px at 12% 18%, rgba(255, 246, 220, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 72% 12%, rgba(255, 246, 220, 0.55), transparent 60%),
+    radial-gradient(1.4px 1.4px at 86% 44%, rgba(255, 246, 220, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 34% 62%, rgba(255, 246, 220, 0.45), transparent 60%),
+    radial-gradient(1.2px 1.2px at 58% 82%, rgba(255, 246, 220, 0.5), transparent 60%),
+    radial-gradient(1px 1px at 8% 88%, rgba(255, 246, 220, 0.45), transparent 60%),
+    radial-gradient(70% 40% at 64% 50%, rgba(80, 60, 140, 0.18), transparent 70%),
+    linear-gradient(180deg, #e9d5ac 0%, #8a3a22 5%, #3b0e10 11%, #120609 19%, #07060c 28%, #07060c 88%, #170806 100%);
+}
+.r-globe-text { position: sticky; top: calc(var(--nav-h) + 9vh); z-index: 3; width: min(42%, 50rem); margin-left: max(var(--gutter), 4.4vw); padding: 1.6rem 1.75rem 1.5rem; border-radius: 1.6rem; background: linear-gradient(180deg, rgba(14, 10, 22, 0.55), rgba(14, 10, 22, 0.3)); box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.18); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.r-globe-title { margin: 12px 0 0; font-family: var(--r-serif); font-weight: 500; font-size: clamp(1.9rem, 3.4vw, 3.1rem); line-height: 1.08; letter-spacing: -0.012em; text-wrap: balance; }
+.r-globe-lines { display: grid; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; counter-reset: gl; }
+.r-globe-lines li { position: relative; padding-left: 26px; font-family: var(--r-serif); font-size: clamp(1.02rem, 1.35vw, 1.2rem); line-height: 1.5; color: rgba(247, 239, 223, 0.32); transition: color 0.8s var(--r-ease), transform 0.8s var(--r-ease); }
+.r-globe-lines li::before { content: ""; position: absolute; left: 4px; top: 0.62em; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.4); transition: background-color 0.6s, box-shadow 0.6s; }
+.r-globe-lines li[data-on] { color: var(--r-ivory); }
+.r-globe-lines li[data-on]::before { background: var(--r-gold-hi); box-shadow: 0 0 10px rgba(241, 211, 138, 0.9); }
+.r-globe-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; }
+.r-globe-hint { display: inline-flex; align-items: center; gap: 12px; margin: 0; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--r-gold-hi); }
+.r-globe-ring { position: relative; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--r-gold-hi); }
+.r-globe-ring::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.55); animation: at-ripple 2.4s ease-out infinite; }
+.r-globe-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 20px; border-radius: 999px; font-size: 0.92rem; font-weight: 650; color: #1b1208; background: linear-gradient(180deg, #f6dc96, #d9a944); box-shadow: 0 10px 30px -12px rgba(241, 211, 138, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.5); transition: transform 0.25s var(--r-ease), box-shadow 0.25s; }
+.r-globe-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -12px rgba(241, 211, 138, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+.r-globe-btn:focus-visible { outline: 2px solid var(--r-gold-hi); outline-offset: 3px; }
+.r-globe-begin { animation: r-rise 0.7s var(--r-ease) both; }
+
+/* =====================================================================
+   The journey (AtlasStep): the story on the left, the map on the right
+   ===================================================================== */
+.aj { position: relative; padding-right: 46%; color: var(--r-ivory); }
+.aj-night { background: radial-gradient(60% 30% at 20% 0%, rgba(198, 59, 31, 0.1), transparent 70%), linear-gradient(180deg, #170806 0%, #2a0b0c 30%, #3a0e10 55%, #2a0b0c 80%, #1c0807 100%); }
+.aj-dusk { background: linear-gradient(180deg, #1c0807 0%, #2b1310 40%, #241411 80%, #14100d 100%); }
+.aj-step { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-height: 72vh; padding: clamp(56px, 9vh, 104px) clamp(28px, 4.4vw, 7rem) clamp(48px, 7vh, 84px) max(var(--gutter), 4.4vw); }
+.aj-step > :is(.wall, .plate, .aj-split, .aj-shrine-row, .aj-lineage, .aj-street, .lamplight) { width: 100%; }
+.aj-step + .aj-step { border-top: 1px solid rgba(201, 162, 75, 0.14); }
+.aj-step > * + * { margin-top: 18px; }
+.aj-step > .aj-title { margin-top: 14px; }
+.aj-anchor { position: absolute; top: calc(var(--nav-h) * -1); }
+.aj-title { max-width: 22ch; margin: 0; font-family: var(--r-serif); font-weight: 500; font-size: clamp(2rem, 3.4vw, 3.3rem); line-height: 1.06; letter-spacing: -0.015em; color: var(--r-ivory); text-wrap: balance; }
+.aj-line { max-width: 56ch; font-family: var(--r-serif); font-size: clamp(1.06rem, 1.3vw, 1.22rem); line-height: 1.66; color: rgba(247, 239, 223, 0.84); text-wrap: pretty; }
+.aj-line-lg { font-size: clamp(1.3rem, 1.9vw, 1.7rem); line-height: 1.35; color: var(--r-ivory); }
+/* The step's rhythm — kicker, title, its lines, then what it shows. Declared after the type rules, which
+   reset margins, so the spacing holds: a breath under the title, paragraphs close together, room before a picture. */
+.aj-step > .aj-title + :is(.aj-line, .r-badge, .aj-chips) { margin-top: 24px; }
+.aj-step > .aj-line + .aj-line { margin-top: 12px; }
+.aj-step > :is(.aj-line, .aj-tradition, .r-badge) + :is(.wall, .plate, .aj-split, .aj-shrine-row, .aj-lineage, .aj-street) { margin-top: 30px; }
+.aj-ornament { margin-bottom: 0; }
+.aj-ornament .r-hib-petals path { fill: rgba(240, 163, 160, 0.08); stroke: #f0a3a0; }
+.aj-ornament .r-hib-stamen { stroke: var(--r-gold-hi); }
+.aj-ornament .r-hib-stigma { fill: #f0a3a0; }
+/* A step whose story is the one the map is showing: its kicker lights. */
+.aj-step .r-kicker { transition: color 0.5s; }
+.aj-step:not([data-active]) .r-kicker { color: rgba(241, 211, 138, 0.62); }
+
+.aj-tradition { position: relative; max-width: 58ch; margin: 0; padding: 22px 26px 22px 30px; border-radius: 20px; font-family: var(--r-serif); font-size: clamp(1.08rem, 1.35vw, 1.25rem); line-height: 1.62; font-style: italic; color: #eef3ff; background: linear-gradient(180deg, rgba(207, 224, 255, 0.08), rgba(207, 224, 255, 0.03)); box-shadow: inset 0 0 0 1px rgba(207, 224, 255, 0.26); }
+.aj-tradition::before { content: ""; position: absolute; left: 14px; top: 20px; bottom: 20px; width: 2px; border-radius: 2px; background: repeating-linear-gradient(180deg, #cfe0ff 0 2px, transparent 2px 7px); }
+.aj-tradition p { margin: 0; }
+
+.aj-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.aj-chips li { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 999px; font-family: var(--r-serif); font-size: 1.02rem; color: var(--r-ivory); background: rgba(201, 162, 75, 0.1); box-shadow: inset 0 0 0 1px rgba(201, 162, 75, 0.4); }
+.aj-chip-n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-family: var(--font-sans, system-ui); font-size: 0.74rem; font-weight: 700; color: #1b1208; background: var(--r-gold-hi); }
+
+.aj-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 44px); width: 100%; align-items: start; }
+.aj-split-text { display: grid; gap: 16px; }
+.aj-shrine-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); width: 100%; }
+.aj-shrine-row .r-shrine { padding: clamp(20px, 2.4vw, 32px); }
+.aj-shrine-row .r-temple-name { font-size: clamp(1.45rem, 2.1vw, 2rem); }
+.aj-shrine-row .r-temple-line { font-size: clamp(1rem, 1.2vw, 1.1rem); }
+.aj-shrine-row .r-niche { width: min(200px, 70%); }
+
+/* The family's branches: three cards, each in its line's colour. */
+.aj-lineage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: 100%; margin: 6px 0 0; padding: 0; list-style: none; }
+.aj-branch { position: relative; display: grid; align-content: start; gap: 6px; padding: 20px 18px 22px; border-radius: 20px; background: rgba(247, 239, 223, 0.045); box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.22); }
+.aj-branch::before { content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: var(--b, var(--r-gold-hi)); }
+.aj-branch[data-branch="shared"] { --b: #f1d38a; }
+.aj-branch[data-branch="maternal"] { --b: #f0a3a0; }
+.aj-branch[data-branch="paternal"] { --b: #e9b56a; }
+.aj-branch-label { font-size: 0.7rem; font-weight: 650; letter-spacing: 0.2em; text-transform: uppercase; color: var(--b); }
+.aj-branch-place { font-family: var(--r-serif); font-size: 1.35rem; line-height: 1.15; color: var(--r-ivory); }
+.aj-branch-text { font-family: var(--r-serif); font-size: 0.98rem; line-height: 1.5; color: rgba(247, 239, 223, 0.78); }
+.aj-legend { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 0; padding: 16px 20px; border-radius: 16px; list-style: none; font-size: 0.86rem; color: rgba(247, 239, 223, 0.8); background: rgba(11, 9, 18, 0.35); box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.16); }
+.aj-legend li { display: inline-flex; align-items: center; gap: 10px; }
+.aj-legend svg { width: 40px; height: 8px; overflow: visible; }
+.aj-legend path { fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.aj-legend [data-kind="sacred"] path { stroke: #cfe0ff; stroke-dasharray: 1 6; stroke-width: 2.8; }
+.aj-legend [data-kind="maternal"] path { stroke: #f0a3a0; }
+.aj-legend [data-kind="cultural"] path { stroke: #d6aa6e; stroke-dasharray: 8 6; }
+.aj-legend [data-kind="family"] path { stroke: #f1d38a; filter: drop-shadow(0 0 3px rgba(241, 211, 138, 0.7)); }
+.aj-legend [data-kind="journey"] path { stroke: #fff3c8; stroke-dasharray: 14 7; }
+
+.aj-street { width: 100%; margin: 0; }
+.aj-street-art { display: block; width: 100%; height: auto; border-radius: 20px; box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.25), 0 24px 50px -30px rgba(0, 0, 0, 0.8); }
+.aj-detail { width: 100%; max-width: 58ch; border-radius: 16px; background: rgba(247, 239, 223, 0.05); box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.26); }
+.aj-detail summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 18px; cursor: pointer; list-style: none; font-size: 0.8rem; font-weight: 650; letter-spacing: 0.16em; text-transform: uppercase; color: var(--r-gold-hi); }
+.aj-detail summary::-webkit-details-marker { display: none; }
+.aj-detail summary::before { content: "+"; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 1rem; letter-spacing: 0; box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.5); transition: transform 0.3s var(--r-ease); }
+.aj-detail[open] summary::before { transform: rotate(45deg); }
+.aj-detail summary:focus-visible { outline: 2px solid var(--r-gold-hi); outline-offset: -2px; border-radius: 16px; }
+.aj-detail p { margin: 0; padding: 0 18px 18px 50px; font-family: var(--r-serif); font-size: 1.05rem; line-height: 1.55; color: rgba(247, 239, 223, 0.86); }
+
+/* A single photograph, large, captioned; it opens in the viewer. */
+.plate { width: 100%; margin: 0; }
+.plate-frame { position: relative; display: block; aspect-ratio: var(--a, 1.5); max-height: 74vh; overflow: hidden; border-radius: 20px; background: #24110c; box-shadow: 0 0 0 1px rgba(201, 162, 75, 0.5), 0 0 0 6px rgba(23, 8, 6, 0.5), 0 0 0 7px rgba(201, 162, 75, 0.2), 0 30px 60px -30px rgba(0, 0, 0, 0.9); }
+.aj-plate-wide .plate-frame { aspect-ratio: 16 / 10; }
+.aj-step > .aj-plate-small { width: min(100%, 21.25rem); }
+.plate-cap { margin-top: 14px; font-family: var(--r-serif); font-size: 0.98rem; font-style: italic; line-height: 1.45; color: rgba(247, 239, 223, 0.66); }
+
+/* Singapore: the portfolio's own night. */
+.aj-singapore { padding-right: 46%; background: none; color: var(--fg); }
+.aj-step-singapore { min-height: 110vh; padding-top: clamp(40px, 8vh, 90px); }
+.aj-step-singapore .b-become-title { max-width: 16ch; margin-top: 18px; }
+.aj-step-singapore .plate-frame { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 30px 60px -30px rgba(0, 0, 0, 0.9); background: #111; }
+.aj-step-singapore .plate-cap { color: var(--fg-muted); }
+
+@keyframes at-ripple { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
+
+/* --------------------------------------------------------------- narrow */
+@media (max-width: 1023px) {
+  .atlas { top: var(--nav-h); left: 0; right: 0; bottom: calc(100% - var(--nav-h) - 36svh); border-radius: 0 0 22px 22px; box-shadow: inset 0 -1px 0 rgba(241, 211, 138, 0.35), 0 18px 40px -18px rgba(0, 0, 0, 0.8); }
+  .atlas[data-mode="off"] { transform: translateY(-24px); }
+  /* Above the chapter rail, never on it. */
+  .at-port { right: 10px; bottom: calc(66px + max(14px, env(safe-area-inset-bottom))); width: 72px; height: 72px; }
+  .atlas[data-mode="dock"] .at-dock-label { display: none; }
+  .atlas[data-mode="dock"] .at-dock-btn { background: none; }
+  .at-card { left: 8px; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 8px 12px; border-radius: 14px; }
+  .at-card-main { display: contents; }
+  .at-card-kind { order: 2; font-size: 0.62rem; }
+  .at-card-name { margin: 0; font-size: 1.1rem; }
+  .at-card-region,
+  .at-card-line,
+  .at-card-coord,
+  .at-card-more,
+  .at-card-foot { display: none; }
+  .at-tools { top: 8px; right: 10px; gap: 6px; }
+  .at-compass { width: 26px; height: 26px; }
+  .at-pin-name { font-size: 0.86rem; }
+
+  .r-globe { min-height: 170vh; }
+  .r-globe-text { width: auto; margin-inline: 12px; padding: 18px 18px 16px; background: linear-gradient(180deg, rgba(14, 10, 22, 0.72), rgba(14, 10, 22, 0.5)); }
+  .r-globe-lines { gap: 4px; }
+  .r-globe-lines li { font-size: 0.98rem; }
+  .r-globe-lines li:not([data-on]) { display: none; }
+
+  .aj,
+  .aj-singapore { padding-right: 0; }
+  /* The map arrives as a step's top reaches the reading line, and the story reads on below it. */
+  .aj-step { min-height: 0; padding: 48px var(--gutter) 56px; }
+  .aj-split,
+  .aj-shrine-row { grid-template-columns: 1fr; }
+  .aj-lineage { grid-template-columns: 1fr; }
+  .aj-step-singapore { min-height: 0; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .aj-lineage { grid-template-columns: 1fr; }
+  .aj-split { grid-template-columns: 1fr; }
+}
+
+/* ------------------------------------------------------------ calm modes */
+@media (prefers-reduced-motion: reduce) {
+  .atlas,
+  .at-pin,
+  .at-medal,
+  .at-globe-wrap,
+  .at-map,
+  .r-globe-lines li { transition: none; }
+  .at-pin[data-role="heart"] .at-pin-mark::after,
+  .r-globe-ring::after,
+  .r-globe-begin,
+  .at-dock-btn { animation: none; }
+  .at-pin-mark { transition: none; }
+}
+html[data-mode="focus"] :is(.at-pin[data-role="heart"] .at-pin-mark, .r-globe-ring)::after { animation: none; }
+
+/* Short laptop screens (1280×720, 1366×768): the Earth's words, tighter, so the whole card — and its button — fits. */
+@media (min-width: 1024px) and (max-height: 880px) {
+  .r-globe-text { top: calc(var(--nav-h) + 2.5vh); padding: 20px 24px 18px; }
+  .r-globe-title { margin-top: 8px; font-size: clamp(1.7rem, 2.5vw, 2.35rem); }
+  .r-globe-lines { gap: 5px; margin-top: 14px; }
+  .r-globe-lines li { font-size: 1rem; line-height: 1.42; }
+  .r-globe-actions { margin-top: 16px; }
+}

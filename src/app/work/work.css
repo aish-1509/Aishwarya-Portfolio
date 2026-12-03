@@ -1,0 +1,144 @@
+/* ============================================================================
+   WORK — the exhibition you can rearrange (src/components/projects/WorkAtlas.tsx).
+   Tickets for every project: over time (the real span of each, so overlaps
+   show) or by discipline; a domain lens; a museum label that reads out the
+   piece you're looking at, and opens into the case study.
+   ========================================================================== */
+
+.wa { --lane: 124px; }
+.wa-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.wa-arrange { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--hairline-soft); }
+.wa-arrange button { position: relative; padding: 9px 16px; border-radius: 999px; font-size: 0.9rem; font-weight: 600; color: var(--fg-muted); transition: color 0.2s; }
+.wa-arrange button[aria-checked="true"] { color: var(--fg); }
+.wa-pill { position: absolute; inset: 0; border-radius: inherit; background: var(--bg-card); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--hairline-soft); }
+.wa-lens { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wa-lens-k { margin-right: 4px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-faint); }
+.wa-lens button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--fg-muted);
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+.wa-lens button:hover { color: var(--fg); border-color: var(--hairline); }
+.wa-lens button[aria-pressed="true"] { color: var(--fg); border-color: var(--dom); background: color-mix(in srgb, var(--dom) 10%, transparent); }
+.wa-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--dom); }
+.wa-count { font-weight: 500; color: var(--fg-faint); font-variant-numeric: tabular-nums; }
+
+/* The wall takes the full width; the label hangs beneath it. */
+.wa-body { margin-top: 28px; display: flex; flex-direction: column; gap: clamp(24px, 3vw, 40px); }
+
+/* --- Over time ------------------------------------------------------------- */
+.wa-time { position: relative; padding-top: 34px; }
+.wa-axis { position: absolute; inset: 0 0 auto; height: 100%; pointer-events: none; }
+.wa-year {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding-left: 8px;
+  border-left: 1px dashed var(--hairline);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--fg-faint);
+  font-variant-numeric: tabular-nums;
+}
+.wa-track { position: relative; height: calc(var(--lanes) * var(--lane)); container-type: inline-size; }
+.wa-time .wa-ticket-wrap { position: absolute; width: 164px; }
+/* The real duration, to scale under each ticket. */
+.wa-span {
+  position: absolute;
+  left: 0;
+  top: -9px;
+  width: calc(var(--spanf) * 100cqw);
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, hsl(var(--hue) 75% 55%), hsl(calc(var(--hue) + 40) 75% 62%));
+  opacity: 0.75;
+}
+
+/* --- By discipline ------------------------------------------------------------ */
+.wa-columns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.wa-col-h { margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--hairline-soft); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.02em; color: var(--fg); }
+.wa-col ul { display: flex; flex-direction: column; gap: 10px; }
+
+/* --- Tickets ---------------------------------------------------------------- */
+.wa-ticket-wrap { list-style: none; transition: opacity 0.3s var(--ease-out), filter 0.3s var(--ease-out); }
+.wa-ticket-wrap:not([data-lit]) { opacity: 0.28; filter: grayscale(0.7); }
+.wa-ticket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 13px 12px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, hsl(var(--hue) 60% 50%) 22%, var(--hairline-soft));
+  background: color-mix(in srgb, hsl(var(--hue) 80% 60%) 7%, var(--bg-card));
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out), border-color 0.25s;
+}
+.wa-ticket[aria-current="true"] {
+  border-color: hsl(var(--hue) 65% 55%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, hsl(var(--hue) 70% 55%) 22%, transparent), 0 14px 34px -18px rgba(0, 0, 0, 0.35);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wa-ticket:hover { transform: translateY(-2px); }
+}
+.wa-ticket-kind { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: hsl(var(--hue) 55% 42%); }
+:root[data-theme="dark"] .wa-ticket-kind { color: hsl(var(--hue) 75% 72%); }
+.wa-ticket-title { font-size: 1rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.01em; color: var(--fg); }
+.wa-ticket-when { font-size: 0.76rem; color: var(--fg-faint); }
+
+/* --- The label ------------------------------------------------------------------ */
+.wa-label {
+  position: relative;
+  padding: 14px;
+  border-radius: 28px;
+  border: 1px solid var(--hairline-soft);
+  background: var(--bg-card);
+  box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.35);
+}
+.wa-label > div { display: grid; grid-template-columns: minmax(260px, 38%) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; column-gap: clamp(20px, 2.6vw, 40px); }
+.wa-label > div > :not(.wa-cover) { grid-column: 2; }
+.wa-cover { display: block; grid-column: 1; grid-row: 1 / -1; align-self: start; }
+.wa-cover-frame { overflow: hidden; border-radius: 18px; border: 1px solid var(--hairline-soft); }
+.wa-label-k { display: flex; align-items: center; gap: 8px; margin: 10px 4px 0; font-size: 0.8rem; color: var(--fg-faint); }
+.wa-label-title { margin: 8px 4px 0; font-size: clamp(1.3rem, 1.9vw, 1.75rem); font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; color: var(--fg); }
+.wa-label-text { margin: 8px 4px 0; font-size: 0.92rem; line-height: 1.5; color: var(--fg-muted); }
+.wa-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 520px; margin: 14px 4px 0; padding-top: 12px; border-top: 1px solid var(--hairline-soft); }
+.wa-metrics dt { order: 2; font-size: 0.7rem; line-height: 1.3; color: var(--fg-faint); }
+.wa-metrics div { display: flex; flex-direction: column; gap: 4px; }
+.wa-metrics dd { order: 1; margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -0.02em; color: var(--fg); }
+.wa-open { display: inline-flex; align-items: center; gap: 6px; margin: 16px 4px 0; font-weight: 600; color: var(--accent); }
+
+@media (max-width: 1023px) {
+  .wa-label > div { display: block; }
+  .wa-label-k { margin-top: 14px; }
+}
+@media (max-width: 767px) {
+  .wa-columns { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .wa-label { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wa-ticket, .wa-ticket-wrap { transition: none; }
+}
+
+/* --- Code, in the open (GitHubShelf) ----------------------------------------------- */
+.gh-list { margin: 28px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.gh-repo { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 16px 18px; border-radius: 18px; border: 1px solid var(--hairline-soft); background: var(--bg-card); transition: border-color 0.2s, transform 0.25s var(--ease-out); }
+.gh-repo:hover { border-color: var(--hairline); transform: translateY(-2px); }
+.gh-name { display: inline-flex; align-items: center; gap: 4px; font-weight: 650; color: var(--fg); }
+.gh-desc { font-size: 0.9rem; line-height: 1.45; color: var(--fg-muted); }
+.gh-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: auto; padding-top: 6px; font-size: 0.78rem; color: var(--fg-faint); }
+.gh-lang::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 999px; background: var(--accent); vertical-align: 0; }
+@media (max-width: 1023px) { .gh-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .gh-list { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) {
+  /* Phones: the lens is one swipeable row, not a wall of chips. */
+  .wa-lens { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding: 2px var(--gutter) 6px; scrollbar-width: none; }
+  .wa-lens::-webkit-scrollbar { display: none; }
+  .wa-lens button { flex: none; }
+}

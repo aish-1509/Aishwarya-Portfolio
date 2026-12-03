@@ -1,0 +1,136 @@
+/* ==========================================================================
+   The house's larger experiences (Part III) — one frame for all of them (Xp.tsx): a stage for the thing
+   itself and a panel beside it. The frame is shared; each scene's mood is its own (data-tone), and its
+   drawing and motion live in its own stylesheet.
+   ========================================================================== */
+
+.xp {
+  --xp-pad: clamp(16px, 1.9vw, 34px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  gap: clamp(18px, 2.4vw, 46px);
+  align-items: center;
+  margin: 0;
+  padding: var(--xp-pad);
+  border-radius: 30px;
+  color: var(--card-ink);
+  background: var(--card-bg);
+  box-shadow:
+    inset 0 0 0 1px var(--card-line),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 44px 90px -56px rgba(30, 14, 6, 0.75);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  backdrop-filter: blur(12px) saturate(1.15);
+  scroll-margin-top: calc(var(--nav-h, 64px) + 70px);
+  isolation: isolate;
+}
+.xp[data-layout="wide"] { grid-template-columns: minmax(0, 1fr); }
+.xp-stage { position: relative; min-width: 0; }
+.xp-panel { display: grid; gap: 14px; align-content: center; min-width: 0; }
+.xp[data-layout="wide"] .xp-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; gap: 14px clamp(20px, 3vw, 56px); }
+.xp[data-layout="wide"] .xp-head { grid-row: span 3; }
+.xp > .prov-tag { position: absolute; top: 14px; right: 14px; z-index: 6; }
+
+.xp-head { display: grid; gap: 8px; }
+.xp-kicker { margin: 0; font-size: 0.72rem; font-weight: 650; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); }
+.xp-title { margin: 0; font-family: var(--r-serif); font-weight: 500; font-size: clamp(1.7rem, 2.3vw, 2.7rem); line-height: 1.08; letter-spacing: -0.01em; color: var(--card-ink); text-wrap: balance; }
+.xp-lead { margin: 0; max-width: 46ch; font-family: var(--r-serif); font-size: clamp(1rem, 1.15vw, 1.16rem); font-style: italic; line-height: 1.5; color: var(--card-muted); text-wrap: pretty; }
+
+/* Steps: numbered pills; the current one solid, finished ones ticked. */
+.xp-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.xp-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 14px 6px 6px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 650;
+  line-height: 1.1;
+  color: var(--card-ink);
+  background: color-mix(in srgb, var(--card-ink) 6%, transparent);
+  box-shadow: inset 0 0 0 1px var(--card-line);
+  transition: background-color 0.25s, color 0.25s, box-shadow 0.25s, transform 0.15s var(--r-ease);
+}
+.xp-step-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 0.78rem; background: color-mix(in srgb, var(--card-ink) 10%, transparent); }
+.xp-step[data-state="now"] { color: var(--accent-ink); background: var(--accent); box-shadow: none; }
+.xp-step[data-state="now"] .xp-step-n { background: color-mix(in srgb, var(--accent-ink) 16%, transparent); }
+.xp-step[data-state="done"] .xp-step-n { color: var(--accent-ink); background: var(--accent); }
+.xp-step:disabled { opacity: 0.4; cursor: default; }
+.xp-step:hover:not(:disabled):not([data-state="now"]) { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.xp-step:active:not(:disabled) { transform: scale(0.97); }
+
+/* Buttons, as in the rest of the house. */
+.xp-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.xp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.1;
+  color: var(--card-ink);
+  background: color-mix(in srgb, var(--card-ink) 6%, transparent);
+  box-shadow: inset 0 0 0 1px var(--card-line);
+  transition: background-color 0.25s, color 0.25s, box-shadow 0.25s, transform 0.15s var(--r-ease);
+}
+.xp-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.xp-btn:active:not(:disabled) { transform: scale(0.97); }
+.xp-btn:disabled { opacity: 0.42; cursor: default; }
+.xp-btn[aria-pressed="true"],
+.xp-btn-primary { color: var(--accent-ink); background: var(--accent); box-shadow: none; }
+.xp-btn[aria-pressed="true"]:hover:not(:disabled),
+.xp-btn-primary:hover:not(:disabled) { color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 86%, #000); }
+:is(.xp-btn, .xp-step, .xp-link):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.xp-status { min-height: 1.5em; margin: 0; font-family: var(--r-serif); font-size: 1.04rem; line-height: 1.45; color: var(--card-ink); text-wrap: pretty; }
+.xp-note { margin: 0; font-family: var(--r-serif); font-size: 0.94rem; font-style: italic; line-height: 1.45; color: var(--card-muted); text-wrap: pretty; }
+
+/* Where it leads. */
+.xp-links { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--card-line); }
+.xp-links-label { font-size: 0.68rem; font-weight: 650; letter-spacing: 0.2em; text-transform: uppercase; color: var(--card-muted); }
+.xp-links ul { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; }
+.xp-link { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 0.9rem; font-weight: 650; color: var(--accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); text-underline-offset: 3px; }
+.xp-link:hover { text-decoration-color: currentColor; }
+.room[data-tone="day"] .xp-link { color: var(--b-terracotta-2); }
+
+/* A wide experience's panel in columns under its stage (.xp-cols): its name and the choices on one side, what is
+   chosen on the other — three columns on the widest screens — and anything long across the whole width. */
+.xp-col-a,
+.xp-col-b { display: grid; gap: 14px; align-content: start; min-width: 0; }
+@media (min-width: 1024px) {
+  .xp-cols.xp[data-layout="wide"] .xp-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; }
+  .xp-cols.xp[data-layout="wide"] .xp-head { grid-column: 1; grid-row: 1; }
+  .xp-cols .xp-panel > .xp-col-a { grid-column: 1; grid-row: 2; }
+  .xp-cols .xp-panel > .xp-col-b { grid-column: 2; grid-row: 1 / span 2; }
+  .xp-cols .xp-panel > :is(.xp-span, .xp-links) { grid-column: 1 / -1; }
+}
+@media (min-width: 1800px) {
+  .xp-cols.xp[data-layout="wide"] .xp-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1.2fr); }
+  .xp-cols.xp[data-layout="wide"] .xp-head { grid-row: 1 / span 2; }
+  .xp-cols .xp-panel > .xp-col-a { grid-column: 2; grid-row: 1 / span 2; }
+  .xp-cols .xp-panel > .xp-col-b { grid-column: 3; grid-row: 1 / span 2; }
+}
+
+/* Moods. */
+.xp[data-tone="quiet"] { background: linear-gradient(180deg, rgba(34, 20, 16, 0.78), rgba(20, 12, 10, 0.86)); box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.16), 0 50px 100px -60px rgba(0, 0, 0, 0.9); }
+.xp[data-tone="reverent"] { box-shadow: inset 0 0 0 1px var(--card-line), inset 0 0 120px -40px rgba(255, 170, 70, 0.22), 0 50px 100px -56px rgba(0, 0, 0, 0.85); }
+.xp[data-tone="botanical"] { --accent: #4f7a3a; --accent-ink: #f6f8ee; }
+.room[data-tone="night"] .xp[data-tone="botanical"] { --accent: #a9cf7c; --accent-ink: #13200c; }
+
+@media (max-width: 1023px) {
+  .xp,
+  .xp[data-layout="wide"] .xp-panel { grid-template-columns: minmax(0, 1fr); }
+  .xp[data-layout="wide"] .xp-head { grid-row: auto; }
+  .xp { border-radius: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xp-step,
+  .xp-btn { transition: none; }
+}

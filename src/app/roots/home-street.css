@@ -1,0 +1,131 @@
+/* ==========================================================================
+   /roots — the street and the windows (Street.tsx, Window.tsx).
+   Masala puri on a steel plate, an Iyengar bakery's glass case (hot butta has its own stage: xp-butta.css); a morning window that
+   lets the light in, a night window on the garden in the rain. Only the art is styled here — the cards, their
+   captions and buttons (.home-card, .tray-cap, .bath-*) belong to home.css. Every movement has a still end
+   state: under reduced motion and in Focus mode the art simply shows it, and every control still works.
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ masala puri */
+.street-masala-puri .mpuri-art { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.street-masala-puri[data-layers="5"] .mpuri-art { cursor: default; }
+.mpuri-art svg { display: block; width: 100%; height: auto; }
+/* Each layer settles onto the plate; the masala spreads out from where it's poured. */
+.mpuri-layer { opacity: 0; transform: translateY(-7px) scale(1.035); transform-box: fill-box; transform-origin: center; transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.mpuri-layer[data-on] { opacity: 1; transform: none; }
+.mpuri-pour { transform: scale(0.5); transition: opacity 0.5s ease, transform 0.95s cubic-bezier(0.16, 0.84, 0.3, 1); }
+.mpuri-pour[data-on] { transform: none; }
+.mpuri-steam path { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+.street-masala-puri:is([data-layers="2"], [data-layers="3"], [data-layers="4"], [data-layers="5"]) .mpuri-steam path { animation: mpuri-steam 4.2s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -1.4s); }
+@keyframes mpuri-steam {
+  0% { opacity: 0; transform: translateY(6px); }
+  35% { opacity: 0.14; }
+  100% { opacity: 0; transform: translateY(-18px) scaleX(1.3); }
+}
+
+/* ------------------------------------------------------------------ the bakery case */
+.street-bakery .bakery-art { position: relative; }
+.bakery-art svg { display: block; width: 100%; height: auto; }
+.bakery-door { transition: transform 0.95s cubic-bezier(0.3, 0.8, 0.3, 1); }
+.street-bakery[data-open] .bakery-door-l { transform: translateX(-134px); }
+.street-bakery[data-open] .bakery-door-r { transform: translateX(134px); }
+.bakery-wash { opacity: 0.72; transition: opacity 0.8s ease; }
+.street-bakery[data-open] .bakery-wash { opacity: 1; }
+.street-bakery [data-item] { transform-box: fill-box; transform-origin: 50% 100%; transition: filter 0.3s ease, transform 0.3s ease; }
+.street-bakery [data-item][data-on] { filter: drop-shadow(0 0 3px rgba(255, 222, 160, 0.85)); transform: translateY(-1.5px); }
+.bakery-item { position: absolute; min-width: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 10px; background: transparent; cursor: zoom-in; transform: translate(-50%, -50%); transition: background-color 0.25s, box-shadow 0.25s; }
+.bakery-item:hover { background: rgba(255, 226, 170, 0.08); }
+.bakery-item[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(255, 226, 170, 0.6); }
+.bakery-item:focus-visible { outline: 2px solid var(--accent, #f1d38a); outline-offset: 2px; }
+.bakery-label { min-height: 1.45em; font-size: 0.94rem; line-height: 1.45; color: var(--card-ink, #f7efdf); text-wrap: pretty; }
+.bakery-label strong { font-weight: 650; }
+
+/* ------------------------------------------------------------------ the windows */
+/* One drawing (400 × 300) and its HTML layers on the same box: the view, the wall and frame, the shutters. */
+.wnd { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 14px; isolation: isolate; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wnd > * { position: absolute; }
+.wnd-box { left: 30%; top: 13.3333%; width: 40%; height: 65.3333%; }
+.wnd-opening { z-index: 1; overflow: hidden; background: #0b1018; }
+.wnd-opening > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.wnd-wall { inset: 0; z-index: 2; display: block; width: 100%; height: 100%; pointer-events: none; }
+/* The shutters swing in on their hinges, toward you, and rest against the wall. */
+.wnd-shutters { z-index: 3; perspective: 1100px; perspective-origin: 50% 46%; pointer-events: none; }
+.wnd-shutter { position: absolute; top: 0; bottom: 0; width: 50%; transition: transform 1.5s cubic-bezier(0.24, 0.82, 0.25, 1); }
+.wnd-shutter-l { left: 0; transform-origin: 0 50%; }
+.wnd-shutter-r { right: 0; transform-origin: 100% 50%; transition-delay: 0.09s; }
+.wnd-shutter svg { display: block; width: 100%; height: 100%; }
+.wnd-shutter-r svg { transform: scaleX(-1); }
+.wnd-shutter::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.16)); transition: opacity 1.5s ease; }
+.wnd-shutter-r::after { background: linear-gradient(270deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.16)); }
+:is(.window-morning, .window-monsoon)[data-open] .wnd-shutter-l { transform: rotateY(-112deg); }
+:is(.window-morning, .window-monsoon)[data-open] .wnd-shutter-r { transform: rotateY(112deg); }
+:is(.window-morning, .window-monsoon)[data-open] .wnd-shutter::after { opacity: 1; }
+
+/* Morning: a dim room, a line of light where the shutters meet — then the light comes in. */
+.wnd-crack { position: absolute; top: 3%; bottom: 3%; left: calc(50% - 0.75px); width: 1.5px; background: linear-gradient(180deg, rgba(255, 240, 200, 0), rgba(255, 240, 200, 0.95) 28%, rgba(255, 240, 200, 0.95) 72%, rgba(255, 240, 200, 0)); box-shadow: 0 0 8px 2px rgba(255, 222, 160, 0.45); transition: opacity 0.35s ease; }
+.window-morning[data-open] .wnd-crack { opacity: 0; }
+.wnd-dimmer { inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(120% 90% at 50% 40%, rgba(46, 30, 14, 0.26), rgba(30, 18, 8, 0.5)); transition: opacity 1.8s ease 0.2s; }
+.window-morning[data-open] .wnd-dimmer { opacity: 0; }
+.wnd-beams { inset: 0; z-index: 5; display: block; width: 100%; height: 100%; pointer-events: none; opacity: 0; mix-blend-mode: screen; transition: opacity 1.8s ease 0.55s; }
+.window-morning[data-open] .wnd-beams { opacity: 1; }
+.wnd-shafts { animation: wnd-breathe 7s ease-in-out infinite; }
+@keyframes wnd-breathe { 50% { opacity: 0.8; } }
+.wnd-mote { opacity: 0.7; animation: wnd-mote 18s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -1.7s); }
+@keyframes wnd-mote {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(5px, -7px); }
+  66% { transform: translate(-4px, 4px); }
+  100% { transform: translate(6px, 9px); }
+}
+.mwin-palm { transform-box: view-box; transform-origin: 46px 196px; animation: mwin-breeze 9s ease-in-out infinite; }
+@keyframes mwin-breeze { 50% { transform: rotate(0.8deg); } }
+
+/* Night: the garden in the rain, the weather (--wet, 0–1) darkening the sky and spreading the streetlight. */
+.window-monsoon { --sway: 0.5; }
+.window-monsoon[data-level="1"] { --sway: 0.9; }
+.window-monsoon[data-level="2"] { --sway: 1.6; }
+.rwin-tree { transform-origin: 24% 100%; animation: rwin-sway 6.5s ease-in-out infinite; }
+.rwin-banana { transform-origin: 74% 100%; animation: rwin-sway 4.6s ease-in-out infinite; animation-delay: -1.2s; }
+@keyframes rwin-sway {
+  0%, 100% { transform: rotate(calc(var(--sway) * -1deg)); }
+  50% { transform: rotate(calc(var(--sway) * 1deg)); }
+}
+.rwin-dark { background: #04070e; opacity: calc(0.06 + var(--wet, 0.5) * 0.3); }
+.rwin-halo { transform-box: fill-box; transform-origin: center; transform: scale(calc(1 + var(--wet, 0.5) * 0.35)); opacity: calc(0.85 + var(--wet, 0.5) * 0.15); }
+.rwin-sheen { opacity: calc(0.3 + var(--wet, 0.5) * 0.6); }
+.window-monsoon .wnd-lamp { opacity: 0.95; transition: opacity 1.4s ease; }
+.window-monsoon[data-open] .wnd-lamp { opacity: calc(0.7 + var(--wet, 0.5) * 0.3); }
+.rwin-reflect { opacity: 0.9; }
+
+/* The weather control: clear, a light drizzle, rain. */
+.rwin-weather { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 14px; }
+.rwin-weather-label { font-size: 0.74rem; font-weight: 650; letter-spacing: 0.16em; text-transform: uppercase; color: var(--card-muted, rgba(247, 239, 223, 0.7)); }
+.rwin-range { --v: 0.5; width: 100%; height: 40px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.rwin-range::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--accent, #f1d38a) calc(var(--v) * 100%), color-mix(in srgb, var(--card-ink, #f7efdf) 22%, transparent) 0); }
+.rwin-range::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--accent, #f1d38a) calc(var(--v) * 100%), color-mix(in srgb, var(--card-ink, #f7efdf) 22%, transparent) 0); }
+.rwin-range::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -9px; border: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c8, #d9a744 55%, #7a5a1c); box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.28), 0 4px 12px rgba(0, 0, 0, 0.4); -webkit-appearance: none; appearance: none; transition: box-shadow 0.2s; }
+.rwin-range::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c8, #d9a744 55%, #7a5a1c); box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.28), 0 4px 12px rgba(0, 0, 0, 0.4); }
+.rwin-range:focus-visible { outline: none; }
+.rwin-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--accent, #f1d38a), 0 4px 12px rgba(0, 0, 0, 0.4); }
+.rwin-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--accent, #f1d38a), 0 4px 12px rgba(0, 0, 0, 0.4); }
+.rwin-ticks { display: flex; grid-column: 2; justify-content: space-between; margin-top: -6px; font-size: 0.78rem; color: var(--card-muted, rgba(247, 239, 223, 0.7)); }
+.rwin-ticks span { padding: 2px 0; cursor: pointer; transition: color 0.25s; }
+.rwin-ticks span[data-on] { font-weight: 650; color: var(--card-ink, #f7efdf); }
+
+/* ------------------------------------------------------------------ calm modes */
+@media (prefers-reduced-motion: reduce) {
+  .street-masala-puri .mpuri-steam path,
+  :is(.window-morning, .window-monsoon) :is(.wnd-shafts, .wnd-mote, .mwin-palm, .rwin-tree, .rwin-banana) { animation: none; }
+  .street-masala-puri .mpuri-layer,
+  .street-bakery :is(.bakery-door, .bakery-wash, [data-item]),
+  :is(.window-morning, .window-monsoon) :is(.wnd-shutter, .wnd-crack, .wnd-dimmer, .wnd-beams, .wnd-lamp),
+  :is(.window-morning, .window-monsoon) .wnd-shutter::after { transition: none; }
+  .street-masala-puri:is([data-layers="2"], [data-layers="3"], [data-layers="4"], [data-layers="5"]) .mpuri-steam path { opacity: 0.1; }
+}
+html[data-mode="focus"] .street-masala-puri .mpuri-steam path,
+html[data-mode="focus"] :is(.window-morning, .window-monsoon) :is(.wnd-shafts, .wnd-mote, .mwin-palm, .rwin-tree, .rwin-banana) { animation: none; }
+html[data-mode="focus"] .street-masala-puri .mpuri-layer,
+html[data-mode="focus"] .street-bakery :is(.bakery-door, .bakery-wash, [data-item]),
+html[data-mode="focus"] :is(.window-morning, .window-monsoon) :is(.wnd-shutter, .wnd-crack, .wnd-dimmer, .wnd-beams, .wnd-lamp),
+html[data-mode="focus"] :is(.window-morning, .window-monsoon) .wnd-shutter::after { transition: none; }
+html[data-mode="focus"] .street-masala-puri:is([data-layers="2"], [data-layers="3"], [data-layers="4"], [data-layers="5"]) .mpuri-steam path { opacity: 0.1; }

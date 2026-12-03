@@ -1,0 +1,256 @@
+/* ==========================================================================
+   Paati's kitchen, the rest of it (src/components/roots/home/Meals.tsx): the tempering, rasam, dal
+   khichdi, dal and jeera rice, a banana-leaf meal, filter coffee and omapodi. The card, its caption and its
+   buttons belong to the house (home.css); this file draws only what is inside each piece. Each material
+   moves in its own way — liquid smooth, steam soft and gone, metal catching the light, leaves settling —
+   and the calm modes (reduced motion, Focus) show every step's end, still.
+   ========================================================================== */
+
+.meal-art { display: block; width: 100%; height: auto; overflow: visible; }
+.meal-tap { cursor: pointer; }
+.meal-status { font-size: 0.82rem; font-weight: 600; line-height: 1.4; letter-spacing: 0.01em; color: var(--accent, #8f3d1f); }
+
+/* Steam: soft wisps that rise and are gone — never a cloud. */
+.meal-wisp { fill: none; stroke: rgba(150, 140, 130, 0.42); stroke-width: 5; stroke-linecap: round; opacity: 0.3; transform-box: fill-box; transform-origin: 50% 100%; animation: meal-wisp 3.6s ease-out calc(var(--i, 0) * -1.2s) infinite; }
+@keyframes meal-wisp {
+  0% { opacity: 0; transform: translateY(6px) scaleX(0.8); }
+  30% { opacity: 0.6; }
+  100% { opacity: 0; transform: translateY(-22px) scaleX(1.3); }
+}
+@keyframes meal-flow { to { stroke-dashoffset: -12; } }
+@keyframes meal-shimmer {
+  0%, 100% { opacity: 0.4; transform: translate(0, 0) scale(1); }
+  50% { opacity: 0.62; transform: translate(10px, 3px) scale(1.12, 0.9); }
+}
+
+/* ------------------------------------------------------------ the tempering */
+.tadka-handle,
+.omapodi-handle { fill: none; stroke: #2b2927; stroke-width: 6; stroke-linecap: round; }
+.tadka-sheen { fill: none; stroke: rgba(255, 255, 255, 0.09); stroke-width: 7; stroke-linecap: round; }
+.tadka-glow,
+.tadka-oil-layer { opacity: 0; transition: opacity 1.2s ease; }
+.meal-tadka[data-oil] :is(.tadka-glow, .tadka-oil-layer) { opacity: 1; }
+.tadka-shimmer { fill: #fff3cf; opacity: 0.42; transform-box: fill-box; transform-origin: center; }
+.meal-tadka[data-oil] .tadka-shimmer { animation: meal-shimmer 3.4s ease-in-out infinite; }
+/* Mustard seeds land, then crackle and jump — a few times, then still. */
+.tadka-seeds,
+.tadka-dal { opacity: 0; transform: translateY(-12px); transition: opacity 0.35s ease, transform 0.55s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.meal-tadka[data-mustard] .tadka-seeds,
+.meal-tadka[data-dal] .tadka-dal { opacity: 1; transform: none; }
+.meal-tadka[data-fresh="mustard"] .tadka-seed { animation: tadka-pop 0.46s cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--d) + 0.5s) 4 both; }
+@keyframes tadka-pop {
+  0% { transform: none; }
+  35% { transform: translate(var(--jx), var(--jy)); }
+  70%, 100% { transform: none; }
+}
+.tadka-spit { fill: #fff2c4; opacity: 0; }
+.meal-tadka[data-fresh="mustard"] .tadka-spit { animation: tadka-spit 0.7s ease-out calc(var(--d) + 0.6s) 3; }
+@keyframes tadka-spit {
+  0% { opacity: 0; transform: none; }
+  15% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(var(--sx), var(--sy)); }
+}
+/* Urad dal goes in pale and turns golden. */
+.tadka-dal-bit { fill: #f1e9d4; stroke: rgba(90, 60, 20, 0.25); stroke-width: 0.4; transition: fill 2.6s ease 0.5s; }
+.meal-tadka[data-dal] .tadka-dal-bit { fill: #d8a149; }
+/* Curry leaves drop in, curl and darken; the oil fizzes round them, briefly. */
+.tadka-leaves { opacity: 0; transition: opacity 0.3s ease; }
+.meal-tadka[data-leaves] .tadka-leaves { opacity: 1; }
+.tadka-leaf { transform: translateY(-10px) scale(1.06); transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.9s cubic-bezier(0.3, 1.3, 0.5, 1) var(--d); }
+.meal-tadka[data-leaves] .tadka-leaf { transform: scale(0.94, 0.8) rotate(4deg); }
+.tadka-blade { fill: #4c9a33; transition: fill 1.8s ease 0.5s; }
+.meal-tadka[data-leaves] .tadka-blade { fill: #2a5c1d; }
+.tadka-rib { fill: none; stroke: rgba(220, 240, 180, 0.55); stroke-width: 0.7; }
+.tadka-fizz circle { fill: none; stroke: #fff4cf; stroke-width: 0.6; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.meal-tadka[data-fresh="leaves"] .tadka-fizz circle { animation: tadka-fizz 0.9s ease-out var(--d) 4; }
+@keyframes tadka-fizz {
+  0% { opacity: 0; transform: scale(0.4); }
+  30% { opacity: 0.85; }
+  100% { opacity: 0; transform: translateY(-4px) scale(1.2); }
+}
+
+/* -------------------------------------------------------------------- rasam */
+.rasam-band,
+.khichdi-band { fill: none; stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.4; }
+.rasam-ripple { fill: none; stroke: rgba(255, 214, 176, 0.38); stroke-width: 0.8; opacity: 0; transform-box: fill-box; transform-origin: center; animation: rasam-ripple 5.2s ease-out infinite; }
+.rasam-ripple-2 { animation-delay: -2.6s; }
+@keyframes rasam-ripple {
+  0% { opacity: 0; transform: scale(0.25); }
+  20% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+.rasam-glint { fill: rgba(255, 236, 214, 0.5); animation: rasam-glint 6.5s ease-in-out infinite; }
+@keyframes rasam-glint { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(9px); } }
+.rasam-bubble { fill: none; stroke: rgba(255, 214, 176, 0.75); stroke-width: 0.7; opacity: 0; transform-box: fill-box; transform-origin: center; animation: rasam-simmer 3.1s ease-in-out var(--d) infinite; }
+@keyframes rasam-simmer {
+  0% { opacity: 0; transform: scale(0.3); }
+  40% { opacity: 0.9; transform: scale(1); }
+  55% { opacity: 0; transform: scale(1.3); }
+  100% { opacity: 0; }
+}
+/* The ladle rises on its handle; the rasam in it runs back into the pot. */
+.rasam-ladle { transform-box: view-box; transform-origin: 104px 96px; transition: transform 0.85s cubic-bezier(0.3, 1.1, 0.4, 1); }
+.meal-rasam[data-lifted] .rasam-ladle { transform: translate(0, -62px) rotate(-4deg); }
+.meal-rasam[data-drag] .rasam-ladle { transition: none; }
+.rasam-handle { fill: none; stroke: #9ea4ac; stroke-width: 4; stroke-linecap: round; }
+.rasam-handle-hi { fill: none; stroke: rgba(255, 255, 255, 0.7); stroke-width: 1.1; stroke-linecap: round; }
+.rasam-under { opacity: 0; transition: opacity 0.3s ease 0.1s; }
+.meal-rasam[data-lifted] .rasam-under { opacity: 1; }
+.rasam-ladle-fill { transition: opacity 0.4s ease; }
+.meal-rasam[data-lifted] .rasam-ladle-fill { opacity: 0; transition: opacity 1.5s ease 0.55s; }
+.rasam-grip { fill: none; stroke: transparent; stroke-width: 22; stroke-linecap: round; pointer-events: stroke; cursor: grab; }
+.meal-rasam[data-drag] .rasam-grip { cursor: grabbing; }
+.rasam-stream { fill: none; stroke: url(#rasam-stream); stroke-width: 3.4; stroke-linecap: round; opacity: 0; }
+.rasam-stream-flow { fill: none; stroke: rgba(255, 206, 160, 0.6); stroke-width: 1; stroke-dasharray: 4 8; stroke-linecap: round; opacity: 0; }
+.meal-rasam[data-pouring] .rasam-stream { animation: rasam-pour 2.3s ease-in-out 0.5s both; }
+.meal-rasam[data-pouring] .rasam-stream-flow { animation: rasam-pour-flow 2.3s ease-in-out 0.5s both, meal-flow 0.4s linear infinite; }
+@keyframes rasam-pour {
+  0% { opacity: 0; stroke-width: 1; }
+  12% { opacity: 1; stroke-width: 3.6; }
+  70% { opacity: 1; stroke-width: 2.8; }
+  100% { opacity: 0; stroke-width: 0.5; }
+}
+@keyframes rasam-pour-flow { 0% { opacity: 0; } 12%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.rasam-splash ellipse { fill: none; stroke: rgba(255, 210, 170, 0.7); stroke-width: 0.8; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.meal-rasam[data-pouring] .rasam-splash ellipse { animation: rasam-splash 0.75s ease-out calc(0.65s + var(--d, 0s)) 3; }
+@keyframes rasam-splash { 0% { opacity: 0.9; transform: scale(0.3); } 100% { opacity: 0; transform: scale(1.6); } }
+
+/* -------------------------------------------------------------- dal khichdi */
+.khichdi-lid { transform-box: view-box; transform-origin: 120px 80px; transition: transform 0.9s cubic-bezier(0.3, 1.2, 0.4, 1); }
+.meal-khichdi[data-open] .khichdi-lid { transform: translate(14px, -58px) rotate(-8deg); }
+.khichdi-steam { opacity: 0; transition: opacity 0.8s ease 0.3s; }
+.meal-khichdi[data-open] .khichdi-steam { opacity: 1; }
+.khichdi-ghee { opacity: 0; transform: scale(0.2); transform-box: fill-box; transform-origin: center; transition: opacity 0.5s ease 0.55s, transform 1s cubic-bezier(0.2, 0.9, 0.3, 1) 0.55s; }
+.meal-khichdi[data-ghee] .khichdi-ghee { opacity: 1; transform: none; }
+.khichdi-drop { fill: #f6cf5a; opacity: 0; }
+.meal-khichdi[data-fresh="ghee"] .khichdi-drop { animation: khichdi-drop 0.65s cubic-bezier(0.55, 0, 0.9, 0.5) both; }
+@keyframes khichdi-drop {
+  0% { opacity: 0; transform: translateY(-6px); }
+  15% { opacity: 1; }
+  92% { opacity: 1; transform: translateY(64px) scale(1, 1.2); }
+  100% { opacity: 0; transform: translateY(66px) scale(1.6, 0.4); }
+}
+
+/* -------------------------------------------------------- dal and jeera rice */
+.jeera-rice { opacity: 0; transform: translateY(-10px) scale(0.92); transform-box: fill-box; transform-origin: 50% 80%; transition: opacity 0.4s ease, transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.meal-jeera[data-rice] .jeera-rice { opacity: 1; transform: none; }
+.jeera-dal { opacity: 0; transform: scale(0.25); transform-box: fill-box; transform-origin: 35% 45%; transition: opacity 0.3s ease, transform 1.05s cubic-bezier(0.2, 0.8, 0.25, 1); }
+.meal-jeera[data-dal] .jeera-dal { opacity: 1; transform: none; }
+.meal-jeera[data-fresh="dal"] .jeera-dal { transition-delay: 0.6s; }
+.jeera-tadka { opacity: 0; transition: opacity 0.5s ease; }
+.meal-jeera[data-dal] .jeera-tadka { opacity: 1; transition-delay: 0.3s; }
+.meal-jeera[data-fresh="dal"] .jeera-tadka { transition-delay: 1.5s; }
+.jeera-ladle { opacity: 0; transform-box: view-box; transform-origin: 175px 52px; }
+.meal-jeera[data-fresh="dal"] .jeera-ladle { animation: jeera-ladle 1.7s ease-in-out both; }
+@keyframes jeera-ladle {
+  0% { opacity: 0; transform: translate(16px, -12px); }
+  18% { opacity: 1; transform: none; }
+  38%, 74% { opacity: 1; transform: rotate(-26deg); }
+  100% { opacity: 0; transform: translate(12px, -16px); }
+}
+.jeera-stream { fill: none; stroke: #dfa437; stroke-width: 3; stroke-linecap: round; opacity: 0; }
+.meal-jeera[data-fresh="dal"] .jeera-stream { animation: jeera-stream 1.7s ease-in-out both; }
+@keyframes jeera-stream { 0%, 36% { opacity: 0; } 44%, 70% { opacity: 1; } 80%, 100% { opacity: 0; } }
+
+/* ------------------------------------------------------- a banana-leaf meal */
+.leaf-dish-in { opacity: 0; transform: translateY(-12px) scale(0.72); transform-box: fill-box; transform-origin: 50% 70%; transition: opacity 0.3s ease, transform 0.55s cubic-bezier(0.34, 1.5, 0.6, 1); }
+.leaf-dish[data-on] > .leaf-dish-in { opacity: 1; transform: none; }
+.meal-leaf[data-fresh="all"] .leaf-dish-in { transition-delay: calc(var(--i) * 90ms); }
+/* The leaf across the room, its dishes listed beside it; the meal's photographs hang on the wall below. */
+@media (min-width: 1024px) {
+  .meal-leaf { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); align-items: center; gap: clamp(20px, 2.6vw, 52px); padding: clamp(18px, 2vw, 36px); }
+  .meal-leaf .meal-art { max-height: min(74vh, 54rem); }
+  .meal-leaf > .meal-leaf-cap { margin-top: 0; align-content: center; gap: 12px; }
+  .meal-leaf-cap .bath-title { font-size: clamp(1.4rem, 1.8vw, 2.1rem); }
+}
+
+/* ------------------------------------------------------------ filter coffee */
+.coffee-tumbler,
+.coffee-davara { transform-box: view-box; transition: transform 0.6s cubic-bezier(0.45, 0, 0.2, 1); }
+.coffee-tumbler { transform-origin: 176px 212px; }
+.coffee-davara { transform-origin: 86px 218px; }
+/* Lifted and tipped so its lip sits over the other vessel, high enough for a long pour. */
+.meal-coffee[data-lift="tumbler"] .coffee-tumbler { transform: translate(11.9px, -87.4px) rotate(-64deg); }
+.meal-coffee[data-lift="davara"] .coffee-davara { transform: translate(16px, -145px) rotate(36deg); }
+/* Done: the tumbler is set down in its davara, and the two move together to the middle. */
+.meal-coffee[data-served] .coffee-tumbler { transform: translate(-56px, 2px); transition-duration: 0.9s; }
+.meal-coffee[data-served] .coffee-davara { transform: translate(34px, 0); transition-duration: 0.9s; }
+.meal-coffee[data-served] .coffee-dshadow { transform: translateX(34px); }
+.coffee-dshadow { transition: opacity 0.4s ease, transform 0.9s cubic-bezier(0.45, 0, 0.2, 1); }
+.coffee-src { cursor: pointer; }
+.coffee-tshadow { transition: opacity 0.4s ease; }
+.meal-coffee:is([data-lift="tumbler"], [data-served]) .coffee-tshadow { opacity: 0; }
+.meal-coffee[data-lift="davara"] .coffee-dshadow { opacity: 0.4; }
+.coffee-d-liquid,
+.coffee-t-liquid { opacity: 0; transition: opacity 1s ease; }
+.meal-coffee[data-coffee="davara"] .coffee-d-liquid,
+.meal-coffee[data-coffee="tumbler"] .coffee-t-liquid { opacity: 1; }
+/* Each pour leaves more froth. */
+.coffee-froth { opacity: calc(var(--froth, 0) * 0.3); transition: opacity 1s ease; }
+.coffee-bubbles { opacity: calc(var(--froth, 0) / 3); transition: opacity 1s ease; }
+.coffee-stream { fill: none; stroke: url(#coffee-stream); stroke-width: 3.2; stroke-linecap: round; opacity: 0; transition: opacity 0.25s ease; }
+.coffee-flow { fill: none; stroke: rgba(255, 228, 190, 0.55); stroke-width: 1; stroke-dasharray: 4 8; stroke-linecap: round; opacity: 0; transition: opacity 0.25s ease; }
+.meal-coffee[data-stream="dt"] .coffee-stream-dt,
+.meal-coffee[data-stream="td"] .coffee-stream-td { opacity: 1; }
+.meal-coffee[data-stream="dt"] .coffee-flow.coffee-stream-dt,
+.meal-coffee[data-stream="td"] .coffee-flow.coffee-stream-td { animation: meal-flow 0.4s linear infinite; }
+.coffee-steam { opacity: 0; transition: opacity 1s ease 0.6s; }
+.meal-coffee[data-served] .coffee-steam { opacity: 1; }
+.coffee-glint { opacity: 0; }
+.meal-coffee[data-fresh="served"] .coffee-glint { animation: coffee-glint 1.6s ease-out 0.9s both; }
+@keyframes coffee-glint {
+  0% { opacity: 0; transform: translateX(0); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(34px); }
+}
+
+/* ------------------------------------------------------------------ omapodi */
+.omapodi-handle { stroke-width: 5; }
+.omapodi-shimmer { fill: #fff3cf; opacity: 0.4; transform-box: fill-box; transform-origin: center; animation: meal-shimmer 3.6s ease-in-out infinite; }
+.omapodi-plunger { transition: transform 0.6s ease; }
+.meal-omapodi[data-pressed] .omapodi-plunger { transform: translateY(30px); transition-duration: 2.4s; }
+.meal-omapodi[data-pressed] .omapodi-press { cursor: default; }
+/* The coil: laid down as the press turns, pale, then golden; lifted onto the tray. */
+.omapodi-coil { opacity: 0; transform-box: view-box; transform-origin: 94px 186px; transition: transform 1.15s cubic-bezier(0.45, 0, 0.3, 1); }
+.meal-omapodi[data-pressed] .omapodi-coil { opacity: 1; }
+.meal-omapodi[data-out] .omapodi-coil { transform: translate(114px, 19px) scale(0.5); }
+/* Lifted out on the slotted ladle — up from the oil, across, and down onto the tray. */
+.meal-omapodi[data-fresh="out"] .omapodi-coil { animation: omapodi-lift 1.9s ease-in-out both; }
+@keyframes omapodi-lift {
+  0%, 22% { transform: translate(0, 0); }
+  55% { transform: translate(40px, -46px) scale(0.75); }
+  84%, 100% { transform: translate(114px, 19px) scale(0.5); }
+}
+.omapodi-strand,
+.omapodi-strand-under { fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.omapodi-strand { stroke: #f0e0b2; stroke-width: 1.5; transition: stroke 4.6s ease 1.8s; }
+.omapodi-strand-under { stroke: rgba(110, 60, 10, 0.35); stroke-width: 2.5; }
+.meal-omapodi[data-pressed] .omapodi-strand { stroke: #cf8f33; }
+.meal-omapodi[data-fresh="press"] :is(.omapodi-strand, .omapodi-strand-under) { animation: omapodi-lay 2.3s linear 0.15s both; }
+@keyframes omapodi-lay { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.omapodi-bubbles circle { fill: none; stroke: #fff3cf; stroke-width: 0.6; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.meal-omapodi[data-fresh="press"] .omapodi-bubbles circle { animation: omapodi-bubble 1.1s ease-out calc(2.2s + var(--d)) 4; }
+@keyframes omapodi-bubble {
+  0% { opacity: 0; transform: scale(0.3); }
+  35% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-2px) scale(1.3); }
+}
+.omapodi-fall path { fill: none; stroke: #efe0b4; stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: 5 4; opacity: 0; }
+.meal-omapodi[data-fresh="press"] .omapodi-fall path { animation: omapodi-fall 2.3s linear 0.1s both, omapodi-drip 0.35s linear infinite; }
+@keyframes omapodi-fall { 0% { opacity: 0; } 8%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes omapodi-drip { to { stroke-dashoffset: -9; } }
+.omapodi-ladle { opacity: 0; transform-box: view-box; transform-origin: 94px 188px; }
+.meal-omapodi[data-fresh="out"] .omapodi-ladle { animation: omapodi-ladle 1.9s ease-in-out both; }
+@keyframes omapodi-ladle {
+  0% { opacity: 0; transform: translate(70px, 6px); }
+  22% { opacity: 1; transform: translate(0, 0); }
+  55% { opacity: 1; transform: translate(40px, -46px) scale(0.75); }
+  84% { opacity: 1; transform: translate(114px, 19px) scale(0.5); }
+  100% { opacity: 0; transform: translate(124px, 9px) scale(0.5); }
+}
+
+/* -------------------------------------------------------------- calm modes */
+@media (prefers-reduced-motion: reduce) {
+  .home-card[class*="meal-"] * { animation: none !important; transition: none !important; }
+}
+html[data-mode="focus"] .home-card[class*="meal-"] * { animation: none !important; transition: none !important; }

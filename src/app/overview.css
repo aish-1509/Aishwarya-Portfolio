@@ -1,0 +1,189 @@
+/* ==========================================================================
+   The homepage overview — everything at a glance (src/components/overview/Overview.tsx, 19 Nov 2026).
+   One grid of tiles across the whole width of the screen, as the opening is: now, roots and the story; every role
+   and school on one timeline; the seven projects, each with the number it proved; the Proof lab and the map.
+   12 columns on a desktop, 6 on a tablet, 1 on a phone. Dark tiles stay dark in both themes (they're scenes);
+   light tiles follow the theme.
+   ========================================================================== */
+
+.ov {
+  --gutter: clamp(20px, 4.6vw, 8rem);
+  --ov-gap: clamp(12px, 1.05vw, 22px);
+  --ov-pad: clamp(20px, 1.7vw, 34px);
+  --ov-r: clamp(22px, 1.6vw, 34px);
+  padding-block: clamp(56px, 6vw, 7rem) clamp(64px, 7vw, 8rem);
+}
+.ov .container-wide { max-width: 124rem; }
+
+.ov-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 48px; margin-bottom: clamp(22px, 2.6vw, 44px); }
+.ov-h { margin: 0; font-size: clamp(2.3rem, 4.4vw, 5.2rem); font-weight: 700; line-height: 0.98; letter-spacing: -0.045em; color: var(--fg); }
+.ov-lead { margin: 0; max-width: 40ch; font-size: clamp(1.02rem, 1.25vw, 1.35rem); line-height: 1.5; color: var(--fg-muted); }
+
+.ov-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--ov-gap); }
+
+/* --------------------------------------------------------------- a tile */
+.ov-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  padding: var(--ov-pad);
+  border-radius: var(--ov-r);
+  border: 1px solid var(--hairline-soft);
+  background: var(--bg-card);
+  color: var(--fg);
+  transition: transform 0.55s var(--ease-out), box-shadow 0.55s var(--ease-out), border-color 0.3s;
+}
+.ov-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .ov-tile:hover { transform: translateY(-4px); box-shadow: 0 34px 70px -44px rgba(40, 26, 10, 0.5); border-color: var(--hairline); }
+  .ov-tile:hover .ov-go { transform: translate(2px, -2px); background: var(--accent); border-color: var(--accent); color: #fff; }
+}
+.ov-dark {
+  --fg: #f5f5f7;
+  --fg-muted: #b8bcc6;
+  --fg-faint: #7d828e;
+  border-color: rgba(255, 255, 255, 0.08);
+  background: radial-gradient(120% 90% at 85% 0%, #1a1d27 0%, #0b0c10 62%);
+  color: var(--fg);
+}
+:root[data-theme="dark"] .ov-dark { border-color: rgba(255, 255, 255, 0.12); }
+@media (hover: hover) and (pointer: fine) { .ov-dark:hover { box-shadow: 0 34px 70px -40px rgba(0, 0, 0, 0.8); border-color: rgba(255, 255, 255, 0.2); } }
+
+.ov-k { display: inline-flex; align-items: center; gap: 9px; font-size: clamp(0.7rem, 0.72vw, 0.86rem); font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--fg-faint); }
+.ov-title { font-size: clamp(1.2rem, 1.45vw, 1.85rem); font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+.ov-title-lg { display: block; margin-top: 0.55em; font-size: clamp(1.55rem, 2.2vw, 2.9rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; }
+.ov-sub { display: block; margin-top: 0.7em; font-size: clamp(0.92rem, 0.95vw, 1.15rem); line-height: 1.5; color: var(--fg-muted); text-wrap: pretty; }
+.ov-foot { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
+.ov-go {
+  position: absolute;
+  top: calc(var(--ov-pad) * 0.8);
+  right: calc(var(--ov-pad) * 0.8);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: clamp(34px, 2.3vw, 46px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--bg-card) 70%, transparent);
+  color: var(--fg);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: transform 0.4s var(--ease-out), background-color 0.3s, border-color 0.3s, color 0.3s;
+}
+.ov-dark .ov-go { border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); }
+
+/* ------------------------------------------------------------------ now */
+.ov-now { grid-column: span 4; min-height: clamp(300px, 23vw, 34rem); }
+.ov-now-dot { width: 7px; height: 7px; border-radius: 50%; background: #30d158; box-shadow: 0 0 0 3px rgba(48, 209, 88, 0.22); }
+.ov-now-glow { position: absolute; inset: 0; z-index: -1; background: radial-gradient(38% 34% at 50% 44%, rgba(97, 187, 70, 0.22), transparent 70%), radial-gradient(30% 30% at 40% 52%, rgba(253, 184, 39, 0.16), transparent 70%), radial-gradient(34% 30% at 60% 50%, rgba(150, 61, 151, 0.2), transparent 70%), radial-gradient(42% 36% at 50% 46%, rgba(0, 157, 220, 0.18), transparent 72%); }
+.ov-now-mark { display: block; width: clamp(84px, 30%, 170px); margin: clamp(16px, 2vw, 36px) auto; filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.5)); }
+
+/* ---------------------------------------------------------------- roots */
+.ov-roots { grid-column: span 3; min-height: clamp(300px, 23vw, 34rem); padding: 0; border: 0; color: #fff; background: #2b2b23; }
+.ov-roots-img { position: absolute; inset: 0; z-index: -1; }
+.ov-roots-img img { transition: transform 1.4s var(--ease-out); }
+.ov-roots-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 38%, rgba(12, 10, 6, 0.82) 100%); }
+@media (hover: hover) and (pointer: fine) { .ov-roots:hover .ov-roots-img img { transform: scale(1.05); } }
+.ov-roots .ov-foot { padding: var(--ov-pad); }
+.ov-roots-k { color: #ffcfae; }
+.ov-roots .ov-title { color: #fff; }
+.ov-roots .ov-go { border-color: rgba(255, 255, 255, 0.4); background: rgba(0, 0, 0, 0.25); color: #fff; }
+
+/* ---------------------------------------------------------------- story */
+.ov-story { grid-column: span 5; min-height: clamp(300px, 23vw, 34rem); }
+.ov-story-title { display: block; max-width: 18ch; margin-top: 0.5em; font-size: clamp(1.6rem, 2.35vw, 3.1rem); font-weight: 700; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
+.ov-chapters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 0.7vw, 14px); margin: auto 0 0; padding: clamp(18px, 2vw, 32px) 0 0; list-style: none; }
+.ov-chapter { display: flex; flex-direction: column; gap: 3px; padding-top: 10px; border-top: 2px solid var(--c); }
+.ov-chapter-n { font-size: 0.74em; font-weight: 700; color: var(--c); font-variant-numeric: tabular-nums; }
+.ov-chapter-t { font-size: clamp(0.86rem, 0.92vw, 1.08rem); font-weight: 600; color: var(--fg); }
+.ov-chapter-now { border-image: linear-gradient(90deg, #61bb46, #fdb827, #f5821f, #e03a3e, #963d97, #009ddc) 1; }
+.ov-chapter-now .ov-chapter-n { background: linear-gradient(90deg, #61bb46, #fdb827, #e03a3e, #009ddc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* --------------------------------------------------------------- career */
+.ov-career { grid-column: span 12; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 2.1fr); grid-template-rows: 1fr auto; column-gap: clamp(28px, 3vw, 64px); row-gap: 16px; }
+.ov-career-head { display: flex; flex-direction: column; gap: 10px; grid-row: 1 / 3; }
+.ov-career .ov-title { max-width: 22ch; font-size: clamp(1.35rem, 1.75vw, 2.25rem); }
+.ov-lanes-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: auto; font-size: clamp(0.78rem, 0.8vw, 0.95rem); color: var(--fg-muted); }
+.ov-lanes-key span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 3px; background: var(--c); }
+.ov-chart { --bar: clamp(10px, 0.78vw, 16px); --bgap: 4px; position: relative; display: flex; flex-direction: column; gap: clamp(8px, 0.65vw, 13px); padding: 4px 0 30px; margin-right: clamp(40px, 3vw, 60px); }
+.ov-lane { position: relative; height: calc(var(--rows) * var(--bar) + (var(--rows) - 1) * var(--bgap)); border-radius: 8px; background: linear-gradient(90deg, color-mix(in srgb, var(--fg) 3%, transparent) 0 var(--split), color-mix(in srgb, var(--fg) 5%, transparent) var(--split)); }
+.ov-bar { position: absolute; top: calc(var(--r) * (var(--bar) + var(--bgap))); height: var(--bar); left: var(--x); width: var(--w); min-width: 8px; border-radius: 99px; background: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 8%, transparent); }
+.ov-bar-now { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent), 0 0 18px var(--c); }
+.ov-years { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; }
+.ov-years span { position: absolute; left: var(--x); transform: translateX(-50%); font-size: clamp(0.7rem, 0.72vw, 0.86rem); color: var(--fg-faint); font-variant-numeric: tabular-nums; }
+/* Where the scale changes: a break in the axis, so the two scales don't pass as one. */
+.ov-break { position: absolute; left: var(--split); top: 0; bottom: 22px; width: 0; border-left: 1px dashed color-mix(in srgb, var(--fg) 22%, transparent); }
+.ov-break::after { content: "≈"; position: absolute; top: -17px; left: 0; transform: translateX(-50%); padding: 0 4px; font-size: 0.9rem; line-height: 18px; color: var(--fg-faint); background: var(--bg-card); }
+.ov-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; grid-column: 2; opacity: 0.92; }
+
+/* ------------------------------------------------------------- projects */
+.ov-proj { padding: 0; }
+.ov-proj-lg { grid-column: span 4; }
+.ov-proj-sm { grid-column: span 3; }
+.ov-proj-cover { display: block; overflow: hidden; border-bottom: 1px solid var(--hairline-soft); }
+.ov-proj-art { width: 100%; aspect-ratio: 16 / 9.4; transition: transform 1.2s var(--ease-out); }
+.ov-proj-sm .ov-proj-art { aspect-ratio: 16 / 9; }
+@media (hover: hover) and (pointer: fine) { .ov-proj:hover .ov-proj-art { transform: scale(1.03); } }
+.ov-proj-body { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: var(--ov-pad); }
+.ov-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: clamp(0.78rem, 0.78vw, 0.92rem); color: var(--fg-faint); }
+/* Small tiles: the date under the tag, in every tile, so the titles line up along the row. */
+.ov-proj-sm .ov-meta { flex-direction: column; align-items: flex-start; }
+.ov-proj-title { display: block; margin-top: 4px; font-size: clamp(1.35rem, 1.75vw, 2.3rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; }
+.ov-proj-sm .ov-proj-title { font-size: clamp(1.15rem, 1.3vw, 1.7rem); }
+.ov-proj-line { display: block; font-size: clamp(0.92rem, 0.95vw, 1.12rem); line-height: 1.45; color: var(--fg-muted); text-wrap: pretty; }
+.ov-metric { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: auto; padding-top: 14px; }
+.ov-metric b { font-size: clamp(1.55rem, 2.1vw, 2.8rem); font-weight: 700; line-height: 1; letter-spacing: -0.035em; color: var(--fg); font-variant-numeric: tabular-nums; }
+.ov-proj-sm .ov-metric b { font-size: clamp(1.25rem, 1.5vw, 2rem); }
+.ov-metric span { font-size: clamp(0.8rem, 0.82vw, 0.98rem); color: var(--fg-muted); }
+.ov-org { display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hairline-soft); font-size: clamp(0.8rem, 0.8vw, 0.95rem); color: var(--fg-muted); }
+.ov-org > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* ------------------------------------------------------------ lab · map */
+.ov-lab, .ov-map { grid-column: span 6; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); align-items: center; gap: clamp(16px, 2vw, 40px); min-height: clamp(280px, 19vw, 30rem); }
+.ov-copy { display: flex; flex-direction: column; align-self: stretch; }
+.ov-copy .ov-sub { margin-top: auto; padding-top: 1em; }
+.ov-dial { width: 100%; max-width: 30rem; justify-self: center; overflow: visible; }
+.ov-dial-track { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 10; stroke-linecap: round; }
+.ov-dial-fill { fill: none; stroke: #46d9ec; stroke-width: 10; stroke-linecap: round; filter: drop-shadow(0 0 8px rgba(70, 217, 236, 0.6)); }
+.ov-dial-tick { stroke: rgba(255, 255, 255, 0.28); stroke-width: 1.4; }
+.ov-dial-label { font-size: 13px; font-weight: 650; fill: #b8bcc6; }
+.ov-dial-needle { stroke: #f5f5f7; stroke-width: 3; stroke-linecap: round; }
+.ov-dial-hub { fill: #f5f5f7; }
+.ov-const { width: 100%; max-width: 30rem; justify-self: center; overflow: visible; }
+.ov-const-spoke { stroke-width: 1; opacity: 0.35; }
+.ov-const-twig { stroke-width: 0.8; opacity: 0.4; }
+.ov-const-node { filter: drop-shadow(0 0 6px currentColor); }
+.ov-const-core { fill: #f5f5f7; filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.6)); }
+@media (prefers-reduced-motion: no-preference) {
+  .ov-dial-needle { transform-origin: 150px 150px; animation: ov-needle 5s ease-in-out infinite alternate; }
+}
+@keyframes ov-needle { from { transform: rotate(-6deg); } to { transform: rotate(8deg); } }
+
+/* --------------------------------------------------------------- tablet */
+@media (max-width: 1179px) {
+  .ov-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ov-now, .ov-roots, .ov-proj-lg, .ov-proj-sm { grid-column: span 3; }
+  .ov-story, .ov-career, .ov-lab, .ov-map, .ov-grid > #work { grid-column: span 6; }
+  .ov-career { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .ov-career-head { grid-row: auto; }
+  .ov-logos { grid-column: 1; }
+  .ov-chart { margin-right: 0; }
+}
+
+/* ---------------------------------------------------------------- phone */
+@media (max-width: 719px) {
+  .ov-grid { grid-template-columns: minmax(0, 1fr); }
+  .ov-grid > * { grid-column: 1 / -1 !important; }
+  .ov-now, .ov-roots, .ov-story { min-height: 300px; }
+  .ov-lab, .ov-map { grid-template-columns: minmax(0, 1fr); }
+  .ov-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ov-year-minor { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-tile, .ov-go, .ov-proj-art, .ov-roots-img img { transition: none; }
+}

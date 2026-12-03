@@ -1,0 +1,384 @@
+/* ============================================================================
+   THE INTELLIGENCE MAP — src/components/sections/IntelligenceUniverse.tsx ·
+   constellation.ts. A luminous constellation in a dark optical-glass stage; a
+   console beside it that follows every selection; glass instruments for the
+   filters and controls. Glass here is layered light — gradients, hairline
+   highlights, a lit edge — with real blur only where something floats over the
+   map (the card, the hint, the controls), never a blanket backdrop-filter.
+   Colour comes from the domains (their own colours, everywhere); the console
+   takes the selection's colour.
+   ========================================================================== */
+
+@property --sel { syntax: "<color>"; inherits: true; initial-value: #5b8cff; }
+
+/* clip, not hidden: hidden would make the section a scroll container and the filters could never stick. */
+.uni-section { position: relative; overflow: clip; scroll-margin-top: calc(var(--nav-h) + 8px); }
+.uni-glow {
+  position: absolute;
+  inset: -20% -10% auto;
+  height: 120%;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 30% 45%, rgba(59, 130, 255, 0.16), transparent 70%),
+    radial-gradient(35% 30% at 70% 60%, rgba(155, 107, 255, 0.14), transparent 70%),
+    radial-gradient(30% 28% at 55% 30%, rgba(25, 195, 214, 0.08), transparent 70%);
+}
+.uni-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--c, #f5f5f7);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c, #f5f5f7) 16%, transparent), 0 0 10px color-mix(in srgb, var(--c, #f5f5f7) 70%, transparent);
+}
+.uni-link { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 3px; }
+.uni-link:hover { text-decoration-color: currentColor; }
+
+/* ---------------------------------------------------------------- filters */
+.uni-sentinel { display: block; height: 0; margin-top: clamp(32px, 4vw, 48px); }
+.uni-filters {
+  position: sticky;
+  top: calc(var(--nav-h) + 10px);
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid transparent;
+  border-radius: 26px;
+  transition: padding 0.35s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.35s, border-color 0.35s, box-shadow 0.35s;
+}
+/* Stuck under the navigation: one floating glass instrument. */
+.uni-filters[data-stuck] {
+  padding: 6px;
+  background: rgba(7, 9, 18, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 20px 50px -24px rgba(0, 0, 0, 0.95);
+}
+/* One compact row when stuck (it scrolls sideways if it must), so it barely covers the map — and only the chips
+   take the pointer: the map under the bar stays live. */
+.uni-filters { pointer-events: none; }
+.uni-filters > * { pointer-events: auto; }
+.uni-filters[data-stuck] { flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.uni-filters[data-stuck]::-webkit-scrollbar { display: none; }
+.uni-filters[data-stuck] .uni-filter { flex: none; height: 30px; padding: 0 12px 0 10px; gap: 7px; font-size: 0.78rem; box-shadow: none; }
+.uni-filters[data-stuck] .uni-filter-all { padding-left: 12px; }
+/* Stuck on a wide screen, the bar keeps to the map's column — the console beside it is never covered. */
+@media (min-width: 1024px) {
+  .uni-filters[data-stuck] { max-width: calc(100% - 20px - max(330px, (100% - 20px) / 3)); }
+}
+/* Phones: always one row that scrolls sideways, edge to edge — never a tower of chips. */
+@media (max-width: 719px) {
+  .uni-filters { flex-wrap: nowrap; width: auto; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; }
+  .uni-filters::-webkit-scrollbar { display: none; }
+  .uni-filter { flex: none; }
+  .uni-filters[data-stuck] { margin-inline: 0; padding: 6px; }
+}
+.uni-filters[data-stuck][data-overflow] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+.uni-filter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 17px 0 14px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: rgba(245, 245, 247, 0.8);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.022));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px -18px rgba(0, 0, 0, 0.9);
+  transition: color 0.25s, border-color 0.3s, background 0.35s, box-shadow 0.4s, transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.uni-filter-all { padding-left: 17px; }
+.uni-filter:hover { color: #fff; border-color: color-mix(in srgb, var(--c, #fff) 40%, rgba(255, 255, 255, 0.12)); }
+.uni-filter:active { transform: scale(0.97); }
+.uni-filter[aria-pressed="true"] {
+  color: #fff;
+  border-color: color-mix(in srgb, var(--c, #8fb2ff) 58%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c, #8fb2ff) 24%, transparent), color-mix(in srgb, var(--c, #8fb2ff) 7%, transparent));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 0 0 1px color-mix(in srgb, var(--c, #8fb2ff) 18%, transparent),
+    0 12px 32px -12px color-mix(in srgb, var(--c, #8fb2ff) 60%, transparent);
+}
+
+/* ------------------------------------------------------------ the stage */
+.uni-grid { display: grid; gap: 20px; margin-top: 22px; }
+@media (min-width: 1024px) { .uni-grid { grid-template-columns: minmax(0, 2fr) minmax(330px, 1fr); } }
+.uni-stage {
+  position: relative;
+  height: clamp(540px, 76vh, 780px);
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 32px;
+  background:
+    radial-gradient(80% 64% at 50% 46%, rgba(24, 34, 70, 0.5), transparent 72%),
+    radial-gradient(120% 100% at 50% 50%, #090c18 0%, #04050b 74%);
+  box-shadow: 0 60px 120px -70px rgba(0, 0, 0, 0.95);
+}
+/* Optical glass: a top specular and a soft vignette, then the edge catching the light. */
+.uni-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 16%),
+    radial-gradient(130% 92% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.5));
+}
+.uni-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.05) 28%, rgba(255, 255, 255, 0.02) 62%, rgba(140, 170, 255, 0.2));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+@media (max-width: 1023px) { .uni-stage { height: min(122vw, 640px); min-height: 440px; } }
+.uni-stage[data-view="list"] { height: auto; min-height: 0; padding: clamp(22px, 3vw, 34px) clamp(20px, 3vw, 34px) 92px; }
+.uni-canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; outline: none; }
+.uni-canvas[data-expanded] { touch-action: none; }
+.uni-canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 32px; }
+
+/* Shared floating glass: things that sit over the map. */
+.uni-tip,
+.uni-hint,
+.uni-controls,
+.uni-view,
+.uni-inspect {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035)), rgba(10, 13, 26, 0.56);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 18px 40px -20px rgba(0, 0, 0, 0.95);
+  color: #f5f5f7;
+}
+
+/* The card that follows a hovered node. */
+.uni-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 270px;
+  padding: 10px 14px 11px;
+  border-radius: 14px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  will-change: transform;
+}
+.uni-tip[data-show] { opacity: 1; }
+.uni-tip b { font-size: 0.93rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
+.uni-tip-k { display: inline-flex; align-items: center; gap: 6px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: rgba(245, 245, 247, 0.6); }
+.uni-tip-k i { width: 6px; height: 6px; border-radius: 50%; }
+.uni-tip-m { font-size: 0.77rem; line-height: 1.4; color: rgba(245, 245, 247, 0.66); }
+
+/* A first-visit hint; it leaves at the first real interaction. */
+.uni-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 84px;
+  z-index: 6;
+  translate: -50% 0;
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: rgba(245, 245, 247, 0.76);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.uni-hint b { color: #fff; font-weight: 650; }
+@media (max-width: 640px) { .uni-hint { width: calc(100% - 32px); white-space: normal; text-align: center; line-height: 1.5; } }
+
+/* The instruments. */
+.uni-controls { position: absolute; right: 16px; bottom: 16px; z-index: 6; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; }
+.uni-ctl { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: rgba(245, 245, 247, 0.86); transition: background-color 0.2s, color 0.2s, transform 0.14s cubic-bezier(0.23, 1, 0.32, 1); }
+.uni-ctl:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+.uni-ctl:active { transform: scale(0.9); }
+.uni-ctl[aria-pressed="true"] { color: #fff; background: rgba(255, 255, 255, 0.14); }
+.uni-ctl-sep { width: 1px; height: 20px; margin: 0 4px; background: rgba(255, 255, 255, 0.14); }
+.uni-view { position: absolute; left: 16px; bottom: 16px; z-index: 6; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 18px; border-radius: 999px; font-size: 0.86rem; font-weight: 600; transition: transform 0.14s, border-color 0.25s; }
+.uni-view:hover { border-color: rgba(255, 255, 255, 0.24); }
+.uni-view:active { transform: scale(0.96); }
+
+/* Phones: the console is below — a small card on the map says what's selected. */
+.uni-inspect { position: absolute; left: 12px; right: 12px; bottom: 76px; z-index: 7; display: flex; align-items: center; gap: 10px; padding: 7px 7px 7px 14px; border-radius: 18px; }
+.uni-inspect-t { flex: 1; min-width: 0; overflow: hidden; font-size: 0.92rem; font-weight: 650; white-space: nowrap; text-overflow: ellipsis; }
+.uni-inspect-go { padding: 8px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 650; color: #050507; background: #f5f5f7; }
+.uni-inspect-x { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: rgba(245, 245, 247, 0.8); }
+
+/* ------------------------------------------------------------ the console */
+.uni-side { position: relative; min-width: 0; }
+.uni-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(24px, 2.4vw, 32px);
+  border-radius: 30px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.022) 42%, rgba(255, 255, 255, 0.012)), rgba(11, 14, 26, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 40px 90px -50px rgba(0, 0, 0, 0.95);
+  transition: --sel 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (min-width: 1024px) {
+  /* As tall as the stage, never taller: long selections scroll inside it. */
+  .uni-panel { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.16) transparent; }
+}
+/* The edge, lit by the selection's colour. */
+.uni-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--sel) 55%, rgba(255, 255, 255, 0.2)), rgba(255, 255, 255, 0.05) 32%, rgba(255, 255, 255, 0.02) 66%, rgba(255, 255, 255, 0.1));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+/* Where the console scrolls, its content fades out under the edge rather than being cut. */
+.uni-panel-fade { display: none; }
+@media (min-width: 1024px) {
+  .uni-panel-fade { position: sticky; bottom: calc(-1 * clamp(24px, 2.4vw, 32px)); display: block; height: 40px; margin: -40px calc(-1 * clamp(24px, 2.4vw, 32px)) calc(-1 * clamp(24px, 2.4vw, 32px)); background: linear-gradient(180deg, rgba(11, 14, 26, 0), rgba(11, 14, 26, 0.92)); pointer-events: none; }
+}
+.uni-panel-light { position: absolute; top: -30%; right: -30%; z-index: -1; width: 95%; height: 60%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--sel) 24%, transparent), transparent); pointer-events: none; }
+.uni-body { position: relative; }
+.uni-eyebrow { display: block; margin: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #8fb2ff; }
+.uni-eyebrow-btn { display: inline-flex; align-items: center; gap: 8px; }
+.uni-eyebrow-btn:hover { filter: brightness(1.2); }
+.uni-title { margin: 12px 0 0; font-size: clamp(1.55rem, 2.1vw, 2rem); font-weight: 650; line-height: 1.1; letter-spacing: -0.026em; color: #fff; text-wrap: balance; }
+.uni-text { margin: 12px 0 0; font-size: 0.97rem; line-height: 1.6; color: rgba(245, 245, 247, 0.7); }
+.uni-meta { margin: 24px 0 10px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: rgba(245, 245, 247, 0.48); }
+.uni-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 22px 0 0; }
+.uni-stats > div { padding: 12px 14px 13px; border-radius: 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.uni-stats dt { font-size: 0.66rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(245, 245, 247, 0.5); }
+.uni-stats dd { margin: 4px 0 0; font-size: 1.65rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; color: #fff; font-variant-numeric: tabular-nums; }
+.uni-stat-link { color: inherit; border-bottom: 1px dashed rgba(255, 255, 255, 0.32); }
+.uni-stat-link:hover { border-bottom-color: currentColor; }
+.uni-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 14px 0 0; padding: 12px 15px; border-radius: 16px; font-size: 0.83rem; font-weight: 600; color: rgba(245, 245, 247, 0.84); background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); }
+.uni-lg { display: inline-flex; align-items: center; gap: 9px; }
+.uni-lg-hub { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 36% 34%, #fff, #8fb2ff 55%, #3b82ff); box-shadow: 0 0 14px 3px rgba(59, 130, 255, 0.55); }
+.uni-lg-skill { width: 6px; height: 6px; border-radius: 50%; background: #d3c4ff; box-shadow: 0 0 9px 2px rgba(155, 107, 255, 0.65); }
+.uni-lg-case { width: 8px; height: 8px; border-radius: 50%; background: #f4f6fb; box-shadow: 0 0 0 3px #0b0e1a, 0 0 0 4px rgba(233, 236, 245, 0.6), 0 0 12px 4px rgba(233, 236, 245, 0.3); }
+.uni-lg-arrow { color: rgba(245, 245, 247, 0.38); }
+.uni-how { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 0.88rem; line-height: 1.5; color: rgba(245, 245, 247, 0.66); }
+.uni-how li { position: relative; padding-left: 18px; }
+.uni-how li::before { content: ""; position: absolute; left: 2px; top: 0.62em; width: 5px; height: 5px; border-radius: 50%; background: var(--sel); box-shadow: 0 0 8px var(--sel); }
+.uni-how b { color: #fff; font-weight: 650; }
+.uni-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.uni-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(245, 245, 247, 0.88);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  border: 1px solid color-mix(in srgb, var(--c, #fff) 26%, rgba(255, 255, 255, 0.08));
+  transition: color 0.2s, border-color 0.25s, background 0.3s, transform 0.14s;
+}
+.uni-chip .uni-dot { width: 6px; height: 6px; }
+.uni-chip:hover { color: #fff; border-color: color-mix(in srgb, var(--c, #fff) 62%, transparent); background: color-mix(in srgb, var(--c, #fff) 13%, transparent); }
+.uni-chip:active { transform: scale(0.96); }
+.uni-rows { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.uni-row { display: flex; align-items: center; gap: 6px; }
+.uni-row > button,
+.uni-row > a:first-child { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 9px 10px; border-radius: 13px; text-align: left; transition: background-color 0.2s; }
+.uni-row > button:hover,
+.uni-row > a:first-child:hover { background: rgba(255, 255, 255, 0.05); }
+.uni-row-glyph { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #f4f6fb; box-shadow: 0 0 0 3px #0c0f1c, 0 0 0 4px rgba(233, 236, 245, 0.5), 0 0 10px 2px rgba(233, 236, 245, 0.25); }
+.uni-row-glyph-role { background: var(--sel); box-shadow: 0 0 0 3px #0c0f1c, 0 0 0 4px color-mix(in srgb, var(--sel) 55%, transparent); }
+.uni-row-t { display: block; font-size: 0.92rem; font-weight: 650; color: #fff; }
+.uni-row-m { display: block; margin-top: 1px; font-size: 0.78rem; color: rgba(245, 245, 247, 0.55); }
+.uni-open { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: rgba(245, 245, 247, 0.72); border: 1px solid rgba(255, 255, 255, 0.1); transition: color 0.2s, border-color 0.2s, background-color 0.2s; }
+.uni-open:hover { color: #fff; border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.06); }
+.uni-from { margin: 18px 0 0; font-size: 0.86rem; color: rgba(245, 245, 247, 0.6); }
+.uni-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 24px; }
+.uni-actions .uni-trace { margin-top: 0; }
+.uni-primary { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 999px; font-size: 0.9rem; font-weight: 650; color: #050507; background: #f5f5f7; transition: transform 0.16s, box-shadow 0.3s; }
+.uni-primary:hover { box-shadow: 0 12px 30px -12px rgba(255, 255, 255, 0.5); }
+.uni-primary:active { transform: scale(0.97); }
+/* Trace: the selection's real links, walked as light. */
+.uni-trace {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-top: 24px;
+  padding: 10px 18px 11px 16px;
+  border-radius: 18px;
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--sel) 26%, transparent), color-mix(in srgb, var(--sel) 9%, transparent));
+  border: 1px solid color-mix(in srgb, var(--sel) 50%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 30px -16px color-mix(in srgb, var(--sel) 75%, transparent);
+  transition: transform 0.14s, box-shadow 0.3s;
+}
+.uni-trace svg { display: inline; margin-right: 6px; vertical-align: -2px; }
+.uni-trace:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 14px 36px -14px color-mix(in srgb, var(--sel) 90%, transparent); }
+.uni-trace:active { transform: scale(0.97); }
+.uni-trace-m { font-size: 0.74rem; font-weight: 500; color: rgba(245, 245, 247, 0.66); }
+/* The path you took through the map. */
+.uni-trail { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 3px; margin: -6px -6px 20px; padding: 5px; border-radius: 18px; background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.07); }
+.uni-trail button { max-width: 170px; overflow: hidden; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; color: rgba(245, 245, 247, 0.6); white-space: nowrap; text-overflow: ellipsis; transition: color 0.2s, background-color 0.2s; }
+.uni-trail button:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.uni-trail button[aria-current] { color: #fff; background: color-mix(in srgb, var(--c, #fff) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, #fff) 42%, transparent); }
+.uni-trail-sep { flex: none; color: rgba(245, 245, 247, 0.3); }
+.uni-trail .uni-trail-x { display: grid; place-items: center; width: 26px; height: 26px; margin-left: auto; padding: 0; }
+
+/* ------------------------------------------------------------------ list */
+.uni-list { display: grid; gap: 30px 34px; }
+@media (min-width: 720px) { .uni-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.uni-list-title { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 1.05rem; font-weight: 650; color: #fff; }
+.uni-list-title button { color: inherit; text-align: left; }
+.uni-list-title button:hover { color: color-mix(in srgb, var(--c) 60%, #fff); }
+.uni-list-n { margin-left: auto; font-size: 0.76rem; font-weight: 600; color: rgba(245, 245, 247, 0.5); }
+.uni-list-rows { display: grid; margin: 0; padding: 0; list-style: none; }
+.uni-list-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 9px 2px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.uni-list-skill { font-weight: 600; text-align: left; color: rgba(245, 245, 247, 0.92); }
+.uni-list-skill:hover { color: #fff; }
+.uni-list-cases { font-size: 0.8rem; text-align: right; color: rgba(245, 245, 247, 0.55); }
+
+/* -------------------------------------------------------------- expanded */
+/* The same map, the whole screen: the console floats over it, the filters stay to hand. */
+.uni-section[data-expanded]::before { content: ""; position: fixed; inset: 0; z-index: 399; background: rgba(2, 3, 8, 0.88); }
+.uni-section[data-expanded] .uni-stage { position: fixed; inset: 12px; z-index: 400; height: auto; min-height: 0; border-radius: 28px; }
+.uni-section[data-expanded] .uni-side { position: fixed; top: 84px; right: 28px; bottom: 28px; z-index: 401; width: min(380px, 34vw); }
+.uni-section[data-expanded] .uni-panel { position: absolute; inset: 0; overflow-y: auto; -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025)), rgba(9, 12, 24, 0.62); }
+.uni-section[data-expanded] .uni-filters { position: fixed; top: 26px; left: 28px; right: 28px; z-index: 401; width: auto; margin: 0; padding: 0; background: none; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.uni-section[data-expanded] .uni-filter { height: 36px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)), rgba(9, 12, 24, 0.6); }
+@media (max-width: 1023px) {
+  .uni-section[data-expanded] .uni-side { top: auto; left: 20px; right: 20px; bottom: 20px; width: auto; height: 42vh; }
+  .uni-section[data-expanded] .uni-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+}
+
+/* ------------------------------------------------------------------ calm */
+@media (prefers-reduced-motion: reduce) {
+  .uni-filter, .uni-chip, .uni-ctl, .uni-view, .uni-trace, .uni-primary, .uni-panel { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .uni-tip, .uni-hint, .uni-controls, .uni-view, .uni-inspect, .uni-section[data-expanded] .uni-panel { -webkit-backdrop-filter: none; backdrop-filter: none; background: #0b0e1a; }
+}

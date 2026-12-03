@@ -1,0 +1,258 @@
+/* ==========================================================================
+   The banana plant (BananaPlant.tsx) — one botanical plate, explorable from the corm to the leaf tips.
+   The view closes in on a part by a transform on one layer (never layout), the parts light by lens, and
+   every motion — the sway, the bracts lifting, the young leaf unrolling, a sucker growing on — is still
+   when motion is reduced or the site is in Focus.
+   ========================================================================== */
+
+.bp { --bp-ease: cubic-bezier(0.2, 0.7, 0.2, 1); align-items: stretch; }
+.bp .xp-panel { align-content: center; }
+
+/* ------------------------------------------------------------------ the plate */
+/* The plate fills its column — as tall as the panel beside it, never taller than the screen, and in view while the
+   panel is read; the plant sits in a frame of its own proportions, the air and soil running on past it. */
+.bp-plate {
+  position: sticky;
+  top: calc(var(--nav-h, 64px) + 76px);
+  width: 100%;
+  height: min(100%, calc(100svh - var(--nav-h, 64px) - 156px));
+  min-height: min(64svh, 46vw);
+  container-type: size;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #eef1da;
+  box-shadow: inset 0 0 0 1px rgba(79, 122, 58, 0.25), 0 30px 60px -40px rgba(40, 50, 20, 0.6);
+  touch-action: manipulation;
+}
+.bp-frame { position: absolute; left: 50%; top: 50%; width: min(100cqw, calc(100cqh * 1.25)); aspect-ratio: 1200 / 960; transform: translate(-50%, -50%); }
+.bp-zoom { position: absolute; inset: 0; transform-origin: 0 0; transition: transform 1.15s var(--bp-ease); }
+.bp-art { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.bp-part { cursor: pointer; transition: opacity 0.6s ease, filter 0.4s ease; }
+.bp-part[data-on] { filter: drop-shadow(0 0 4px rgba(255, 246, 196, 0.95)) drop-shadow(0 0 10px rgba(255, 226, 140, 0.55)); }
+.bp-plate[data-part] .bp-part:not([data-on]) { opacity: 0.78; }
+
+/* Lenses: the parts used that way stay lit, the rest step back. */
+.bp-plate[data-lens="kitchen"] :is(.bp-part, .bp-pin):not([data-in~="k"]),
+.bp-plate[data-lens="household"] :is(.bp-part, .bp-pin):not([data-in~="h"]),
+.bp-plate[data-lens="culture"] :is(.bp-part, .bp-pin):not([data-in~="c"]),
+.bp-plate[data-lens="farm"] :is(.bp-part, .bp-pin):not([data-in~="f"]) { opacity: 0.16; }
+.bp-plate:is([data-lens="kitchen"], [data-lens="household"], [data-lens="culture"], [data-lens="farm"]) .bp-part:is([data-in~="k"], [data-in~="h"], [data-in~="c"], [data-in~="f"]) { transition: opacity 0.6s ease, filter 0.6s ease; }
+.bp-plate[data-lens="kitchen"] .bp-part[data-in~="k"],
+.bp-plate[data-lens="household"] .bp-part[data-in~="h"],
+.bp-plate[data-lens="culture"] .bp-part[data-in~="c"],
+.bp-plate[data-lens="farm"] .bp-part[data-in~="f"] { filter: drop-shadow(0 0 6px rgba(255, 244, 190, 0.9)); }
+
+/* Leaves: veins and midrib. */
+.bp-vein { fill: none; stroke: rgba(236, 246, 196, 0.42); stroke-width: 0.7; }
+.bp-midrib { fill: #d8e7a2; stroke: #a9c46a; stroke-width: 0.5; }
+.bp-plate[data-motion] .bp-leaf { transform-box: view-box; animation: bp-sway 8s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.bp-plate[data-motion] .bp-opened .bp-leaf,
+.bp-plate[data-motion] .bp-sword .bp-leaf { animation: none; }
+@keyframes bp-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(0.9deg); }
+}
+
+/* The young leaf: a scroll until the leaf is chosen, then it opens out. */
+.bp-scroll { transition: opacity 1s ease 0.2s; }
+.bp-opened { transform-box: fill-box; transform-origin: 0% 50%; transform: scale(0.2, 0.05); opacity: 0; transition: transform 2.4s var(--bp-ease), opacity 0.8s ease; }
+.bp-plate[data-unrolled] .bp-opened { transform: none; opacity: 1; }
+.bp-plate[data-unrolled] .bp-scroll { opacity: 0; }
+
+/* The bud's bracts lift one after another; the florets beneath come into the light. */
+.bp-bract { transform-box: view-box; transition: transform 1.3s var(--bp-ease); }
+.bp-bract[data-b="2"] { transition-delay: 0.6s; }
+.bp-bract[data-b="3"] { transition-delay: 1.2s; }
+.bp-plate[data-bracts] .bp-bract[data-b="1"] { transform: rotate(-62deg) translate(4px, -2px); }
+.bp-plate[data-bracts] .bp-bract[data-b="2"] { transform: rotate(64deg) translate(-4px, -2px); }
+.bp-plate[data-bracts] .bp-bract[data-b="3"] { transform: rotate(-38deg) scale(0.9, 0.62); }
+.bp-florets { opacity: 0; transition: opacity 0.8s ease 0.4s; }
+.bp-plate[data-bracts] .bp-florets { opacity: 1; }
+.bp-plate[data-bracts] .bp-florets[data-row="1"] { transition-delay: 1s; }
+.bp-plate[data-bracts] .bp-florets[data-row="2"] { transition-delay: 1.6s; }
+
+/* The stem cut across, as a lens beside it. */
+.bp-callout { transform-box: view-box; opacity: 0; transform: scale(0.2); pointer-events: none; transition: opacity 0.5s ease, transform 0.9s var(--bp-ease); }
+.bp-plate[data-part="stem"] .bp-callout { opacity: 1; transform: none; transition-delay: 0.5s; }
+
+/* A sucker carries the plant on. */
+.bp-stump { opacity: 0; transition: opacity 0.8s ease; pointer-events: none; }
+.bp-sword,
+.bp-peeper { transform-box: view-box; transition: transform 2s var(--bp-ease), filter 0.6s; }
+.bp-plate:is([data-cycle="1"], [data-cycle="2"], [data-cycle="3"]) .bp-peeper { transform: scale(1.7); }
+.bp-plate:is([data-cycle="1"], [data-cycle="2"]) .bp-sword { filter: drop-shadow(0 0 6px rgba(255, 244, 190, 0.95)); }
+.bp-plate:is([data-cycle="2"], [data-cycle="3"]) :is([data-part="leaf"], [data-part="stem"], [data-part="raw"], [data-part="flower"]) { opacity: 0.1; pointer-events: none; }
+.bp-plate:is([data-cycle="2"], [data-cycle="3"]) .bp-stump { opacity: 1; }
+.bp-plate[data-cycle="3"] .bp-sword { transform: scale(2.3); }
+
+/* The anatomy plate's names, and the threads of the last view. */
+.bp-label { font-family: var(--r-serif); font-size: 19px; font-style: italic; fill: #33301c; paint-order: stroke; stroke: rgba(251, 248, 232, 0.92); stroke-width: 5px; stroke-linejoin: round; }
+.bp-leader { fill: none; stroke: #5d5232; stroke-width: 1.2; opacity: 0.55; }
+.bp-anatomy { opacity: 0; pointer-events: none; transition: opacity 0.6s ease; }
+.bp-plate[data-lens="anatomy"] .bp-anatomy { opacity: 1; }
+.bp-thread { fill: none; stroke: #b5832c; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 1.8s var(--bp-ease), opacity 0.4s; }
+.bp-plate[data-lens="uses"] .bp-thread { stroke-dashoffset: 0; opacity: 0.85; }
+
+/* ------------------------------------------------------- markers over the plate */
+.bp-pins { position: absolute; inset: 0; pointer-events: none; }
+.bp-pin {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  transform: translate(-17px, -17px) scale(calc(1 / var(--z, 1)));
+  transform-origin: 17px 17px;
+  pointer-events: auto;
+  transition: opacity 0.5s ease;
+}
+.bp-pin-dot { position: relative; display: block; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 252, 238, 0.42); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.92), 0 0 0 1px rgba(60, 80, 30, 0.35), 0 4px 14px -4px rgba(30, 40, 10, 0.5); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); transition: transform 0.25s var(--bp-ease), background-color 0.25s; }
+.bp-pin-dot::after { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: #fffbe8; box-shadow: 0 0 8px 2px rgba(255, 246, 200, 0.8); }
+.bp-plate[data-motion] .bp-pin-dot::after { animation: bp-pulse 2.6s ease-in-out infinite; }
+@keyframes bp-pulse { 50% { transform: scale(0.7); opacity: 0.7; } }
+.bp-pin-name { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 650; white-space: nowrap; color: #24301a; background: rgba(255, 252, 238, 0.92); box-shadow: 0 2px 10px -4px rgba(30, 40, 10, 0.5); opacity: 0; translate: -4px 0; transition: opacity 0.25s, translate 0.25s; pointer-events: none; }
+.bp-pin:hover .bp-pin-name,
+.bp-pin[data-on] .bp-pin-name { opacity: 1; translate: 0 0; }
+.bp-pin:hover .bp-pin-dot { transform: scale(1.12); }
+.bp-pin[data-on] .bp-pin-dot { background: var(--accent); }
+.bp-plate[data-lens="anatomy"] .bp-pin-name,
+.bp-plate[data-lens="uses"] .bp-pins { opacity: 0; pointer-events: none; }
+.bp-plate[data-lens="uses"] .bp-pin { pointer-events: none; }
+
+.bp-out { position: absolute; left: 14px; top: 14px; z-index: 3; min-height: 38px; padding: 6px 14px; font-size: 0.82rem; background: rgba(255, 252, 238, 0.88); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+
+/* One plant, many uses: where each part leads, round the plate's edge. */
+.bp-dest { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.bp-dest li { position: absolute; translate: -50% -50%; animation: bp-dest-in 0.8s var(--bp-ease) both 0.9s; }
+.bp-dest li:nth-child(1) { translate: -10% -50%; }
+.bp-dest li:nth-child(5) { translate: -10% -50%; }
+.bp-dest li:nth-child(3),
+.bp-dest li:nth-child(4),
+.bp-dest li:nth-child(2) { translate: -90% -50%; }
+.bp-dest li:nth-child(6) { translate: -50% -100%; }
+@keyframes bp-dest-in { from { opacity: 0; scale: 0.9; } }
+.bp-dest-card { display: grid; gap: 2px; padding: 9px 14px; border-radius: 14px; pointer-events: auto; color: #23301a; background: rgba(255, 252, 238, 0.9); box-shadow: inset 0 0 0 1px rgba(181, 131, 44, 0.45), 0 10px 26px -14px rgba(30, 40, 10, 0.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: transform 0.2s var(--bp-ease); }
+.bp-dest-card:hover { transform: translateY(-2px); }
+.bp-dest-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.bp-dest-label { font-family: var(--r-serif); font-size: 1rem; font-weight: 600; white-space: nowrap; }
+.bp-dest-from { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.04em; color: #6b5a2c; }
+
+/* ---------------------------------------------------------------------- the panel */
+.bp-lenses,
+.bp-parts { display: flex; flex-wrap: wrap; gap: 6px; }
+.bp-parts { padding-top: 10px; border-top: 1px solid var(--card-line); }
+.bp-chip { display: inline-flex; align-items: center; min-height: 38px; padding: 7px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 650; color: var(--card-ink); background: color-mix(in srgb, var(--card-ink) 5%, transparent); box-shadow: inset 0 0 0 1px var(--card-line); transition: background-color 0.25s, color 0.25s, transform 0.15s; }
+.bp-chip:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.bp-chip:active { transform: scale(0.97); }
+.bp-chip[aria-pressed="true"],
+.bp-chip[aria-pressed="true"]:hover { color: var(--accent-ink); background: var(--accent); box-shadow: none; }
+.bp-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bp-chip-part { font-weight: 600; }
+
+.bp-detail { display: grid; gap: 12px; animation: bp-detail-in 0.5s var(--bp-ease) both; }
+@keyframes bp-detail-in { from { opacity: 0; translate: 0 6px; } }
+.bp-detail-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; font-family: var(--r-serif); font-size: clamp(1.4rem, 1.7vw, 1.9rem); font-weight: 500; line-height: 1.15; }
+.bp-detail-local { font-size: 0.62em; font-style: italic; color: var(--accent); }
+.bp-detail-line { margin: 0; max-width: 60ch; font-family: var(--r-serif); font-size: 1.04rem; line-height: 1.55; color: var(--card-ink); text-wrap: pretty; }
+.bp-use { display: grid; gap: 10px; }
+.bp-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.bp-mini { display: block; width: 100%; max-width: 560px; height: auto; border-radius: 16px; background: linear-gradient(180deg, #fbf7e8, #f1ecd6); box-shadow: inset 0 0 0 1px rgba(166, 124, 46, 0.25); }
+.bp-mini-vein { fill: none; stroke: rgba(220, 238, 170, 0.35); stroke-width: 0.8; }
+.bp-scene { opacity: 0; transition: opacity 0.6s ease; }
+.bp-scene[data-on] { opacity: 1; }
+.bp-scene:not([data-on]) { pointer-events: none; }
+
+.bp-pistil,
+.bp-petal,
+.bp-corethreads,
+.bp-peelgroup { transition: transform 1s var(--bp-ease), opacity 0.8s ease; }
+.bp-pistil[data-out] { transform: translate(60px, -40px) rotate(-8deg); opacity: 0; }
+.bp-petal[data-out] { transform: translate(-30px, 40px); opacity: 0; }
+.bp-corethreads[data-out] { transform: translateY(-40px); opacity: 0; }
+.bp-peelgroup[data-out] { transform: translate(0, 30px) scale(0.5); opacity: 0; }
+.bp-peelstrip { transform-box: view-box; transition: transform 1.2s var(--bp-ease); }
+.bp-peelstrip[data-open] { transform: rotate(var(--r)); }
+.bp-compost { opacity: 0; transition: opacity 1s ease 0.5s; }
+.bp-compost[data-on] { opacity: 1; }
+.bp-steam { opacity: 0.55; animation: bp-steam 3s ease-in-out infinite; animation-delay: calc(var(--i) * -0.7s); }
+@keyframes bp-steam { 0% { transform: translateY(8px); opacity: 0; } 40% { opacity: 0.6; } 100% { transform: translateY(-18px); opacity: 0; } }
+.bp-chips-fruit { cursor: ns-resize; touch-action: none; }
+.bp-chip-raw { animation: bp-fall 0.45s var(--bp-ease) both; }
+@keyframes bp-fall { from { transform: translateY(-18px); opacity: 0; } }
+.bp-chip-gold { animation: bp-gold 1.8s ease both; animation-delay: calc(var(--i) * 0.04s); }
+@keyframes bp-gold { from { fill: #f3f3d6; stroke: #c9cf9a; } }
+.bp-strands { cursor: grab; touch-action: none; }
+.bp-strand { stroke: #d9b56c; animation: bp-dry 1.6s ease both; animation-delay: calc(var(--i) * 0.05s); }
+@keyframes bp-dry { from { stroke: #dfe6b8; transform: translateY(0); } 30% { transform: translateY(calc((var(--i) - 5) * 1px)); } }
+.bp-jasmine { animation: bp-pop 0.5s var(--bp-ease) both; animation-delay: calc(var(--i) * 0.07s); }
+@keyframes bp-pop { from { opacity: 0; transform: scale(0.2); } }
+
+.bp-range { display: grid; gap: 6px; font-size: 0.84rem; font-weight: 650; color: var(--card-muted); }
+.bp-range input { width: min(100%, 420px); accent-color: #c9a22a; min-height: 32px; }
+.bp-dest-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.bp-dest-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.bp-dest-list .bp-dest-from { color: var(--card-muted); }
+button.xp-link { padding: 0; background: none; cursor: pointer; }
+
+.bp-photos { position: relative; display: grid; gap: 8px; padding-top: 32px; }
+.bp-photos > .prov-tag { position: absolute; top: 0; left: 0; }
+.bp .xp-panel { container-type: inline-size; }
+.bp-photos ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+@container (min-width: 600px) {
+  .bp-photos ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .bp-photo .r-photo-btn { aspect-ratio: 4 / 3; }
+  .bp-mini { max-width: 560px; }
+}
+.bp-photo { display: grid; gap: 4px; }
+.bp-photo .r-photo-btn { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 12px; box-shadow: 0 0 0 1px var(--card-line); }
+.bp-photo .r-photo-btn img { transition: transform 0.9s var(--bp-ease); }
+.bp-photo .r-photo-btn:hover img { transform: scale(1.06); }
+.bp-photo .r-photo-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.bp-photo-cap { font-family: var(--r-serif); font-size: 0.82rem; font-style: italic; line-height: 1.3; color: var(--card-muted); }
+
+/* Wide screens: the plate as large as the screen allows, the panel beside it. */
+@media (min-width: 1024px) {
+  .bp { grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr); }
+  .bp .xp-stage { align-self: stretch; }
+}
+@media (max-width: 1023px) {
+  .bp-plate { position: relative; top: auto; height: auto; min-height: 0; aspect-ratio: 1200 / 960; }
+  .bp-pin-dot { width: 28px; height: 28px; }
+  .bp-pin-dot::after { inset: 9px; }
+  .bp-pin { transform: translate(-14px, -14px) scale(calc(1 / var(--z, 1))); transform-origin: 14px 14px; }
+  .bp-dest { display: none; }
+}
+@media (max-width: 599px) {
+  /* A phone: the plate a little taller than drawn, the plant larger — its far edges run out of the frame. */
+  .bp-plate { aspect-ratio: 1 / 1.04; }
+  .bp-frame { width: calc(100cqh * 1.25); }
+  .bp-pin-name { display: none; }
+  .bp-label { font-size: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-zoom,
+  .bp-bract,
+  .bp-opened,
+  .bp-callout,
+  .bp-sword,
+  .bp-peeper,
+  .bp-thread,
+  .bp-pistil,
+  .bp-petal,
+  .bp-corethreads,
+  .bp-peelgroup,
+  .bp-peelstrip { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+  .bp-leaf,
+  .bp-pin-dot::after,
+  .bp-steam,
+  .bp-chip-raw,
+  .bp-chip-gold,
+  .bp-strand,
+  .bp-jasmine,
+  .bp-detail,
+  .bp-dest li { animation: none !important; }
+}
+html[data-mode="focus"] :is(.bp-leaf, .bp-pin-dot, .bp-steam, .bp-chip-raw, .bp-chip-gold, .bp-strand, .bp-jasmine, .bp-detail, .bp-dest li) { animation: none !important; }
+html[data-mode="focus"] .bp-pin-dot::after { animation: none !important; }

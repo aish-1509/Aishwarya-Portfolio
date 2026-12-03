@@ -1,0 +1,225 @@
+/* ==========================================================================
+   /roots on every screen size — and especially the large ones (9 Nov 2026).
+   The page was composed for a 1440-wide screen: on a 27" display (2560) or a 5K (3008) its columns stayed
+   1440–1680 wide in the middle of the screen, the story's steps started 630 px in, and everything read as a
+   small island in empty cream or night. Three things fix that, together:
+   1. the root size grows with the screen above 1680 (globals.css), so everything in rem grows with it;
+   2. containers and gutters here are fluid, not a 1440 page's;
+   3. the compositions use the width they're given — the palm leaves beside a row of temple arches, the Earth
+      centred in the space beside its words (Globe.tsx), rooms in even columns, larger photograph rows.
+   Imported last, so these rules win over the base ones they refine.
+   ========================================================================== */
+
+.roots {
+  --gutter: clamp(20px, 4.6vw, 8rem);
+}
+.roots .container-wide { max-width: 124rem; }
+
+/* ----------------------------------------------------- where we come from */
+/* The palm leaves and the temple stones, side by side and filling the screen: the bundle on the left, three arches
+   of the temples on the right in a row, like a mandapam's — the middle one set lower, as arches step down a
+   corridor. Vertically the section is a screen, its content centred, not a short block in a tall field. */
+@media (min-width: 1024px) {
+  .r-story { display: flex; align-items: center; min-height: calc(100svh - var(--nav-h)); padding-block: clamp(56px, 8vh, 7rem); }
+  .r-story > .container-wide { width: 100%; }
+  .r-story-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(36px, 4.4vw, 7rem); align-items: center; }
+  .r-story-main .r-leaves { max-width: 52rem; margin-top: clamp(28px, 4.5vh, 3.6rem); }
+  .r-story-main .r-leaf-text { font-size: clamp(1.06rem, 1.18vw, 1.4rem); }
+  .r-story-side { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.3vw, 1.6rem); align-items: start; }
+  .r-story-photo { aspect-ratio: 3 / 6.2; }
+  .r-story-photo:nth-child(2) { margin: clamp(32px, 9%, 7rem) 0 0; }
+}
+
+/* ------------------------------------------------------------ the house */
+/* Even columns on a desktop — four touchable things to a row (three in the garden and the city) — so a row of
+   cards always fills the width instead of stopping two-thirds across. */
+@media (min-width: 1280px) {
+  .room-grid { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); }
+  .room-grid-garden,
+  .room-grid-fit { --cols: 3; }
+}
+/* Every drawing in a row of cards at one height (--art), centred in its card above the caption at its foot — so a
+   row reads as one shelf, without a blank band under the shorter drawings, and nothing grows taller than the room
+   needs. Things that must keep their shape (the spice box, whose cups sit on her photograph; the kolam's square; the
+   appalam's pan; the window's frame) are sized to that height instead of stretched. */
+.home-rooms { --art: clamp(200px, 13.5vw, 20rem); }
+.home-rooms .room-grid svg { max-height: var(--art); }
+.home-rooms .room-grid :is(.kolam-art, .dabba-box, .appalam-stage) { width: min(100%, var(--art)); margin-inline: auto; }
+.home-rooms .room-grid .wnd { width: min(100%, calc(var(--art) * 4 / 3)); margin-inline: auto; }
+.home-rooms .room-grid .aloe-video { width: min(100%, calc(var(--art) * 0.8)); margin-inline: auto; }
+.home-rooms .room-grid .photo-card-frame { max-height: var(--art); }
+.home-rooms .room-grid .tray-stage { width: min(100%, calc(var(--art) * 2)); margin-inline: auto; }
+.home-rooms .room-grid .basket { width: min(100%, calc(var(--art) * 1.3)); }
+.room-grid-garden .bloom-btn svg,
+.hw-garden .hw-branch { max-height: var(--art); }
+.room-grid > .prov > :is(figure, .home-card) > :first-child:not(.prov-tag, figcaption),
+.room-grid .lamplight > svg { margin-block: auto; }
+.room-grid > .prov > * > :is(figcaption, .tray-cap, .kolam-cap, .dabba-cap, .smoke-cap, .bath-cap, .lamplight-cap) { margin-top: 0; }
+.room-grid-garden .room-flowers { justify-content: flex-start; }
+
+/* The rooms closer together; the city's dusk band shorter (11 Nov: closer still — no blank bands between rooms). */
+.room { padding-top: clamp(34px, 4.2vh, 3.2rem); padding-bottom: clamp(20px, 2.8vh, 2rem); }
+.room[data-room="city"] { padding-top: clamp(84px, 9vh, 6rem); }
+.home-little { margin-top: clamp(40px, 6vh, 4.5rem); padding-bottom: clamp(28px, 4.5vh, 3.5rem); }
+
+/* Silk and gold: the saree and the jewellery box side by side, the shops' photographs across the width beneath. */
+@media (min-width: 1280px) {
+  .room[data-room="silk"] .room-split { grid-template-columns: 1fr; }
+  .room[data-room="silk"] .room-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+}
+.room[data-room="silk"] .room-stack svg { max-height: var(--art); }
+/* The jewellery box (4:3), the hair wash's stone and photographs, the monsoon window (4:3): held to the rooms' scale. */
+.home-rooms .jbox-body { width: min(100%, calc(var(--art) * 4 / 3)); margin-inline: auto; }
+.room[data-room="silk"] .room-stack > .prov > figure > :first-child { margin-block: auto; }
+.hw-wash { align-items: center; }
+.hw-wash .hw-stone { max-height: calc(var(--art) * 1.25); }
+.hw-wash .hw-real { width: min(100%, calc(var(--art) * 2.2)); justify-self: center; }
+.home-rooms .window-monsoon .wnd { width: min(100%, calc(var(--art) * 1.9)); margin-inline: auto; }
+/* The photograph walls: taller rows on large screens. */
+@media (min-width: 1681px) {
+  .wall { --row: clamp(230px, 11.5vw, 22rem); }
+}
+/* The night's fourteen photographs: a row height at which they make full rows (two on a 2560 screen, three on a
+   laptop) instead of leaving one or two alone on a last row. */
+.wall.wall-night { --row: 16.5vw; }
+@media (min-width: 1681px) {
+  .wall.wall-night { --row: 10.35vw; }
+}
+@media (max-width: 1023px) {
+  .wall.wall-night { --row: clamp(130px, 30vw, 200px); }
+}
+
+/* ----------------------------------------------------- the story beside the map */
+/* Each step is as tall as what it says. They had a floor of 72% of the screen's height, so a short step ended in a
+   long empty band before the next; now none is forced (each still becomes the map's step as it crosses the middle
+   of the screen). Large photographs are held to the screen's height; the lamp's card hugs the lamp; the lotus
+   grows to meet the temple doors beside it. */
+.aj-step,
+.aj-step-singapore { min-height: 0; }
+.aj-step { padding-top: clamp(56px, 8vh, 6.5rem); padding-bottom: clamp(52px, 7vh, 6rem); }
+.aj-title { max-width: 26ch; }
+.aj-step .plate-frame { max-height: min(62vh, 46rem); }
+.aj-step > .lamplight { width: auto; max-width: 100%; }
+/* Only the words-and-lotus column stretches to the doors' height (stretching the doors would make their 3:4 frame
+   take its width from that height and spill into the words). */
+.aj-split > .aj-split-text { align-self: stretch; }
+.aj-split > .tdoor { align-self: start; }
+.aj-split-text { display: flex; flex-direction: column; gap: 16px; }
+.aj-split-text > .bloom { flex: 1 1 auto; justify-content: center; }
+
+/* On a wide story column, each step reads like the rooms do: the headline on the left, its words on the right,
+   and what it shows — photographs, the doors, the shrines, the branches — across the full width beneath. */
+.aj { container-type: inline-size; }
+@container (min-width: 66rem) {
+  .aj .aj-step { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(32px, 3.6vw, 5rem); align-items: start; grid-auto-flow: row dense; }
+  .aj .aj-step > * { grid-column: 1 / -1; }
+  .aj .aj-step > .aj-title { grid-column: 1; grid-row: span 4; max-width: 24ch; margin-top: 14px; font-size: clamp(2rem, 2.5vw, 3rem); }
+  .aj .aj-step > .r-badge { grid-column: 1; justify-self: start; }
+  .aj .aj-step > :is(.aj-line, .aj-tradition) { grid-column: 2; max-width: 62ch; margin-top: 12px; }
+  .aj .aj-step > .aj-title + :is(.aj-line, .aj-tradition) { margin-top: 22px; }
+  .aj .aj-step > :is(.wall, .plate, .aj-split, .aj-shrine-row, .aj-lineage, .aj-street) { margin-top: clamp(28px, 3.4vh, 2.6rem); }
+  .aj .aj-step > .lamplight { justify-self: start; }
+  .aj .aj-step > .aj-detail { justify-self: start; }
+}
+
+/* -------------------------------------------- Kamalavalli Nachiyar Kovil: the entrance */
+/* The map steps aside (AtlasStep mode "off") and the step takes the whole screen: the temple's name, monumental;
+   then the entrance itself at the centre — a rajagopuram over carved doors between stone pillars, a thoranam across
+   the lintel, lamps lit either side of the stone steps — with the tradition's words on its left and the lotus on its
+   right; the corridor's photograph across the width beneath. The gate is sized by the screen's height, so the whole
+   entrance — tower, doors and steps — is seen at once. Opening the doors lights the tower's niches tier by tier. */
+.aj-grand {
+  align-items: center;
+  text-align: center;
+  background:
+    radial-gradient(42% 40% at 50% 56%, rgba(255, 168, 80, 0.12), transparent 72%),
+    radial-gradient(70% 50% at 50% 100%, rgba(120, 30, 20, 0.35), transparent 70%);
+}
+@media (min-width: 1024px) {
+  /* Out past the map's column (the .aj keeps 46% of its width for the map): the full screen. */
+  .aj > .aj-grand { margin-right: calc(-100% * 46 / 54); padding-inline: max(var(--gutter), 4.4vw); }
+}
+.aj .aj-step.aj-grand { display: flex; flex-direction: column; }
+/* The gate's halo and the light from the doors stay inside the step (on a phone they'd run past the screen). */
+.aj-grand { overflow-x: clip; }
+.tg-head { display: flex; flex-direction: column; align-items: center; max-width: 80rem; margin-inline: auto; }
+.tg-head .r-kicker { justify-content: center; }
+.tg-head .tg-title { max-width: none; margin-top: 18px; font-size: clamp(2.6rem, 5.4vw, 6.8rem); line-height: 1; letter-spacing: -0.022em; text-align: center; text-wrap: balance; text-shadow: 0 2px 30px rgba(255, 170, 80, 0.18); }
+.tg-head .r-badge { margin-top: clamp(16px, 2.4vh, 28px); }
+
+.tg-stage {
+  /* The whole entrance on one screen: tower 0.91, doors 1.33, steps 0.21 of the gate's width, and the button. */
+  --gate: min(30vw, calc((100svh - 180px) / 2.46), 44rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--gate) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(56px, 6.4vw, 10rem);
+  width: 100%;
+  margin-top: clamp(24px, 4vh, 3.6rem);
+  text-align: left;
+}
+.tg-words { justify-self: end; max-width: 30rem; }
+.tg-words::before { content: ""; display: block; width: 64px; height: 2px; margin-bottom: 22px; border-radius: 2px; background: linear-gradient(90deg, #f1d38a, rgba(241, 211, 138, 0)); }
+.tg-words .aj-line { max-width: none; font-size: clamp(1.1rem, 1.25vw, 1.5rem); line-height: 1.62; }
+.tg-words .aj-line + .aj-line { margin-top: 16px; }
+.tg-lotus { justify-self: start; width: 100%; max-width: 30rem; }
+.tg-lotus .bloom { width: 100%; }
+
+/* The gate. */
+.tg { position: relative; display: grid; justify-items: center; gap: 0; width: var(--gate); }
+.tg-halo { position: absolute; left: 50%; top: 40%; z-index: 0; width: 190%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; opacity: 0.5; background: radial-gradient(circle, rgba(255, 182, 92, 0.2), rgba(255, 150, 60, 0.06) 38%, transparent 64%); transition: opacity 1.6s var(--r-ease), scale 1.6s var(--r-ease); }
+.tg[data-open] .tg-halo { opacity: 1; scale: 1.08; }
+.tg-tower { position: relative; z-index: 1; display: block; width: 126%; height: auto; margin-bottom: -1.5%; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.55)); }
+.tg-kudu { fill: none; stroke: #e2bd78; stroke-opacity: 0.55; stroke-width: 1; }
+.tg-niche-axis { stroke-opacity: 0.85; stroke-width: 1.4; }
+.tg-niche { fill: #150706; stroke: #d9b25f; stroke-opacity: 0.5; stroke-width: 1.1; transition: fill 0.9s ease, fill-opacity 0.9s ease; transition-delay: calc(var(--t, 0) * 0.16s); }
+.tg[data-open] .tg-niche { fill: #ffcf7a; fill-opacity: 0.82; transition-delay: calc(0.5s + var(--t, 0) * 0.16s); }
+.tg-kalasam { transition: filter 1s ease 1.4s; }
+.tg[data-open] .tg-kalasam { filter: brightness(1.35); }
+
+.tg-portal { position: relative; z-index: 2; width: 100%; }
+.tg .tdoor-frame { width: 100%; }
+.tg-pillar {
+  position: absolute;
+  z-index: 3;
+  top: -3%;
+  bottom: 0;
+  width: 12%;
+  border-radius: 3px 3px 0 0;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 12%, rgba(255, 236, 200, 0.2) 12% 12.6%, rgba(0, 0, 0, 0.35) 12.6% 13.8%, transparent 13.8% 24%),
+    linear-gradient(90deg, #22150e, #5d4a3b 24%, #8f7a67 50%, #5d4a3b 76%, #22150e);
+  box-shadow: 0 30px 50px -24px rgba(0, 0, 0, 0.85);
+}
+.tg-pillar::before { content: ""; position: absolute; left: -28%; right: -28%; top: -2.6%; height: 4.4%; border-radius: 3px; background: linear-gradient(180deg, #a48d76, #5a4838); box-shadow: 0 6px 10px -4px rgba(0, 0, 0, 0.6); }
+.tg-pillar-l { right: 100%; margin-right: -2%; }
+.tg-pillar-r { left: 100%; margin-left: -2%; }
+.tg-thoranam { position: absolute; z-index: 4; left: -8%; top: 0.6%; width: 116%; height: 10%; pointer-events: none; }
+.tg-leaf { fill: #3f7a2e; stroke: #2a5a1e; stroke-width: 0.8; }
+.tg-marigold { fill: #f39c12; stroke: #c96d05; stroke-width: 1.4; }
+
+.tg-ground { position: relative; z-index: 2; width: 140%; margin-top: -0.4%; }
+.tg-steps { display: block; width: 100%; height: auto; aspect-ratio: 600 / 90; }
+.tg-lamp { position: absolute; bottom: 56%; width: 15%; height: auto; transition: filter 1.2s ease; }
+.tg-lamp-l { left: -1%; }
+.tg-lamp-r { right: -1%; }
+.tg[data-open] .tg-lamp { filter: drop-shadow(0 0 22px rgba(255, 170, 80, 0.55)); }
+.tg .tdoor-btn { position: relative; z-index: 5; margin-top: clamp(16px, 2.2vh, 26px); min-height: 48px; padding: 12px 28px; font-size: 1rem; }
+.aj-grand > .tg-corridor { width: 100%; margin-top: clamp(40px, 6vh, 5rem); }
+/* The corridor across the whole width, not a 16:10 frame held to the screen's height in the middle of it. */
+.aj-grand > .tg-corridor .plate-frame { aspect-ratio: 21 / 9; max-height: none; }
+.aj-grand .plate-cap { text-align: center; }
+
+@media (max-width: 1023px) {
+  .tg-stage { --gate: min(66vw, 28rem); grid-template-columns: 1fr; justify-items: center; gap: 36px; }
+  .tg-ground { width: 128%; }
+  .tg { order: -1; }
+  .tg-words,
+  .tg-lotus { justify-self: center; width: 100%; max-width: 34rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-niche,
+  .tg-halo,
+  .tg-lamp,
+  .tg-kalasam { transition: none; }
+}

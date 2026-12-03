@@ -1,0 +1,278 @@
+/* ==========================================================================
+   Mehendi (Mehendi.tsx) — a hand to draw on, by lamplight in the night room: the panel, the hand, and her own
+   photographs beside it. The paste is drawn in layers (a soft shadow, the dark body, its rounded lighter core,
+   the wet highlight) so it stands up from the skin like fresh paste, close and far; drying, scraping and the
+   stain are opacity changes over those layers; looking closer is a transform of the drawing, which is vector,
+   so it stays sharp. Nothing moves when motion is reduced except what the visitor moves.
+   ========================================================================== */
+
+.mh { --mh-h: clamp(420px, 70svh, 60rem); align-items: center; }
+.mh .xp-panel { align-content: start; }
+.mh-panel-a,
+.mh-panel-b { display: grid; gap: 14px; align-content: start; min-width: 0; }
+
+/* ------------------------------------------------------------------ the hand */
+.mh-stage { display: grid; justify-items: center; gap: 12px; }
+.mh-board {
+  position: relative;
+  height: var(--mh-h);
+  aspect-ratio: 600 / 840;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #140807;
+  box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.16), 0 44px 90px -50px rgba(0, 0, 0, 0.95);
+  isolation: isolate;
+}
+.mh-board:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.mh-board > .prov-tag { position: absolute; top: 12px; right: 12px; z-index: 3; pointer-events: none; }
+.mh-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  transition: transform 0.8s var(--r-ease);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.mh-svg[data-panning] { transition: none; cursor: grabbing; }
+.mh-svg[data-draw] { cursor: crosshair; }
+.mh-svg:is([data-draw], [data-scrape])[data-hover] { cursor: none; }
+.mh-svg[data-pan]:not([data-panning]) { cursor: grab; }
+.mh-creases { opacity: 0.4; }
+
+/* The guide: the design, faint, to trace — darker on lighter skin, lighter on deeper. */
+.mh-guide { opacity: 0; transition: opacity 0.6s ease; pointer-events: none; }
+.mh-guide[data-on] { opacity: 1; }
+.mh-guide path { fill: none; stroke: var(--guide); stroke-linecap: round; stroke-linejoin: round; }
+.mh-guide path.is-fill { fill: var(--guide); fill-opacity: 0.38; stroke: var(--guide); stroke-width: 0.9; }
+
+/* The paste. */
+.mh-all path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mh-sh-p { stroke: rgba(14, 6, 2, 0.42); transform: translate(0.75px, 1.2px); }
+.mh-sh-p.is-fill { fill: rgba(14, 6, 2, 0.42); }
+.mh-b { stroke: #352b13; }
+.mh-b.is-fill { fill: #352b13; stroke: #352b13; }
+.mh-bd { stroke: #55481f; transform: translate(-0.18px, -0.3px); }
+.mh-hl-p { stroke: rgba(255, 246, 216, 0.66); transform: translate(-0.4px, -0.6px); }
+.mh-hl-p.is-fill { fill: url(#mh-gloss); stroke: none; transform-box: fill-box; transform-origin: 34% 30%; transform: scale(0.72); }
+.mh-dr { stroke: #433826; }
+.mh-dr.is-fill { fill: #433826; stroke: #433826; }
+.mh-cr { stroke: rgba(22, 12, 4, 0.55); stroke-linecap: butt !important; stroke-dasharray: 0.32 2.7 0.26 3.9 0.38 3.1; }
+.mh-cr.is-fill { fill: url(#mh-crackle); stroke: none; }
+.mh-dry,
+.mh-crack { opacity: 0; }
+.mh-hl,
+.mh-body,
+.mh-dry,
+.mh-sh { transition: opacity 3.2s ease; }
+.mh-crack { transition: opacity 2.6s ease; }
+
+/* Dry: matte and lighter, the shine gone, fine cracks across it. */
+.mh-svg:not([data-stage="0"], [data-stage="1"]) :is(.mh-hl, .mh-body) { opacity: 0; }
+.mh-svg:not([data-stage="0"], [data-stage="1"]) .mh-dry { opacity: 1; }
+.mh-svg:not([data-stage="0"], [data-stage="1"]) .mh-crack { opacity: 1; transition-delay: 1.4s; }
+.mh-svg:not([data-stage="0"], [data-stage="1"]) .mh-sh { opacity: 0.6; }
+
+/* The stain, beneath: shown where the paste is scraped away; deepening, compressed, over the next days. */
+.mh-stain,
+.mh-stain-deep { opacity: 0; transition: opacity 1.2s ease; filter: url(#mh-bleed); }
+.mh-st { stroke: var(--stain); }
+.mh-st.is-fill { fill: var(--stain); stroke: var(--stain); }
+.mh-sd { stroke: var(--stain-deep); }
+.mh-sd.is-fill { fill: var(--stain-deep); stroke: var(--stain-deep); }
+.mh-svg:is([data-stage="3"], [data-stage="4"]) .mh-stain { opacity: 0.94; }
+.mh-svg[data-bare][data-level="1"] .mh-stain-deep { opacity: 0.55; transition-duration: 2.8s; }
+.mh-svg[data-bare][data-level="2"] .mh-stain-deep { opacity: 0.95; transition-duration: 2.8s; }
+.mh-paste { transition: opacity 1.6s ease; }
+.mh-svg[data-bare] .mh-paste { opacity: 0; }
+
+/* The cone (and, for scraping, the width of the scrape). */
+.mh-cone { pointer-events: none; transition: opacity 0.35s ease; }
+.mh-svg:not([data-draw], [data-filling]) .mh-cone { opacity: 0; }
+.mh-ring { fill: none; stroke: rgba(255, 244, 225, 0.62); stroke-width: 1.1; stroke-dasharray: 3 3.4; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+.mh-svg[data-scrape] .mh-ring[data-on=""] { opacity: 1; }
+
+/* Looking closer. */
+.mh-zoom { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; width: 100%; }
+.mh-zoom-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--card-ink);
+  background: color-mix(in srgb, var(--card-ink) 7%, transparent);
+  box-shadow: inset 0 0 0 1px var(--card-line);
+  transition: background-color 0.25s, opacity 0.25s;
+}
+.mh-zoom-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.mh-zoom-btn:disabled { opacity: 0.35; cursor: default; }
+.mh-zoom-range { width: clamp(84px, 7vw, 150px); accent-color: var(--accent); }
+.mh-zoom-views { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.mh-zoom-view {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--card-muted);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card-line) 80%, transparent);
+  transition: background-color 0.25s, color 0.25s;
+}
+.mh-zoom-view:hover { color: var(--card-ink); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.mh-zoom-fit { color: var(--accent-ink); background: var(--accent); box-shadow: none; }
+.mh-zoom-fit:hover { color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 86%, #000); }
+:is(.mh-zoom-btn, .mh-zoom-view, .mh-tone, .mh-pat, .mh-gal-thumb, .mh-gal-open):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ------------------------------------------------------------------ the panel */
+.mh-pick { display: grid; gap: 8px; }
+.mh-pick-label { margin: 6px 0 0; font-size: 0.68rem; font-weight: 650; letter-spacing: 0.2em; text-transform: uppercase; color: var(--card-muted); }
+.mh-pick-label span { font-family: var(--r-serif); font-size: 0.98rem; font-style: italic; font-weight: 400; letter-spacing: 0.01em; text-transform: none; color: var(--card-ink); }
+.mh-tones { display: flex; flex-wrap: wrap; gap: 10px; padding: 3px 0 4px 3px; }
+.mh-tone {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, var(--c2), var(--c) 72%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22), 0 0 0 1px var(--card-line);
+  transition: transform 0.2s var(--r-ease), box-shadow 0.25s;
+}
+.mh-tone:hover { transform: scale(1.06); }
+.mh-tone[aria-checked="true"] { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22), 0 0 0 3px #1c0f0c, 0 0 0 5px var(--accent); }
+.mh-pats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.mh-pat {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+  padding: 9px 4px 8px;
+  border-radius: 14px;
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--card-muted);
+  background: color-mix(in srgb, var(--card-ink) 4%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card-line) 60%, transparent);
+  transition: background-color 0.25s, color 0.25s, box-shadow 0.25s;
+}
+.mh-pat:hover:not(:disabled) { color: var(--card-ink); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.mh-pat[aria-checked="true"] { color: var(--card-ink); background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.mh-pat:disabled { opacity: 0.45; cursor: default; }
+.mh-thumb-art { display: block; width: auto; height: clamp(46px, 3.4vw, 64px); }
+.mh-thumb-hand { fill: currentColor; opacity: 0.22; }
+.mh-btns .xp-btn { min-height: 40px; padding: 8px 15px; font-size: 0.86rem; }
+.mh-stain-pick { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.mh-stain-pick .xp-btn[aria-checked="true"] { color: var(--accent-ink); background: var(--accent); box-shadow: none; }
+.mh .xp-note { font-size: 0.86rem; }
+
+/* ------------------------------------------------------------------ her photographs */
+.mh-gal { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.mh-gal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mh-gal-title { margin: 0; font-family: var(--r-serif); font-size: clamp(1.05rem, 1.1vw, 1.3rem); font-style: italic; color: var(--card-ink); }
+.mh-gal-frames { display: grid; }
+.mh-gal-frame { grid-area: 1 / 1; display: grid; gap: 8px; align-content: start; opacity: 0; visibility: hidden; transition: opacity 0.8s ease, visibility 0s linear 0.8s; }
+.mh-gal-frame[data-on] { opacity: 1; visibility: visible; transition: opacity 0.8s ease, visibility 0s; }
+.mh-gal-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #1d1210;
+  box-shadow: inset 0 0 0 1px var(--card-line), 0 30px 60px -40px rgba(0, 0, 0, 0.9);
+}
+.mh-gal-cap { margin: 0; font-family: var(--r-serif); font-size: 0.96rem; font-style: italic; color: var(--card-muted); }
+.mh-gal-open {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 3;
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: #f7efdf;
+  background: rgba(20, 10, 8, 0.58);
+  box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.42);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: background-color 0.25s;
+}
+.mh-gal-open:hover { background: rgba(20, 10, 8, 0.8); }
+.mh-lens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  border-radius: 50%;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  box-shadow: 0 0 0 2px rgba(241, 211, 138, 0.8), 0 18px 40px -10px rgba(0, 0, 0, 0.85);
+}
+.mh-gal-thumbs { display: flex; gap: 8px; }
+.mh-gal-thumb {
+  flex: none;
+  width: 64px;
+  aspect-ratio: 1 / 1.6;
+  border-radius: 10px;
+  background-size: cover;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1px var(--card-line);
+  opacity: 0.62;
+  transition: opacity 0.3s, box-shadow 0.3s, transform 0.2s var(--r-ease);
+}
+.mh-gal-thumb:hover { opacity: 0.9; }
+.mh-gal-thumb[aria-checked="true"] { opacity: 1; box-shadow: 0 0 0 2px #1c0f0c, 0 0 0 4px var(--accent); }
+
+/* ------------------------------------------------------------------ the three layouts */
+/* A large screen: the panel, the hand at the height of the screen, her photographs beside it — one large at a
+   time with the others as thumbnails down its side. */
+@media (min-width: 1681px) {
+  .mh { --mh-h: clamp(520px, calc(100svh - 300px), 72rem); grid-template-columns: minmax(320px, 1fr) auto auto; }
+  .mh-gal { grid-template-columns: auto auto; column-gap: 14px; }
+  .mh-gal-head { grid-column: 1 / -1; }
+  .mh-gal-photo { height: calc(var(--mh-h) - 34px); aspect-ratio: 1109 / 2400; }
+  .mh-gal-thumbs { grid-column: 2; grid-row: 2; flex-direction: column; }
+  .mh-gal-thumb { width: clamp(58px, 3.4vw, 86px); }
+}
+/* A laptop: the panel in two columns beside the hand; her photographs side by side across the width beneath. */
+@media (min-width: 1024px) and (max-width: 1680px) {
+  .mh { grid-template-columns: minmax(0, 1fr) auto; }
+  .mh-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(20px, 2.2vw, 36px); align-items: start; }
+  .mh-gal { grid-column: 1 / -1; }
+  .mh-gal-frames { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); }
+  .mh-gal-frame { grid-area: auto; opacity: 1; visibility: visible; }
+  .mh-gal-photo { aspect-ratio: 4 / 5; }
+  .mh-gal-thumbs { display: none; }
+}
+/* A phone or tablet: the title, then the hand, then everything to choose and do, then her photographs. */
+@media (max-width: 1023px) {
+  .mh-panel,
+  .mh-panel-a { display: contents; }
+  .mh .xp-head { order: 1; }
+  .mh-stage { order: 2; }
+  .mh-pick { order: 3; }
+  .mh-panel-b { order: 4; }
+  .mh-gal { order: 5; }
+  .mh-board { height: auto; width: min(100%, 34rem); }
+  .mh-gal-frames { justify-items: center; }
+  .mh-gal-frame { width: min(100%, 30rem); }
+  .mh-gal-photo { aspect-ratio: 3 / 4.4; }
+  .mh-gal-thumbs { justify-content: center; }
+  .mh-zoom-range { display: none; }
+}
+@media (max-width: 520px) {
+  .mh-pats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .mh-pat { font-size: 0.66rem; padding-inline: 2px; }
+  .mh-tone { width: 42px; height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mh-svg,
+  .mh-gal-frame,
+  .mh-tone,
+  .mh-pat { transition: none; }
+}

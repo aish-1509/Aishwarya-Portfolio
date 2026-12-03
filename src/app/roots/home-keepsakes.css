@@ -1,0 +1,300 @@
+/* ==========================================================================
+   Keepsakes (Keepsakes.tsx) — the night room's family album and memory shelf.
+   The album is a real object: a leather-bound book with gilt corner pieces whose leaves turn on the
+   spine in 3D (each leaf a front and back face; the stack is depth-sorted, not z-indexed, so several
+   leaves can turn at once). Pages are cream paper with photo corners; the boards carry the first and last
+   prints on their pasted-down insides. The shelf is teak, lit from above, its planks drawn by one tile.
+   Every motion stops under reduced motion and in Focus mode; the album then simply changes page.
+   ========================================================================== */
+
+:is(.keep-album, .keep-shelf) {
+  --keep-ease: cubic-bezier(0.45, 0.06, 0.18, 1);
+  --keep-gold: #e9c46a;
+}
+
+/* ------------------------------------------------------------------ the album */
+.keep-album {
+  --turn: 950ms;
+  --keep-paper:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.3  0 0 0 0 0.14  0 0 0 0.12 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    radial-gradient(120% 90% at 50% 38%, #f5ecd8, #ebdfc4 68%, #dccaa6);
+  --keep-leather:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.04  0 0 0 0 0.01  0 0 0 0 0.01  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='3' seed='8' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.02  0 0 0 0 0  0 0 0 0 0  0 0 0 0.35 0'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>"),
+    radial-gradient(130% 90% at 28% 14%, rgba(255, 200, 180, 0.13), transparent 55%),
+    linear-gradient(140deg, #63151d 0%, #4b0c13 52%, #33070b 100%);
+}
+.keep-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.keep-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: clamp(14px, 2.4vw, 30px) 0 4px;
+  border-radius: 18px;
+  outline: none;
+  touch-action: pan-y;
+}
+.keep-stage:focus-visible { outline: 2px solid var(--accent, var(--keep-gold)); outline-offset: 2px; }
+.keep-window { position: relative; width: min(100%, 980px); aspect-ratio: 1.48; }
+.keep-album[data-single] .keep-window { width: min(100%, 430px); aspect-ratio: 0.74; overflow: hidden; border-radius: 4px 8px 8px 4px; }
+
+.keep-book {
+  position: absolute;
+  inset: 0;
+  transform: translateX(var(--shift, 0%));
+  transform-style: preserve-3d;
+  perspective: 4000px;
+  transition: transform var(--turn) var(--keep-ease);
+}
+.keep-album[data-single] .keep-book { right: auto; width: 200%; }
+
+/* The thickness of the pages under each side, showing at the edges. */
+.keep-edge {
+  position: absolute;
+  top: 1.3%;
+  bottom: 0.6%;
+  width: 49%;
+  border-radius: 3px;
+  opacity: 0;
+  transform: translateZ(-1px);
+  background: #e6d8ba;
+  transition: opacity 0.45s ease;
+}
+.keep-edge-r { left: calc(50% + 2px); box-shadow: 1px 1px 0 #d7c8a5, 2px 2px 0 #cbbb95, 3px 3px 0 #bdab84, 4px 4px 0 #6e1a20, 6px 9px 18px rgba(0, 0, 0, 0.5); }
+.keep-edge-l { right: calc(50% + 2px); box-shadow: -1px 1px 0 #d7c8a5, -2px 2px 0 #cbbb95, -3px 3px 0 #bdab84, -4px 4px 0 #6e1a20, -6px 9px 18px rgba(0, 0, 0, 0.5); }
+.keep-edge[data-on] { opacity: 1; }
+
+/* A leaf turns on the spine; its height in the stack is a real depth, so the pile sorts itself in 3D. */
+.keep-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 50%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--z, 0) * 0.6px)) rotateY(0deg);
+  transition: transform var(--turn) var(--keep-ease) var(--delay, 0ms);
+}
+.keep-leaf[data-turned] { transform: translateZ(calc(var(--z, 0) * 0.6px)) rotateY(-180deg); }
+/* Paper leaves sit just inside the boards — and out of sight once the album is shut, so no sliver of them
+   shows along the spine. */
+.keep-leaf:not([data-board]) { top: 1.4%; bottom: 1.4%; width: 48.6%; }
+.keep-book[data-closed] .keep-leaf:not([data-board]) { visibility: hidden; }
+
+.keep-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border-radius: 2px 7px 7px 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  transition: box-shadow 0.4s ease;
+}
+.keep-back { transform: rotateY(180deg); border-radius: 7px 2px 2px 7px; }
+/* As a leaf lifts and lands, light slides across it and it casts a soft shadow. */
+.keep-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, rgba(24, 10, 4, 0.42), rgba(24, 10, 4, 0.1) 38%, rgba(255, 238, 205, 0.1) 66%, rgba(24, 10, 4, 0.22));
+}
+.keep-back::after { background: linear-gradient(270deg, rgba(24, 10, 4, 0.42), rgba(24, 10, 4, 0.1) 38%, rgba(255, 238, 205, 0.1) 66%, rgba(24, 10, 4, 0.22)); }
+.keep-leaf[data-turning="a"] .keep-face::after { animation: keep-shade-a var(--turn) var(--keep-ease) var(--delay, 0ms) both; }
+.keep-leaf[data-turning="b"] .keep-face::after { animation: keep-shade-b var(--turn) var(--keep-ease) var(--delay, 0ms) both; }
+.keep-leaf[data-turning] .keep-face { box-shadow: 0 12px 34px -10px rgba(0, 0, 0, 0.55); }
+
+/* Each face is a size container, so everything on it scales with the page. */
+.keep-page { position: absolute; inset: 0; container-type: size; }
+.keep-paper,
+.keep-sheet { position: absolute; inset: 0; background: var(--keep-paper); }
+/* On the boards, the leather turns in around a pasted-down sheet. */
+.keep-paper[data-board] { background: var(--keep-leather); }
+.keep-paper[data-board] .keep-sheet { inset: 3.4cqw; border-radius: 1px; box-shadow: 0 0 0 1px rgba(30, 6, 8, 0.55), 0 0 6px rgba(0, 0, 0, 0.45); }
+.keep-gutter { position: absolute; top: 0; bottom: 0; width: 18cqw; pointer-events: none; }
+.keep-front .keep-gutter { left: 0; background: linear-gradient(90deg, rgba(70, 40, 14, 0.36), rgba(70, 40, 14, 0.1) 32%, transparent); }
+.keep-back .keep-gutter { right: 0; background: linear-gradient(270deg, rgba(70, 40, 14, 0.36), rgba(70, 40, 14, 0.1) 32%, transparent); }
+.keep-paper[data-board] .keep-gutter { opacity: 0.6; }
+
+.keep-sheet-body { position: absolute; inset: 7cqh 9cqw 8.5cqh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4cqh; }
+
+/* A print, held by four paper corners. */
+.keep-print {
+  position: relative;
+  display: block;
+  width: min(74cqw, calc(56cqh * var(--a, 1)));
+  padding: 2.4cqw 2.4cqw 3.2cqw;
+  border: 0;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #fbf8f0, #efe8d8);
+  box-shadow: 0 1px 1px rgba(60, 40, 20, 0.28), 0 7px 16px -7px rgba(60, 40, 20, 0.5);
+  transform: rotate(var(--tilt, 0deg));
+  cursor: pointer;
+  transition: transform 0.5s var(--keep-ease), box-shadow 0.5s var(--keep-ease);
+}
+.keep-print:hover { transform: rotate(var(--tilt, 0deg)) translateY(-2px); box-shadow: 0 1px 1px rgba(60, 40, 20, 0.28), 0 12px 22px -8px rgba(60, 40, 20, 0.55); }
+.keep-print:focus-visible { outline: 2px solid #8f3d1f; outline-offset: 4px; }
+.keep-print-photo { position: relative; display: block; width: 100%; aspect-ratio: var(--a, 1); }
+.keep-print-img { position: absolute; inset: 0; overflow: hidden; background: #cdbf9f; }
+.keep-print-img img { filter: sepia(0.06) contrast(1.02); }
+.keep-pc { position: absolute; width: 7.4cqw; height: 7.4cqw; background: linear-gradient(135deg, #3d2c1e, #17100b 70%); }
+.keep-pc[data-at="tl"] { top: -1.4cqw; left: -1.4cqw; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.keep-pc[data-at="tr"] { top: -1.4cqw; right: -1.4cqw; clip-path: polygon(0 0, 100% 0, 100% 100%); background: linear-gradient(225deg, #3d2c1e, #17100b 70%); }
+.keep-pc[data-at="bl"] { bottom: -1.4cqw; left: -1.4cqw; clip-path: polygon(0 0, 0 100%, 100% 100%); background: linear-gradient(45deg, #3d2c1e, #17100b 70%); }
+.keep-pc[data-at="br"] { bottom: -1.4cqw; right: -1.4cqw; clip-path: polygon(100% 0, 0 100%, 100% 100%); background: linear-gradient(315deg, #3d2c1e, #17100b 70%); }
+
+/* Its caption and place, revealed when the print is touched. */
+.keep-label { display: grid; justify-items: center; align-content: start; gap: 0.7cqh; min-height: 17cqh; text-align: center; color: #3b2616; opacity: 0; transform: translateY(5px); transition: opacity 0.4s ease, transform 0.55s var(--keep-ease); }
+.keep-label[data-shown] { opacity: 1; transform: none; }
+.keep-label-cap { font-family: var(--r-serif, Georgia, serif); font-size: clamp(0.84rem, 3.5cqw, 1.12rem); font-style: italic; line-height: 1.3; text-wrap: balance; }
+.keep-label-place { font-size: clamp(0.6rem, 2.2cqw, 0.74rem); font-weight: 650; letter-spacing: 0.2em; text-transform: uppercase; color: #8f3d1f; }
+.keep-view {
+  min-height: 40px;
+  margin-top: 0.3cqh;
+  padding: 0 16px;
+  border: 1px solid rgba(143, 61, 31, 0.42);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: #5c2a14;
+  background: rgba(255, 252, 244, 0.55);
+  cursor: zoom-in;
+  transition: background-color 0.25s, border-color 0.25s;
+}
+.keep-view:hover { background: #fffaf0; border-color: rgba(143, 61, 31, 0.7); }
+.keep-view:focus-visible { outline: 2px solid #8f3d1f; outline-offset: 2px; }
+.keep-folio { position: absolute; left: 0; right: 0; bottom: 3.2cqh; text-align: center; font-family: var(--r-serif, Georgia, serif); font-size: clamp(0.62rem, 2.2cqw, 0.78rem); letter-spacing: 0.1em; color: rgba(90, 60, 30, 0.55); }
+
+/* A page's outer corner: it lifts a little to say it can be turned. */
+.keep-turn { position: absolute; bottom: 0; z-index: 4; width: 13cqw; height: 13cqw; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.keep-turn[data-dir="next"] { right: 0; }
+.keep-turn[data-dir="prev"] { left: 0; }
+.keep-turn-curl { --c: 15px; position: absolute; bottom: 0; width: var(--c); height: var(--c); filter: drop-shadow(-1px -1px 2px rgba(60, 35, 12, 0.35)); transition: width 0.35s var(--keep-ease), height 0.35s var(--keep-ease); }
+.keep-turn[data-dir="next"] .keep-turn-curl { right: 0; border-top-left-radius: 3px; background: linear-gradient(to top left, #cdbb94 0 49%, rgba(90, 60, 25, 0.35) 49.5%, #f8f0dd 52%, #e3d4b2 100%); }
+.keep-turn[data-dir="prev"] .keep-turn-curl { left: 0; border-top-right-radius: 3px; filter: drop-shadow(1px -1px 2px rgba(60, 35, 12, 0.35)); background: linear-gradient(to top right, #cdbb94 0 49%, rgba(90, 60, 25, 0.35) 49.5%, #f8f0dd 52%, #e3d4b2 100%); }
+/* On the boards the corner sits inside the turn-in, on the pasted-down sheet. */
+.keep-paper[data-board] .keep-turn { bottom: 3.4cqw; }
+.keep-paper[data-board] .keep-turn[data-dir="next"] { right: 3.4cqw; }
+.keep-paper[data-board] .keep-turn[data-dir="prev"] { left: 3.4cqw; }
+.keep-turn:hover .keep-turn-curl,
+.keep-turn:focus-visible .keep-turn-curl { --c: 34px; }
+/* The back cover lifts by its leather edge, past the corner piece — shown only under the finger. */
+.keep-cover .keep-turn[data-dir] .keep-turn-curl { --c: 0px; filter: drop-shadow(1px -1px 2px rgba(0, 0, 0, 0.5)); background: linear-gradient(to top right, #1a0306 0 49%, rgba(0, 0, 0, 0.55) 49.5%, #6a1a22 52%, #4b0c13 100%); }
+.keep-cover .keep-turn[data-dir]:hover .keep-turn-curl,
+.keep-cover .keep-turn[data-dir]:focus-visible .keep-turn-curl { --c: 30px; }
+.keep-turn:focus-visible { outline: 2px solid #8f3d1f; outline-offset: -3px; border-radius: 6px; }
+.keep-cover .keep-turn:focus-visible { outline-color: var(--keep-gold); }
+
+/* The covers: leather, a gilt double rule, corner pieces, a hinge groove along the spine. */
+.keep-cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  background: var(--keep-leather);
+}
+button.keep-cover { cursor: pointer; }
+.keep-cover::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 9cqw; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.14) 34%, rgba(255, 220, 200, 0.08) 46%, rgba(0, 0, 0, 0.2) 58%, transparent); }
+.keep-cover-back::before { left: auto; right: 0; transform: scaleX(-1); }
+.keep-cover-rule { position: absolute; inset: 6.5cqw 6.5cqw 6.5cqw 11.5cqw; border: 1px solid rgba(233, 196, 106, 0.72); border-radius: 2px; box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.14), inset 0 0 0 4px rgba(233, 196, 106, 0.32); pointer-events: none; }
+.keep-cover-back .keep-cover-rule { inset: 6.5cqw 11.5cqw 6.5cqw 6.5cqw; }
+.keep-cp { position: absolute; width: 17cqw; height: 17cqw; overflow: visible; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55)); }
+.keep-cp[data-at="tr"] { top: 0; right: 0; }
+.keep-cp[data-at="br"] { bottom: 0; right: 0; transform: scaleY(-1); }
+.keep-cp[data-at="tl"] { top: 0; left: 0; transform: scaleX(-1); }
+.keep-cp[data-at="bl"] { bottom: 0; left: 0; transform: scale(-1, -1); }
+.keep-cover-mark { position: relative; display: grid; justify-items: center; gap: 4cqh; transform: translateX(2.5cqw); pointer-events: none; }
+.keep-cover-mark svg { width: 40cqw; height: 40cqw; overflow: visible; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.5)); transition: filter 0.6s ease; }
+.keep-cover-title {
+  padding-left: 0.34em;
+  font-family: var(--r-serif, Georgia, serif);
+  font-size: clamp(1rem, 6.4cqw, 2rem);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: transparent;
+  background: linear-gradient(180deg, #fff0bf 0%, #e3b65a 46%, #b9852d 60%, #f3d488 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6));
+}
+button.keep-cover:hover .keep-cover-mark svg { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(241, 211, 138, 0.35)); }
+button.keep-cover:focus-visible { outline: 2px solid var(--keep-gold); outline-offset: -8px; }
+.keep-stamp { width: 24cqw; height: 24cqw; transform: translateX(-2.5cqw); fill: none; stroke: rgba(10, 2, 3, 0.55); stroke-width: 1.2; filter: drop-shadow(0 1px 0 rgba(255, 190, 180, 0.12)); }
+.keep-stamp circle { fill: rgba(10, 2, 3, 0.55); stroke: none; }
+
+.keep-status { margin: 0; font-size: 0.74rem; font-weight: 650; letter-spacing: 0.2em; text-transform: uppercase; color: var(--card-muted, rgba(247, 239, 223, 0.68)); }
+
+@keyframes keep-shade-a { 0% { opacity: 0; } 48% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes keep-shade-b { 0% { opacity: 0; } 48% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ------------------------------------------------------------ the memory shelf */
+.keep-case {
+  position: relative;
+  min-height: 156px;
+  padding: 0 clamp(6px, 2vw, 22px);
+  overflow: hidden;
+  border-radius: 14px;
+  outline: none;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='156'><defs><linearGradient id='p' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23c98f52'/><stop offset='0.2' stop-color='%23a46c3b'/><stop offset='1' stop-color='%23744624'/></linearGradient><linearGradient id='l' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffc27a' stop-opacity='0.07'/><stop offset='1' stop-color='%23ffc27a' stop-opacity='0'/></linearGradient><filter id='w' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='0.011 0.85' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.24  0 0 0 0 0.12  0 0 0 0 0.04  0 0 0 0.6 0'/><feComposite in2='SourceGraphic' operator='in'/></filter></defs><rect width='420' height='100' fill='url(%23l)'/><rect y='100' width='420' height='14' fill='url(%23p)'/><rect y='100' width='420' height='14' fill='%23000' filter='url(%23w)'/><rect y='100' width='420' height='1' fill='%23ecbd85' opacity='0.75'/><rect y='114' width='420' height='4' fill='%234a2a15'/><rect y='118' width='420' height='7' fill='%23000' opacity='0.32'/></svg>") 0 0 / 420px 156px repeat,
+    radial-gradient(60% 130px at 50% 0, rgba(255, 186, 104, 0.24), transparent 80%),
+    repeating-linear-gradient(90deg, rgba(255, 210, 160, 0.025) 0 1px, transparent 1px 7px, rgba(0, 0, 0, 0.06) 7px 8px, transparent 8px 19px),
+    linear-gradient(180deg, #2c180e, #1d0f09);
+  box-shadow: inset 0 0 0 1px rgba(233, 196, 106, 0.22), inset 0 22px 44px -22px rgba(0, 0, 0, 0.75), inset 0 -12px 30px -18px rgba(0, 0, 0, 0.6);
+}
+.keep-case:focus-visible { outline: 2px solid var(--accent, var(--keep-gold)); outline-offset: 3px; }
+.keep-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); grid-auto-rows: 156px; margin: 0; padding: 0; list-style: none; }
+.keep-thing { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+/* Its shadow on the plank. */
+.keep-thing::before { content: ""; position: absolute; top: 96px; left: 50%; width: 58px; height: 7px; margin-left: -29px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), transparent); }
+.keep-thing-art {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  margin-top: 38px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--keep-gold);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgba(255, 196, 108, 0.3));
+}
+.keep-thing-art .f { fill: var(--keep-gold); stroke: none; }
+.keep-thing-name { position: absolute; top: 127px; left: 4px; right: 4px; font-family: var(--r-serif, Georgia, serif); font-size: 0.8rem; line-height: 1.15; text-align: center; color: rgba(247, 239, 223, 0.86); text-wrap: balance; }
+.keep-shelf[data-seen] .keep-thing { animation: keep-place 0.7s var(--keep-ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.keep-empty { position: absolute; top: 38px; left: 50%; width: min(90%, 38ch); margin: 0; transform: translateX(-50%); font-family: var(--r-serif, Georgia, serif); font-size: 1rem; font-style: italic; line-height: 1.4; text-align: center; color: rgba(247, 239, 223, 0.72); text-wrap: balance; }
+.keep-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.keep-confirm-q { font-family: var(--r-serif, Georgia, serif); font-style: italic; color: var(--card-ink, #f7efdf); }
+
+@keyframes keep-place { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+
+/* ------------------------------------------------------------- calm modes */
+@media (prefers-reduced-motion: reduce) {
+  :is(.keep-book, .keep-leaf, .keep-edge, .keep-face, .keep-label, .keep-print, .keep-turn-curl, .keep-cover-mark svg) { transition: none !important; }
+  .keep-face::after { animation: none !important; }
+  .keep-shelf[data-seen] .keep-thing { animation: none; }
+}
+html[data-mode="focus"] :is(.keep-book, .keep-leaf, .keep-edge, .keep-face, .keep-label, .keep-print, .keep-turn-curl, .keep-cover-mark svg) { transition: none !important; }
+html[data-mode="focus"] .keep-face::after { animation: none !important; }
+html[data-mode="focus"] .keep-shelf[data-seen] .keep-thing { animation: none; }
+
+/* ----------------------------------------------------------------- narrow */
+@media (max-width: 699px) {
+  .keep-row { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .keep-thing-art { width: 54px; height: 54px; margin-top: 44px; }
+  .keep-thing-name { font-size: 0.74rem; }
+}

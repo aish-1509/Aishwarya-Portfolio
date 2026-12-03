@@ -1,0 +1,228 @@
+/* ==========================================================================
+   Pani puri (PaniPuri.tsx) — a Bangalore stall after dark, drawn: a plate of puris, five bowls of filling, the
+   teekha in its handi and the meetha beside it. The stall is one static drawing; the puri being made is a layer
+   of its own (its crust painted once, its contents above it), moved as a whole; the spoon, the ladles and the pour
+   are a light foreground. The view is a camera: on a wide screen it covers the stage; on a phone it follows the
+   hands from the plate to the puri to the pani. Transform and opacity only.
+   ========================================================================== */
+
+.xp-panipuri { --accent: #f1c76a; --accent-ink: #231405; --pp-ease: cubic-bezier(0.23, 1, 0.32, 1); }
+.xp-panipuri .xp-status { min-height: 2.9em; }
+
+/* The stage: a fixed shape, filled edge to edge by the drawing. */
+.pp {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1400 / 720;
+  max-height: min(80vh, 66rem);
+  container-type: size;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #160b08;
+  box-shadow: inset 0 0 0 1px rgba(255, 236, 214, 0.16), 0 30px 60px -40px rgba(0, 0, 0, 0.85);
+  isolation: isolate;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pp-cam {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: max(100cqw, 100cqh * 1400 / 720);
+  aspect-ratio: 1400 / 720;
+  transform: translate(clamp(calc(100cqw - 100%), calc(50cqw - var(--fx, 0.5) * 100%), 0px), -50%);
+  transition: transform 1.1s var(--pp-ease);
+}
+.pp-back,
+.pp-fore { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.pp-fore { pointer-events: none; overflow: visible; will-change: transform; }
+.pp-hits { position: absolute; inset: 0; }
+
+/* The plate of puris: one lifts under the pointer; a chosen one leaves the plate. */
+.pp-slot { transition: transform 0.32s var(--pp-ease), opacity 0.36s ease; }
+.pp-slot[data-hover] { transform: translateY(-5px) scale(1.04); }
+.pp-slot[data-gone] { opacity: 0; transform: scale(0.86); }
+
+/* The puri being made: flown in from its place on the plate, lifted away when it is eaten. */
+.pp-work {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: 50% 46.96%;
+  transition: transform 0.66s cubic-bezier(0.2, 0.8, 0.25, 1), opacity 0.3s ease;
+  will-change: transform;
+}
+.pp-work[data-fly] { transform: translate(var(--fx2), var(--fy2)) scale(var(--fs)); transition: none; }
+.pp[data-eaten] .pp-work { transform: translate(0, -30%) scale(1.14); opacity: 0; transition: transform 0.42s cubic-bezier(0.5, 0, 0.75, 0.3), opacity 0.34s ease-in 0.08s; }
+.pp-work-crust,
+.pp-work-in { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; will-change: transform; }
+.pp-work-crust { transform-origin: 50% 88%; }
+.pp[data-opening="cracking"] .pp-work-crust { animation: pp-press 0.32s cubic-bezier(0.3, 0, 0.3, 1); }
+@keyframes pp-press { 30% { transform: scale(1.012, 0.975); } }
+
+/* The opening: hairline cracks, the cap of shell dropping in, the hollow inside. */
+.pp-hole,
+.pp-cracks { opacity: 0; }
+.pp:is([data-opening="cracking"], [data-opening="open"]) .pp-cracks { opacity: 1; transition: opacity 0.14s ease 0.04s; }
+.pp:is([data-opening="cracking"], [data-opening="open"]) .pp-hole { opacity: 1; transition: opacity 0.12s ease 0.1s; }
+.pp-cap { opacity: 0; }
+.pp[data-opening="cracking"] .pp-cap { animation: pp-cap 0.48s cubic-bezier(0.5, 0, 0.7, 0.4) both; }
+@keyframes pp-cap {
+  0% { opacity: 1; transform: none; }
+  24% { opacity: 1; transform: translateY(1.5px) scale(0.98); }
+  100% { opacity: 0; transform: translateY(15px) scale(0.66) rotate(7deg); }
+}
+.pp-hint { opacity: 0; }
+.pp[data-stage="1"][data-opening="closed"] .pp-hint { animation: pp-hint 1.9s ease-in-out infinite; }
+@keyframes pp-hint { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.85; } }
+
+/* The few pieces that fall: a small hop off the rim, and down onto the plate. */
+.pp-crumb { opacity: 0; }
+.pp-crumbs[data-on] .pp-crumb { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); animation: pp-crumb 0.66s cubic-bezier(0.3, 0, 0.6, 1) both; animation-delay: calc(0.1s + var(--i) * 0.06s); }
+@keyframes pp-crumb {
+  0% { opacity: 1; transform: none; }
+  32% { transform: translate(calc(var(--dx) * 0.38), -14px) rotate(calc(var(--r) * 0.4)); }
+  100% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); }
+}
+.pp-drop { animation: pp-fade-in 0.4s ease 0.3s both; }
+@keyframes pp-fade-in { from { opacity: 0; } }
+
+/* The filling: a spoonful carried from its bowl in an arc; the bowl keeps the hollow it left. */
+.pp-spoon { animation: pp-spoon-x 0.6s cubic-bezier(0.45, 0, 0.35, 1) both; }
+.pp-spoon-y { animation: pp-spoon-y 0.6s cubic-bezier(0.3, 0, 0.4, 1) both; }
+@keyframes pp-spoon-x {
+  0% { transform: translateX(var(--sx)); opacity: 0; }
+  12% { opacity: 1; }
+  82% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(0) rotate(-14deg); opacity: 0; }
+}
+@keyframes pp-spoon-y {
+  0% { transform: translateY(var(--sy)); }
+  45% { transform: translateY(calc(var(--sy) * 0.42 - 44px)); }
+  82%, 100% { transform: translateY(0); }
+}
+.pp-in { animation: pp-settle 0.36s ease-out both; }
+@keyframes pp-settle { from { opacity: 0; transform: translateY(-6px); } }
+.pp-dent { transition: opacity 0.5s ease 0.15s; }
+.pp-bowl[data-used] .pp-dent { opacity: 0.3; }
+.pp-bowl-ring { opacity: 0; }
+.pp-bowl[data-on] .pp-bowl-ring { animation: pp-invite 2.6s ease-in-out infinite; }
+@keyframes pp-invite { 0%, 100% { opacity: 0; } 50% { opacity: 0.5; } }
+.pp-steam path { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; animation: pp-steam 4.4s ease-in-out infinite; animation-delay: calc(var(--i) * -1.45s); }
+@keyframes pp-steam {
+  0% { opacity: 0; transform: translateY(6px) scaleY(0.8); }
+  40% { opacity: 0.42; }
+  100% { opacity: 0; transform: translateY(-16px) scaleY(1.12); }
+}
+
+/* The ladles: lifted out of the pani (they come up through its surface), carried over, tipped, put back. */
+.pp-ladle { opacity: 0; transform-box: view-box; transform-origin: 0 0; transition: transform 0.55s cubic-bezier(0.45, 0, 0.3, 1); }
+.pp-ladle[data-on] { opacity: 1; }
+.pp-ladle[data-phase="lift"] { transition: transform 0.52s cubic-bezier(0.3, 0, 0.3, 1); }
+.pp-ladle[data-phase="over"] { transition: transform 0.7s cubic-bezier(0.45, 0, 0.25, 1); }
+.pp-ladle[data-phase="pour"] { transition: transform 0.4s cubic-bezier(0.4, 0, 0.3, 1); }
+.pp-ladle[data-phase="back"] { transition: transform 0.62s cubic-bezier(0.45, 0, 0.3, 1); }
+.pp-ladle[data-phase="pour"] .pp-ladle-fill { opacity: 0; transition: opacity 1.3s ease 0.45s; }
+.pp-ladle[data-phase="back"] .pp-ladle-fill { opacity: 0; }
+.pp-rest[data-away] { opacity: 0; }
+.pp-drips circle { opacity: 0; }
+.pp-ladle[data-phase="lift"] .pp-drips circle { animation: pp-drip 0.46s ease-in both; animation-delay: calc(0.16s + var(--i) * 0.12s); }
+@keyframes pp-drip {
+  0% { opacity: 0.9; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(42px) scaleY(1.3); }
+}
+
+/* The pour: the stream runs down from the lip, flows, and when the ladle is lifted its tail falls in. */
+.pp-stream { opacity: 0; }
+.pp-stream[data-on],
+.pp[data-phase="back"][data-pani="teekha"] .pp-stream-teekha,
+.pp[data-phase="back"][data-pani="meetha"] .pp-stream-meetha { opacity: 1; }
+.pp-stream-body { transform: translateY(calc(var(--h) * -1)); }
+.pp-stream[data-on] .pp-stream-body { transform: translateY(0); transition: transform 0.24s cubic-bezier(0.5, 0, 1, 1) 0.26s; }
+.pp[data-phase="back"][data-pani="teekha"] .pp-stream-teekha .pp-stream-body,
+.pp[data-phase="back"][data-pani="meetha"] .pp-stream-meetha .pp-stream-body { transform: translateY(var(--h)); transition: transform 0.26s cubic-bezier(0.5, 0, 1, 1); }
+.pp-stream-shine path { opacity: 0; }
+.pp-stream[data-on] .pp-stream-shine path { animation: pp-flow 0.22s linear infinite alternate; animation-delay: 0.5s; }
+.pp-stream[data-on] .pp-stream-shine path + path { animation-delay: 0.39s; }
+@keyframes pp-flow { from { opacity: 0.12; } to { opacity: 0.72; } }
+.pp-splash circle { opacity: 0; }
+.pp-stream[data-on] .pp-splash circle { animation: pp-splash 0.52s ease-out infinite; animation-delay: calc(0.52s + var(--i) * 0.24s); }
+@keyframes pp-splash {
+  0% { opacity: 0; transform: translate(0, 4px); }
+  25% { opacity: 0.9; }
+  55% { transform: translate(calc((var(--i) - 0.5) * 14px), -9px); }
+  100% { opacity: 0; transform: translate(calc((var(--i) - 0.5) * 22px), 3px); }
+}
+
+/* The pani inside: its surface rises through the opening to the brim; it ripples while it is poured. */
+.pp-liquid { opacity: 0; transform: translateY(calc((1 - var(--lv, 0)) * 70px)); transition: transform 1.3s cubic-bezier(0.25, 0.6, 0.35, 1), opacity 0.25s ease; }
+.pp-liquid[data-pani] { opacity: 1; }
+.pp-ripples ellipse { opacity: 0; }
+.pp-ripples[data-on] ellipse { animation: pp-ripple 0.9s ease-out infinite; animation-delay: calc(var(--i) * -0.3s); }
+.pp-ripples-handi ellipse { animation: pp-ripple-slow 6s ease-out infinite; animation-delay: calc(var(--i) * -1s); }
+@keyframes pp-ripple { from { opacity: 0.85; transform: scale(0.3); } to { opacity: 0; transform: scale(1.75); } }
+@keyframes pp-ripple-slow { from { opacity: 0.5; transform: scale(0.4); } to { opacity: 0; transform: scale(1.6); } }
+.pp-glint { opacity: 0.85; animation: pp-glint 3.4s ease-in-out infinite alternate; }
+.pp-glint-b { animation-delay: -1.7s; }
+@keyframes pp-glint { to { opacity: 0.38; transform: translateX(2px); } }
+.pp-meniscus { opacity: 0; }
+.pp[data-level="full"] .pp-meniscus { opacity: 1; transition: opacity 0.6s ease 0.9s; }
+
+/* The stall breathing: the bulb's light, the street beyond, the flecks in the teekha. */
+.pp-glow { animation: pp-breathe 5.4s ease-in-out infinite alternate; }
+@keyframes pp-breathe { to { opacity: 0.84; } }
+.pp-bokeh-dot { animation: pp-twinkle 7s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.73s); }
+@keyframes pp-twinkle { to { opacity: 0.07; } }
+.pp-flecks { animation: pp-drift 9s ease-in-out infinite alternate; }
+@keyframes pp-drift { to { transform: translate(3px, 1px); } }
+.pp-sheen { animation: pp-glint 4.6s ease-in-out infinite alternate; }
+
+/* What a pointer or finger touches. */
+.pp-hit { position: absolute; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; touch-action: manipulation; }
+.pp-hit:is(.pp-hit-bowl, .pp-hit-vessel):hover { background: radial-gradient(closest-side, rgba(255, 226, 170, 0.16), transparent); }
+.pp-hit-work:hover { background: radial-gradient(closest-side at 50% 30%, rgba(255, 236, 196, 0.12), transparent); }
+
+/* The panel: one row for the next thing to do, then the fillings and the panis — always the same rows. */
+.pp-controls { display: grid; gap: 12px; }
+.pp-act { min-height: 44px; }
+.pp-group { display: grid; gap: 7px; }
+.pp-group-label,
+.pp-photos-label { font-size: 0.68rem; font-weight: 650; letter-spacing: 0.2em; text-transform: uppercase; color: var(--card-muted); }
+.pp-chip { flex-direction: column; align-items: flex-start; gap: 1px; min-height: 48px; padding: 7px 16px; text-align: left; }
+.pp-gloss { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.01em; opacity: 0.74; }
+.pp-photos { position: relative; display: grid; gap: 8px; padding-top: 32px; }
+.pp-photos > .prov-tag { position: absolute; top: 0; left: 0; }
+.pp-photos ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.pp-photos li { display: grid; gap: 5px; align-content: start; }
+.pp-photo { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; box-shadow: 0 0 0 1px var(--card-line); }
+.pp-photo .r-photo-btn { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; cursor: zoom-in; }
+.pp-photo .r-photo-btn img { transition: transform 0.9s var(--pp-ease); }
+.pp-photo .r-photo-btn:hover img { transform: scale(1.05); }
+.pp-photo .r-photo-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.pp-photo-cap { font-family: var(--r-serif); font-size: 0.82rem; font-style: italic; line-height: 1.3; color: var(--card-muted); }
+#street-food { scroll-margin-top: calc(var(--nav-h, 64px) + 70px); }
+
+/* Below the stage on a desktop: the words and the photographs on the left, the making on the right. */
+@media (min-width: 1024px) {
+  .xp-panipuri[data-layout] .xp-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-auto-flow: row dense; align-items: start; }
+  .xp-panipuri[data-layout] .xp-head { grid-column: 1; grid-row: 1 / span 3; }
+  .xp-panipuri[data-layout] .pp-photos { grid-column: 1; grid-row: 4 / span 2; }
+  .xp-panipuri[data-layout] .xp-note { grid-column: 1; }
+  .xp-panipuri[data-layout] :is(.xp-steps, .xp-status, .pp-controls, .xp-links) { grid-column: 2; }
+}
+
+/* A phone: closer in, the camera following the hands. */
+@media (max-width: 719px) {
+  .pp { aspect-ratio: 1 / 1.06; max-height: none; border-radius: 18px; }
+  .pp-cam { width: calc(100cqw * 1400 / 680); }
+  .pp-photos ul { gap: 8px; }
+}
+
+/* Still, when motion is reduced (or in Focus mode): every state shown as it ends. */
+.pp[data-calm] :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
+.pp[data-calm][data-stage="1"][data-opening="closed"] .pp-hint { opacity: 0.7; }
+.pp[data-calm] .pp-bowl[data-on] .pp-bowl-ring { opacity: 0.4; }
+@media (prefers-reduced-motion: reduce) {
+  .pp :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
+}

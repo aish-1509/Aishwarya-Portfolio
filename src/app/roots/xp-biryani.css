@@ -1,0 +1,184 @@
+/* ==========================================================================
+   The vegetable biryani (xp/Biryani.tsx) — nine shots on one stage, over a dark granite counter in warm
+   afternoon light. The food itself is painted (xp/paint.ts, xp/biryaniPaint.ts) and set into the drawing as
+   images; the vessels, the light and the motion are the drawing's. Each shot fades in as the last fades out;
+   within a shot, things drop into the handi, the flame breathes, steam rises in its own layer. Everything moves
+   by transform and opacity only; calm modes show every end state at once.
+   ========================================================================== */
+
+.by { --by-ease: cubic-bezier(0.2, 0.7, 0.2, 1); }
+.by-stage {
+  position: relative;
+  aspect-ratio: 640 / 460;
+  width: 100%;
+  max-height: min(78vh, 56rem);
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 22px;
+  background:
+    radial-gradient(70% 60% at 26% 16%, rgba(255, 226, 170, 0.2), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.9 0 0 0 0 0.85 0 0 0 0 0.8 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #2e2622 0%, #1d1816 55%, #14100e 100%);
+  box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.18), inset 0 -40px 80px -40px rgba(0, 0, 0, 0.6);
+}
+.by-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(8, 4, 2, 0.45)); }
+.by-svg { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.by-svg text { font-family: var(--r-serif); }
+.by-img { animation: by-img-in 0.5s ease both; }
+@keyframes by-img-in { from { opacity: 0; } }
+
+/* Shots: a slow cross-fade, a breath of scale. */
+.by-shot { transform-box: view-box; transform-origin: 320px 230px; }
+.by-enter { animation: by-in 0.75s var(--r-ease) both; }
+.by-leave { animation: by-out 0.6s ease forwards; pointer-events: none; }
+@keyframes by-in { from { opacity: 0; transform: scale(1.025); } }
+@keyframes by-out { to { opacity: 0; transform: scale(0.985); } }
+.by-tap { cursor: pointer; }
+
+/* The spread: each thing lifts when chosen. */
+.by-item { cursor: pointer; transform-box: fill-box; transform-origin: center; transition: transform 0.45s var(--r-ease), filter 0.45s; }
+.by-item:hover { filter: brightness(1.06); }
+.by-item[data-sel] { transform: translateY(-5px) scale(1.035); filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.45)) brightness(1.06); }
+.by-ring { fill: none; stroke: #f1d38a; stroke-width: 2; stroke-dasharray: 3 5; opacity: 0; transition: opacity 0.35s; }
+.by-item[data-sel] .by-ring { opacity: 0.9; }
+
+/* The board, close: the chosen heap lifts, its name over it. */
+.by-heap { cursor: pointer; transform-box: fill-box; transform-origin: center; transition: transform 0.5s var(--r-ease), filter 0.5s; }
+.by-heap:hover { filter: brightness(1.05); }
+.by-heap[data-sel] { transform: translateY(-8px) scale(1.07); filter: drop-shadow(0 16px 14px rgba(40, 20, 6, 0.5)) brightness(1.07); }
+.by-tag { opacity: 0; transform: translateY(6px); transition: opacity 0.35s, transform 0.35s var(--r-ease); pointer-events: none; }
+.by-tag[data-on] { opacity: 1; transform: none; }
+.by-tag rect { fill: rgba(28, 14, 8, 0.8); stroke: rgba(241, 211, 138, 0.55); }
+.by-tag text { font-size: 15px; fill: #fbf1d8; }
+
+/* The katoris: lids lift and tilt aside. */
+.by-katori { cursor: pointer; }
+.by-katori-lid { transform-box: view-box; transform-origin: var(--x) var(--y); transition: transform 0.7s var(--r-ease); }
+.by-katori:hover .by-katori-lid { transform: translateY(-4px); }
+.by-katori[data-open] .by-katori-lid { transform: translate(34px, -40px) rotate(28deg); }
+.by-label { font-size: 14px; fill: #f3e6c8; letter-spacing: 0.02em; }
+.by-label-dark { fill: #f7ecd2; font-size: 15px; }
+.by-lens { opacity: 0.6; transition: opacity 0.5s; }
+.by-lens[data-on] { opacity: 1; }
+.by-lens-spice { animation: by-lens-in 0.6s var(--r-ease) both; }
+@keyframes by-lens-in { from { opacity: 0; transform: translate(320px, 140px) scale(0.85); } }
+.by-lens-hint { font-size: 16px; fill: rgba(247, 236, 210, 0.75); font-style: italic; }
+
+/* Washing: the rice turns with the water; the bowl tips the milky water away; fresh water pours in. */
+.by-ring-turn { will-change: transform; }
+.by-wash-bowl { transform-box: view-box; transform-origin: 320px 330px; }
+.by-wash-bowl[data-draining] { animation: by-tip 1.3s var(--r-ease); }
+@keyframes by-tip { 35% { transform: rotate(-7deg) translateX(-10px); } 60% { transform: rotate(-7deg) translateX(-10px); } }
+.by-cloud { transition: opacity 0.8s ease; }
+.by-stream { opacity: 0; transform-box: view-box; transform-origin: 470px 0; transform: scaleY(0); }
+.by-stream[data-on] { animation: by-pour 1.3s ease both; }
+@keyframes by-pour { 0%, 40% { opacity: 0; transform: scaleY(0); } 58% { opacity: 1; transform: scaleY(1); } 86% { opacity: 1; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(1); } }
+.by-wash-hit { cursor: grab; touch-action: none; }
+.by-wash-hit:active { cursor: grabbing; }
+.by-glint { animation: by-glint 2.6s ease-in-out infinite; }
+@keyframes by-glint { 50% { opacity: 0.12; } }
+
+/* The stove. */
+.by-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: by-flame 1.1s ease-in-out calc(var(--i) * -0.13s) infinite alternate; }
+@keyframes by-flame { from { transform: scaleY(0.82) scaleX(0.96); opacity: 0.85; } to { transform: scaleY(1.08); opacity: 1; } }
+.by-stove[data-low] .by-flames { transform-box: view-box; transform-origin: 320px var(--fy); transform: scaleY(0.42); }
+
+/* The cook: each addition falls in; the masala is stirred through. */
+.by-drop { animation: by-drop 0.9s cubic-bezier(0.3, 0.7, 0.35, 1) both; }
+@keyframes by-drop { from { transform: translateY(-120px); opacity: 0; } 60% { opacity: 1; } }
+.by-pour-in { animation: by-pour-in 1.6s ease both; }
+@keyframes by-pour-in { from { opacity: 0; } }
+.by-shimmer { animation: by-shimmer 3s ease-in-out infinite; }
+@keyframes by-shimmer { 50% { opacity: 0.2; transform: translateX(30px); } }
+.by-bubbles circle { transform-box: fill-box; transform-origin: center; animation: by-bubble 1.5s ease-in calc(var(--i) * -0.21s) infinite; }
+@keyframes by-bubble { 0% { transform: scale(0.2); opacity: 0; } 60% { opacity: 0.85; } 100% { transform: scale(1.3); opacity: 0; } }
+
+/* Layering, in cutaway: each layer settles in; the saffron milk seeps down. */
+.by-band-in { animation: by-band 0.9s var(--r-ease) both; }
+@keyframes by-band { from { transform: translateY(-50px); opacity: 0; } }
+.by-seep { animation: by-seep 2.2s ease both; }
+@keyframes by-seep { from { opacity: 0; transform: translateY(-6px); } }
+.by-layer-tag text { font-size: 12.5px; fill: #f3e6c8; }
+
+/* The dum: the dough pressed on piece by piece; the dial's marks light as the minutes pass. */
+.by-dough { opacity: 0; transition: opacity 0.3s; }
+.by-dough[data-on] { opacity: 1; }
+.by-knot { transform-box: fill-box; transform-origin: center; }
+.by-dough[data-fresh] .by-knot { animation: by-knot 0.5s var(--r-ease) calc(var(--i) * 0.06s) both; }
+@keyframes by-knot { from { opacity: 0; transform: scale(0.4) translateY(-6px); } }
+.by-clock { opacity: 0.72; transition: opacity 0.4s; }
+.by-clock[data-run],
+.by-clock[data-done] { opacity: 1; }
+.by-tick { opacity: 0.22; }
+.by-clock[data-run] .by-tick { animation: by-tick 0.3s ease calc(var(--i) * 0.43s) forwards; }
+.by-clock[data-done] .by-tick { opacity: 1; }
+@keyframes by-tick { to { opacity: 1; } }
+.by-clock-t { font-size: 15px; fill: #fbf1d8; }
+.by-clock-s { font-size: 10px; fill: rgba(251, 241, 216, 0.72); font-style: italic; }
+
+/* The lid: lifted by a drag (following it a little) or the button, then away; the rice warms into view. */
+.by-lid { cursor: grab; touch-action: none; transform-box: view-box; transform-origin: 320px 200px; transform: translateY(calc(var(--lift, 0) * -70px)) rotate(calc(var(--lift, 0) * -4deg)); transition: transform 0.25s ease-out, opacity 0.9s; }
+.by-lid:active { cursor: grabbing; }
+.by-lid[data-open] { transform: translate(250px, -330px) rotate(24deg); opacity: 0; transition: transform 1.3s var(--r-ease), opacity 1.1s ease 0.2s; pointer-events: none; }
+.by-warmth { opacity: 0; transition: opacity 2.4s ease 0.4s; }
+.by-warmth[data-on] { opacity: 1; }
+
+/* Serving: the accompaniments come and go; a closer look leans in. */
+.by-serve { transform-box: view-box; transform-origin: 250px 250px; transition: transform 1.2s var(--r-ease); }
+.by-serve[data-close] { transform: scale(1.5) translate(14px, 8px); }
+.by-side { opacity: 0; transform: translateY(14px); transform-box: fill-box; transition: opacity 0.5s, transform 0.6s var(--r-ease); }
+.by-side[data-on] { opacity: 1; transform: none; }
+.by-serve[data-close] .by-side { opacity: 0; }
+
+/* Steam (food.tsx's Steam), shared with the rasmalai: soft blobs rising from a point. */
+.fsteam { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; border-radius: inherit; animation: by-img-in 1.2s ease both; }
+.fsteam i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  aspect-ratio: 0.6;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 251, 244, 0.62), rgba(255, 251, 244, 0.26) 52%, rgba(255, 251, 244, 0) 100%);
+  opacity: 0;
+  transform: translate(-50%, -70%) scale(0.5, 0.6);
+  animation: fs-rise var(--t) cubic-bezier(0.25, 0.6, 0.4, 1) var(--d) infinite;
+  will-change: transform, opacity;
+}
+@keyframes fs-rise {
+  0% { opacity: 0; transform: translate(-50%, -60%) scale(0.45, 0.55); }
+  22% { opacity: var(--o); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--sway)), -250%) scale(1.25, 1.7); }
+}
+.fsteam-burst i { animation: fs-burst 2.6s cubic-bezier(0.2, 0.6, 0.3, 1) calc(var(--i) * 0.07s) both, fs-rise var(--t) cubic-bezier(0.25, 0.6, 0.4, 1) calc(2.6s + var(--d)) infinite; }
+@keyframes fs-burst {
+  0% { opacity: 0; transform: translate(-50%, -40%) scale(0.6, 0.6); }
+  20% { opacity: calc(var(--o) * 1.6); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--sway)), -320%) scale(1.8, 2.2); }
+}
+
+/* The panel: steps and chips a little more compact, so the panel is no taller than the picture. */
+.by .xp-panel,
+.rm .xp-panel { gap: 12px; }
+.by .xp-steps,
+.rm .xp-steps { gap: 5px; }
+.by .xp-step,
+.rm .xp-step { min-height: 36px; padding: 4px 12px 4px 4px; font-size: 0.8rem; }
+.by .xp-step-n,
+.rm .xp-step-n { width: 26px; height: 26px; }
+.by-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.by-chips .xp-btn { min-height: 38px; padding: 7px 14px; font-size: 0.84rem; }
+.by-nav { margin-top: 2px; }
+
+@media (min-width: 1024px) {
+  .by,
+  .rm { grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .by-stage *,
+  .by-stage *::before { animation: none !important; transition: none !important; }
+  .fsteam i { opacity: calc(var(--o) * 0.6); transform: translate(-50%, -140%) scale(1, 1.2); }
+}
+html[data-mode="focus"] .by-stage * { animation: none !important; transition: none !important; }
+html[data-mode="focus"] .fsteam i { opacity: calc(var(--o) * 0.6); transform: translate(-50%, -140%) scale(1, 1.2); }

@@ -1,0 +1,124 @@
+/* ==========================================================================
+   Hot butta over charcoal (Butta.tsx) — a street at dusk, a small iron brazier, its coals breathing, the air
+   above them wavering; the cob on a canvas of its own, turned by a drag; the lemon taken up and rubbed along it.
+   The view is a camera like the pani puri's: it covers its frame on a desktop and follows the hands on a phone.
+   Transform, opacity and filter only.
+   ========================================================================== */
+
+.xp-butta { --bt-ease: cubic-bezier(0.23, 1, 0.32, 1); }
+.xp-butta .xp-status { min-height: 2.9em; }
+
+.bt {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1400 / 800;
+  max-height: min(80vh, 64rem);
+  container-type: size;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #1a1220;
+  box-shadow: inset 0 0 0 1px rgba(255, 220, 190, 0.16), 0 30px 60px -40px rgba(0, 0, 0, 0.85);
+  isolation: isolate;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bt-cam {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: max(100cqw, 100cqh * 1400 / 800);
+  aspect-ratio: 1400 / 800;
+  transform: translate(clamp(calc(100cqw - 100%), calc(50cqw - var(--fx, 0.5) * 100%), 0px), -50%);
+  transition: transform 1.1s var(--bt-ease);
+}
+.bt-back,
+.bt-fore { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.bt-fore { pointer-events: none; overflow: visible; will-change: transform; }
+.bt-cob { position: absolute; display: block; pointer-events: none; }
+.bt-hits { position: absolute; inset: 0; }
+.bt-hit-cob { position: absolute; border-radius: 48%; cursor: grab; touch-action: none; }
+.bt-hit-cob:active { cursor: grabbing; }
+.bt-hit-lemon { position: absolute; left: 0; top: 0; border-radius: 50%; cursor: grab; touch-action: none; will-change: transform; }
+.bt-hit-lemon:active { cursor: grabbing; }
+
+/* The coals: embers breathing, slowly and out of step; their light on the street and the cob. */
+.bt-live,
+.bt-seam { animation: bt-breathe 3.6s ease-in-out infinite alternate; }
+.bt-g1 { animation-duration: 4.4s; animation-delay: -1.3s; }
+.bt-g2 { animation-duration: 5.2s; animation-delay: -2.6s; }
+@keyframes bt-breathe { from { opacity: 0.55; } to { opacity: 1; } }
+.bt-glow { animation: bt-glow 5s ease-in-out infinite alternate; }
+.bt-glow-ground { animation-delay: -2.5s; }
+@keyframes bt-glow { from { opacity: 0.78; } to { opacity: 1; } }
+
+/* Sparks, a few, while it is being turned over the coals. */
+.bt-sparks circle { opacity: 0; }
+.bt[data-step="0"][data-touched] .bt-sparks circle { animation: bt-spark 2.6s ease-out infinite; animation-delay: var(--d, 0s); }
+@keyframes bt-spark {
+  0% { opacity: 0; transform: translate(0, 0); }
+  8% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), -150px); }
+}
+/* Smoke off the charring kernels (its strength is set as it roasts), drifting up. */
+.bt-smoke path { opacity: 0.32; transform-box: fill-box; transform-origin: 50% 100%; animation: bt-smoke 5.4s ease-in-out infinite; animation-delay: calc(var(--i) * -1.8s); }
+@keyframes bt-smoke {
+  0% { opacity: 0; transform: translateY(10px) scaleY(0.9); }
+  35% { opacity: 0.34; }
+  100% { opacity: 0; transform: translateY(-40px) scaleY(1.15); }
+}
+
+/* The lemon: its face reddens once it has been pressed into the chilli and salt. */
+.bt-lemon { transform-box: view-box; transform-origin: 0 0; }
+.bt-lemon-in { transition: transform 0.25s var(--bt-ease); }
+.bt-lemon-chilli { opacity: 0; transition: opacity 0.4s ease; }
+.bt[data-dipped] .bt-lemon-chilli { opacity: 1; }
+.bt[data-step="3"] .bt-lemon-chilli { opacity: 1; }
+
+/* The panel: the buttons in one row, always the same; then her photographs. */
+.bt-controls { row-gap: 8px; }
+.bt-photos { position: relative; display: grid; gap: 8px; padding-top: 32px; }
+.bt-photos > .prov-tag { position: absolute; top: 0; left: 0; }
+.bt-photos ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.bt-photos li { display: grid; gap: 5px; align-content: start; }
+.bt-photo { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 12px; box-shadow: 0 0 0 1px var(--card-line); }
+.bt-photo .r-photo-btn { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; cursor: zoom-in; }
+.bt-photo .r-photo-btn img { transition: transform 0.9s var(--bt-ease); }
+.bt-photo .r-photo-btn:hover img { transform: scale(1.05); }
+.bt-photo .r-photo-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.bt-photo-cap { font-family: var(--r-serif); font-size: 0.8rem; font-style: italic; line-height: 1.3; color: var(--card-muted); }
+
+/* Her screen and wider: the words beside the stage (on the left), the stage as tall as they are. */
+@media (min-width: 2200px) {
+  .xp-butta { grid-template-columns: minmax(380px, 1fr) minmax(0, 1.75fr); align-items: stretch; }
+  .xp-butta > .xp-stage { order: 2; }
+  .xp-butta .bt { height: auto; min-height: 100%; max-height: none; }
+}
+/* Below that: the stage across the width, the words and the making under it in two columns. */
+@media (min-width: 1024px) and (max-width: 2199px) {
+  .xp-butta { grid-template-columns: minmax(0, 1fr); }
+  .xp-butta .xp-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; gap: 14px clamp(20px, 3vw, 56px); }
+  .xp-butta .xp-head { grid-column: 1; grid-row: 1 / span 3; }
+  .xp-butta .bt-photos { grid-column: 1; grid-row: 4 / span 2; }
+  .xp-butta .xp-note { grid-column: 1; }
+  .xp-butta :is(.xp-steps, .xp-status, .bt-controls, .xp-links) { grid-column: 2; }
+}
+@media (max-width: 719px) {
+  .bt { aspect-ratio: 1 / 1.08; max-height: none; border-radius: 18px; }
+  .bt-cam { width: max(calc(100cqw * 1400 / 760), 100cqh * 1400 / 800); }
+  .bt-photos ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The city's two other cards, side by side once the butta has its own stage: each drawing beside its words. */
+@media (min-width: 1280px) {
+  .home-rooms .room-grid-city { --cols: 2; --art: clamp(220px, 15vw, 24rem); }
+  .room-grid-city > .prov > .home-card { flex-direction: row; align-items: center; gap: clamp(18px, 2.2vw, 44px); }
+  .room-grid-city > .prov > .home-card > :first-child { flex: 1.3 1 0; min-width: 0; }
+  .room-grid-city > .prov > .home-card > figcaption { flex: 1 1 0; min-width: 0; margin-top: 0; }
+}
+
+.bt[data-calm] :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .bt :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
+}

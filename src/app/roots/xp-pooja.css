@@ -1,0 +1,222 @@
+/* ==========================================================================
+   The pooja room's offerings (PoojaTray.tsx): the pooja tray, the offering plate, and bringing a little
+   Ganesha home. Reverent and still: lids lift and are set down, powders settle, things are placed — nothing
+   bounces, nothing is scored. Every stage is a drawing at a fixed aspect, never taller than the screen.
+   ========================================================================== */
+
+/* Three things to a row in the pooja room now that the vibhuti box lives on the tray. */
+@media (min-width: 1280px) {
+  .room[data-room="pooja"] .room-grid { --cols: 3; }
+}
+
+/* ---------------------------------------------------------- the stages */
+/* Each stage is as wide as the experience and as tall as its drawing — never taller than the screen. The drawing
+   sits in a frame of its own proportions, centred; its cloth, floor or wall runs on past the frame, so whatever the
+   shape of the screen the stage is full to its edges. The hit areas live in the frame, so they stay on the drawing. */
+.pt-stage,
+.of-stage,
+.gs-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ar);
+  max-height: calc(100svh - var(--nav-h, 64px) - 156px);
+  min-height: 160px;
+  container-type: size;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--card-line), 0 30px 60px -40px rgba(0, 0, 0, 0.8);
+}
+.pt-stage { --ar: 1000 / 482; background: #7a0e16; }
+.of-stage { --ar: 1000 / 560; background: #4a160e; }
+.gs-stage { --ar: 1000 / 620; background: #241009; }
+:is(.pt-frame, .of-frame, .gs-frame) { position: absolute; left: 50%; top: 50%; width: min(100cqw, calc(100cqh * var(--ar))); aspect-ratio: var(--ar); transform: translate(-50%, -50%); transition: transform 0.9s var(--r-ease); }
+:is(.pt-art, .of-art, .gs-art) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+:is(.pt-hits, .of-hits, .gs-hits) { position: absolute; inset: 0; }
+:is(.pt-hit, .of-hit, .gs-hit) {
+  position: absolute;
+  padding: 0;
+  border-radius: 26px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+:is(.pt-hit, .of-hit, .gs-hit):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pt-hit[data-sel]:is([data-id="chandanam"], [data-id="akshatai"]) { touch-action: none; cursor: grab; }
+.pt-hit[data-sel]:is([data-id="chandanam"], [data-id="akshatai"]):active { cursor: grabbing; }
+
+/* ------------------------------------------------------------ the tray */
+.pt-lift { transition: transform 0.6s var(--r-ease); }
+.pt-v[data-sel] .pt-lift { transform: translateY(-5px); }
+.pt-glow { opacity: 0; transition: opacity 0.6s ease; }
+.pt-glow[data-on] { opacity: 1; }
+
+/* The vibhuti lid: lifted, carried over and set down beside the box — across (x), up-then-down (y) and a tilt —
+   and the same arc in reverse to put it back. */
+.pt-lid-x,
+.pt-lid-y,
+.pt-lid-r { transition: transform 1.05s cubic-bezier(0.45, 0, 0.3, 1); }
+.pt-lid-r { transform-box: view-box; }
+.pt-vib[data-open] .pt-lid-x { transform: translateX(-142px); }
+.pt-vib[data-open] .pt-lid-y { transform: translateY(86px); transition-timing-function: cubic-bezier(0.3, -1.5, 0.55, 1); }
+.pt-vib:not([data-open]) .pt-lid-y { transition-timing-function: cubic-bezier(0.45, 0, 0.6, 2.2); }
+.pt-vib[data-open] .pt-lid-r { transform: rotate(-9deg); }
+
+/* The kungumam lid swings back on its hinge: the engraved top turns away, the polished underside comes round. */
+.pt-kum-lid { transform-box: view-box; transition: transform 0.95s cubic-bezier(0.5, 0, 0.25, 1); }
+.pt-kum[data-open] .pt-kum-lid { transform: scaleY(-2.05); }
+.pt-kum-top,
+.pt-kum-under { transition: opacity 0.08s linear 0.36s; }
+.pt-kum-under { opacity: 0; }
+.pt-kum[data-open] .pt-kum-top { opacity: 0; }
+.pt-kum[data-open] .pt-kum-under { opacity: 1; }
+
+/* The sandalwood: the stick slides on the stone, the paste gathers, then moves to the bowl. */
+.pt-stick { transition: transform 0.28s var(--r-ease); }
+.pt-smear,
+.pt-bowlpaste { transition: opacity 0.7s ease; }
+
+/* The rice takes the manjal grain by grain. */
+.pt-grain { fill: #f7f2e4; stroke: #cfc5ab; stroke-width: 0.4; transition: fill 0.6s ease, stroke 0.6s ease; }
+.pt-grain[data-on] { fill: #f0c02d; stroke: #c98f12; }
+.pt-dust { transition: opacity 0.5s ease; }
+
+/* A little of each, set on the leaf. */
+.pt-mark { opacity: 0; transform: translateY(-12px); transition: opacity 0.6s ease, transform 0.7s var(--r-ease); }
+.pt-mark[data-on] { opacity: 1; transform: none; }
+
+/* ------------------------------------------------------------ the panel */
+.pt-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.of-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 650;
+  line-height: 1.1;
+  color: var(--card-ink);
+  background: color-mix(in srgb, var(--card-ink) 6%, transparent);
+  box-shadow: inset 0 0 0 1px var(--card-line);
+  transition: background-color 0.25s, color 0.25s, box-shadow 0.25s, transform 0.15s var(--r-ease);
+}
+.pt-chip:hover:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.pt-chip:active { transform: scale(0.97); }
+.pt-chip[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); box-shadow: none; }
+.pt-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.of-chip { padding-left: 6px; }
+.of-chip[data-next]:not([aria-pressed="true"]) { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.of-chip .xp-step-n { width: 26px; height: 26px; }
+.pt-chip-dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25), 0 0 0 1.5px rgba(255, 255, 255, 0.35); }
+.pt-chip-dot[data-id="vibhuti"] { background: radial-gradient(circle at 35% 35%, #fff, #cfcac0); }
+.pt-chip-dot[data-id="kungumam"] { background: radial-gradient(circle at 35% 35%, #e3361f, #8a0c10); }
+.pt-chip-dot[data-id="manjal"] { background: radial-gradient(circle at 35% 35%, #ffd34a, #c0780a); }
+.pt-chip-dot[data-id="chandanam"] { background: radial-gradient(circle at 35% 35%, #fbecc8, #c9a064); }
+.pt-chip-dot[data-id="akshatai"] { background: radial-gradient(circle at 35% 35%, #fff3b0, #e0a612); }
+.pt-chip-dot[data-mat="clay"] { background: radial-gradient(circle at 35% 35%, #c49a72, #6e4e34); }
+.pt-chip-dot[data-mat="painted"] { background: conic-gradient(#ff9a3a 0 33%, #ffe2c8 0 66%, #7fb05e 0); }
+.pt-chip-dot[data-mat="white"] { background: conic-gradient(#ffffff 0 60%, #e8b83a 0 85%, #f0641e 0); }
+.pt-chip-dot[data-mat="brass"] { background: radial-gradient(circle at 35% 35%, #fff0c0, #8a5f1c); }
+.pt-chip-dot[data-mat="wood"] { background: radial-gradient(circle at 35% 35%, #d9a46a, #6a3e1c); }
+.pt-chip-tick { font-size: 0.8em; }
+.pt-card {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: clamp(14px, 1.2vw, 20px) clamp(16px, 1.4vw, 22px);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--card-ink) 5%, transparent);
+  box-shadow: inset 0 0 0 1px var(--card-line);
+  animation: pt-in 0.5s var(--r-ease) both;
+}
+.pt-card-name { margin: 0; font-family: var(--r-serif); font-size: clamp(1.35rem, 1.6vw, 1.75rem); font-weight: 500; line-height: 1.15; color: var(--card-ink); }
+.pt-card-gloss { font-size: 0.72em; font-style: italic; color: var(--card-muted); }
+.pt-card-text { margin: 0; max-width: 54ch; font-family: var(--r-serif); font-size: clamp(1rem, 1.05vw, 1.12rem); line-height: 1.55; color: var(--card-muted); text-wrap: pretty; }
+.pt-leafnote { flex: 1 1 18ch; align-self: center; }
+@keyframes pt-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---------------------------------------------------------- the offering */
+.of-item { transition: transform 1.05s cubic-bezier(0.45, 0, 0.3, 1); }
+.of-item[data-hop] .of-hop { animation: of-hop 1.05s cubic-bezier(0.4, 0, 0.3, 1); }
+@keyframes of-hop { 0% { transform: none; } 42% { transform: translateY(-58px); } 100% { transform: none; } }
+.of-item[data-sel] .of-hop > * { filter: drop-shadow(0 0 10px rgba(255, 214, 140, 0.55)); }
+.of-spot { fill: none; stroke: #f3d488; stroke-opacity: 0.5; stroke-width: 2; stroke-dasharray: 3 7; stroke-linecap: round; transition: opacity 0.5s; }
+.of-spot[data-on] { opacity: 0; }
+.of-hit[data-next]::after {
+  content: "";
+  position: absolute;
+  inset: 8% 6%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255, 214, 140, 0.6), 0 0 24px rgba(255, 190, 90, 0.35);
+  animation: of-pulse 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes of-pulse { 50% { opacity: 0.35; transform: scale(0.94); } }
+.of-coco-whole,
+.of-coco-halves { transition: opacity 0.7s ease, transform 0.8s var(--r-ease); }
+.of-coco-halves { opacity: 0; transform: scale(0.9); transform-box: fill-box; transform-origin: 50% 70%; }
+.of-coconut[data-halves] .of-coco-whole { opacity: 0; }
+.of-coconut[data-halves] .of-coco-halves { opacity: 1; transform: none; }
+.of-photo { display: grid; grid-template-columns: minmax(110px, 30%) minmax(0, 1fr); gap: 14px; align-items: center; margin: 0; animation: pt-in 0.7s var(--r-ease) both; }
+.of-photo-frame { position: relative; display: block; aspect-ratio: var(--a, 0.75); max-height: 260px; overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px var(--card-line), 0 18px 34px -22px rgba(0, 0, 0, 0.8); }
+.of-photo figcaption { display: grid; gap: 8px; justify-items: start; font-family: var(--r-serif); font-size: 1rem; font-style: italic; line-height: 1.45; color: var(--card-muted); }
+
+/* ------------------------------------------------------------ the shop */
+.gs-cam { transition: transform 1.2s cubic-bezier(0.45, 0, 0.2, 1); }
+.gs-stage[data-close] .gs-cam { transform: translate(0, 70px) scale(2.05); }
+.gs-shelfidol { transition: opacity 0.6s ease; }
+.gs-shelfidol[data-away] { opacity: 0.16; }
+.gs-arrive { animation: gs-arrive 0.9s var(--r-ease) both; }
+@keyframes gs-arrive { from { opacity: 0; transform: translateY(-34px) scale(0.92); } }
+.gs-sheen { transition: cx 0.35s ease; }
+.gs-light { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; width: min(100%, 22rem); font-size: 0.76rem; font-weight: 650; letter-spacing: 0.16em; text-transform: uppercase; color: var(--card-muted); }
+.gs-light input { width: 100%; accent-color: var(--accent); min-height: 28px; }
+.gs-home { display: grid; gap: 12px; }
+
+/* At rest, the shelves' materials, one line each — choose one to take it down. */
+.gs-mats { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.gs-mat { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; gap: 4px 10px; width: 100%; padding: 10px 14px; border-radius: 14px; text-align: left; font-family: var(--r-serif); font-size: 1rem; line-height: 1.35; color: var(--card-muted); background: color-mix(in srgb, var(--card-ink) 4%, transparent); box-shadow: inset 0 0 0 1px var(--card-line); transition: background-color 0.25s; }
+.gs-mat b { font-family: var(--font-sans, inherit); font-size: 0.9rem; font-weight: 650; color: var(--card-ink); }
+.gs-mat .pt-chip-dot { align-self: center; }
+.gs-mat:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.gs-mat:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.of-photo.xp-span,
+.gs-home.xp-span { padding-top: 14px; border-top: 1px solid var(--card-line); }
+.gs-home.xp-span { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: clamp(20px, 3vw, 56px); }
+.gs-home.xp-span > .pt-card-text { grid-column: 1; }
+.gs-home.xp-span > :not(.pt-card-text) { grid-column: 2; grid-row: 1; }
+.of-photo.xp-span { grid-template-columns: minmax(140px, 22%) minmax(0, 1fr); }
+.of-photo.xp-span .of-photo-frame { max-height: 300px; }
+
+/* On a phone the tray is small: choosing a vessel brings the camera close to it. */
+.pt-whole { display: none; }
+@media (max-width: 699px) {
+  .pt-stage { --ar: 1000 / 640; }
+  .pt-stage[data-near] .pt-frame { transform: translate(-50%, -50%) scale(1.75) translate(var(--fx, 0%), var(--fy, 0%)); }
+  .pt-stage[data-near][data-sel="vibhuti"] { --fx: 20%; --fy: 16%; }
+  .pt-stage[data-near][data-sel="kungumam"] { --fx: 0%; --fy: 16%; }
+  .pt-stage[data-near][data-sel="manjal"] { --fx: -22%; --fy: 12%; }
+  .pt-stage[data-near][data-sel="chandanam"] { --fx: 18%; --fy: -16%; }
+  .pt-stage[data-near][data-sel="akshatai"] { --fx: -20%; --fy: -14%; }
+  .pt-stage[data-near] .pt-whole { position: absolute; top: 10px; right: 10px; z-index: 3; display: inline-flex; min-height: 36px; padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 650; color: #fff8ec; background: rgba(22, 10, 6, 0.72); box-shadow: inset 0 0 0 1px rgba(241, 211, 138, 0.45); }
+  .gs-home.xp-span { grid-template-columns: minmax(0, 1fr); }
+  .gs-home.xp-span > :not(.pt-card-text) { grid-column: 1; grid-row: auto; }
+  .of-photo.xp-span { grid-template-columns: minmax(96px, 36%) minmax(0, 1fr); }
+}
+
+/* --------------------------------------------------------------- narrow */
+@media (max-width: 1023px) {
+  :is(.pt-stage, .of-stage, .gs-stage) { width: 100%; border-radius: 16px; }
+  .of-photo { grid-template-columns: minmax(96px, 36%) minmax(0, 1fr); }
+}
+
+/* ------------------------------------------------------- calm and still */
+@media (prefers-reduced-motion: reduce) {
+  .xp :is(.pt-frame, .of-frame, .gs-frame, .pt-lift, .pt-glow, .pt-lid-x, .pt-lid-y, .pt-lid-r, .pt-kum-lid, .pt-kum-top, .pt-kum-under, .pt-stick, .pt-smear, .pt-bowlpaste, .pt-grain, .pt-dust, .pt-mark, .of-item, .of-coco-whole, .of-coco-halves, .gs-cam, .gs-shelfidol, .gs-sheen) { transition: none; }
+  .xp :is(.of-hop, .gs-arrive, .pt-card, .of-photo) { animation: none; }
+  .xp .of-hit[data-next]::after { animation: none; }
+}
+html[data-mode="focus"] .xp :is(.of-hop, .gs-arrive, .pt-card, .of-photo) { animation: none; }
+html[data-mode="focus"] .xp .of-hit[data-next]::after { animation: none; }

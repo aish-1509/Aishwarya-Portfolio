@@ -1,0 +1,289 @@
+{
+  "user": "aish-1509",
+  "syncedAt": "2026-12-03T12:55:18.162Z",
+  "repos": [
+    {
+      "name": "aish-1509",
+      "description": "AI/ML engineering, computer vision, full-stack products, and technical leadership.",
+      "language": null,
+      "topics": [
+        "artificial-intelligence",
+        "computer-vision",
+        "machine-learning",
+        "portfolio"
+      ],
+      "stars": 1,
+      "pushedAt": "2026-07-18T01:45:09Z",
+      "url": "https://github.com/aish-1509/aish-1509",
+      "homepage": "https://github.com/aish-1509"
+    },
+    {
+      "name": "augmentus-point-cloud",
+      "description": "Open3D Eagle point-cloud pipeline with cropped-cloud normals, Euclidean clustering, UML, tests, and render gallery.",
+      "language": "Python",
+      "topics": [
+        "3d-processing",
+        "computer-vision",
+        "euclidean-clustering",
+        "open3d",
+        "point-cloud",
+        "python",
+        "robotics",
+        "surface-normals"
+      ],
+      "stars": 0,
+      "pushedAt": "2026-06-28T17:30:48Z",
+      "url": "https://github.com/aish-1509/augmentus-point-cloud",
+      "homepage": null
+    },
+    {
+      "name": "Rapsodo-QA-Engineering-Case",
+      "description": "Production-grade QA automation case study for golf telemetry validation, anomaly detection, CI/CD data gates, and polished executive reporting.",
+      "language": "Jupyter Notebook",
+      "topics": [
+        "anomaly-detection",
+        "ci-cd",
+        "data-science",
+        "golf-analytics",
+        "qa-automation",
+        "rapsodo"
+      ],
+      "stars": 0,
+      "pushedAt": "2026-06-17T12:07:47Z",
+      "url": "https://github.com/aish-1509/Rapsodo-QA-Engineering-Case",
+      "homepage": null
+    },
+    {
+      "name": "deriv-onlinehands-on-assessment",
+      "description": "Local deterministic AI answer evaluation API and CLI built with FastAPI.",
+      "language": "Python",
+      "topics": [
+        "ai-evaluation",
+        "fastapi",
+        "python",
+        "testing"
+      ],
+      "stars": 0,
+      "pushedAt": "2026-06-13T10:04:02Z",
+      "url": "https://github.com/aish-1509/deriv-onlinehands-on-assessment",
+      "homepage": null
+    },
+    {
+      "name": "visual-transformer-from-scratch",
+      "description": "Educational PyTorch implementation of attention, ViT, and CLIP-style contrastive loss.",
+      "language": "Python",
+      "topics": [
+        "attention",
+        "clip",
+        "computer-vision",
+        "pytorch",
+        "vision-transformer"
+      ],
+      "stars": 0,
+      "pushedAt": "2026-06-12T06:35:23Z",
+      "url": "https://github.com/aish-1509/visual-transformer-from-scratch",
+      "homepage": null
+    },
+    {
+      "name": "NexusNTU-Student-Companion",
+      "description": "AI-enabled full-stack companion for international students at NTU, led end to end by Aishwarya Anand.",
+      "language": "JavaScript",
+      "topics": [
+        "gemini",
+        "mongodb",
+        "nodejs",
+        "product-management",
+        "react",
+        "redis"
+      ],
+      "stars": 0,
+      "pushedAt": "2026-06-12T06:21:51Z",
+      "url": "https://github.com/aish-1509/NexusNTU-Student-Companion",
+      "homepage": null
+    },
+    {
+      "name": "writing-quality-ensemble",
+      "description": "Predicting essay quality from keystroke dynamics with feature engineering and model ensembles.",
+      "language": "Python",
+      "topics": [
+        "ensemble-learning",
+        "feature-engineering",
+        "kaggle",
+        "machine-learning",
+        "ntu"
+      ],
+      "stars": 0,
+      "pushedAt": "2026-06-12T06:15:45Z",
+      "url": "https://github.com/aish-1509/writing-quality-ensemble",
+      "homepage": "https://youtu.be/n4zuhEIMuvo"
+    },
+    {
+      "name": "person-attribute-recognition-convnext",
+      "description": "Leakage-safe multi-task person attribute recognition with ConvNeXt and reproducible evaluation.",
+      "language": "Jupyter Notebook",
+      "topics": [
+        "computer-vision",
+        "convnext",
+        "machine-learning",
+        "multitask-learning",
+        "pytorch"
+      ],
+      "stars": 0,
+      "pushedAt": "2026-06-12T06:15:41Z",
+      "url": "https://github.com/aish-1509/person-attribute-recognition-convnext",
+      "homepage": null
+    },
+    {
+      "name": "NLP-Projects",
+      "description": "Attributed NLP learning mirror and reference collection.",
+      "language": "OpenEdge ABL",
+      "topics": [
+        "deep-learning",
+        "learning-resource",
+        "natural-language-processing",
+        "reference-archive"
+      ],
+      "stars": 0,
+      "pushedAt": "2026-06-12T06:15:25Z",
+      "url": "https://github.com/aish-1509/NLP-Projects",
+      "homepage": null
+    },
+    {
+      "name": "Aishwarya-Portfolio",
+      "description": "Aishwarya Anand's responsive portfolio for AI, software, and product work.",
+      "language": "HTML",
+      "topics": [
+        "css",
+        "gsap",
+        "html",
+        "javascript",
+        "portfolio"
+      ],
+      "stars": 0,
+      "pushedAt": "2026-06-12T06:15:19Z",
+      "url": "https://github.com/aish-1509/Aishwarya-Portfolio",
+      "homepage": "https://aishwarya-portfolio-tau.vercel.app"
+    },
+    {
+      "name": "AAPred",
+      "description": "Hybrid Graph-Mamba framework for antibody-antigen binding affinity prediction.",
+      "language": "Python",
+      "topics": [
+        "bioinformatics",
+        "graph-neural-networks",
+        "machine-learning",
+        "mamba",
+        "python"
+      ],
+      "stars": 1,
+      "pushedAt": "2026-06-12T06:15:17Z",
+      "url": "https://github.com/aish-1509/AAPred",
+      "homepage": null
+    },
+    {
+      "name": "web-development-main-projects",
+      "description": "A 29-project practice collection for HTML, CSS, JavaScript, DOM, and browser APIs.",
+      "language": "HTML",
+      "topics": [
+        "css",
+        "frontend",
+        "html",
+        "javascript",
+        "web-development"
+      ],
+      "stars": 0,
+      "pushedAt": "2026-06-12T06:15:13Z",
+      "url": "https://github.com/aish-1509/web-development-main-projects",
+      "homepage": null
+    },
+    {
+      "name": "sentiment-analysis",
+      "description": "Documented placeholder for a future sentiment-analysis implementation.",
+      "language": null,
+      "topics": [
+        "natural-language-processing",
+        "project-placeholder",
+        "sentiment-analysis"
+      ],
+      "stars": 0,
+      "pushedAt": "2026-06-12T06:15:09Z",
+      "url": "https://github.com/aish-1509/sentiment-analysis",
+      "homepage": null
+    },
+    {
+      "name": "optimal-road-trip",
+      "description": "Attributed genetic-algorithm road-trip optimisation learning archive.",
+      "language": "Jupyter Notebook",
+      "topics": [
+        "genetic-algorithm",
+        "jupyter-notebook",
+        "learning-resource",
+        "optimization"
+      ],
+      "stars": 0,
+      "pushedAt": "2026-06-12T06:15:07Z",
+      "url": "https://github.com/aish-1509/optimal-road-trip",
+      "homepage": null
+    },
+    {
+      "name": "follower-factory",
+      "description": "Attributed learning archive for follower-creation pattern analysis and visualisation.",
+      "language": "Jupyter Notebook",
+      "topics": [
+        "data-analysis",
+        "jupyter-notebook",
+        "learning-resource",
+        "social-media"
+      ],
+      "stars": 0,
+      "pushedAt": "2026-06-12T06:15:05Z",
+      "url": "https://github.com/aish-1509/follower-factory",
+      "homepage": null
+    },
+    {
+      "name": "Iris-Flower",
+      "description": "Attributed Iris classification walkthrough covering a complete machine-learning workflow.",
+      "language": "Jupyter Notebook",
+      "topics": [
+        "decision-tree",
+        "iris-dataset",
+        "jupyter-notebook",
+        "machine-learning"
+      ],
+      "stars": 0,
+      "pushedAt": "2026-06-12T06:14:46Z",
+      "url": "https://github.com/aish-1509/Iris-Flower",
+      "homepage": null
+    },
+    {
+      "name": "DEEPLEARNING.AI-SPECIALIZATION",
+      "description": "Documented placeholder for original DeepLearning.AI specialization notes.",
+      "language": null,
+      "topics": [
+        "deep-learning",
+        "learning-notes",
+        "machine-learning"
+      ],
+      "stars": 0,
+      "pushedAt": "2026-06-12T06:14:41Z",
+      "url": "https://github.com/aish-1509/DEEPLEARNING.AI-SPECIALIZATION",
+      "homepage": null
+    },
+    {
+      "name": "Adv-SWE-Project",
+      "description": "Project management, requirements, quality, and risk evidence for the NexusNTU product.",
+      "language": null,
+      "topics": [
+        "ntu",
+        "product-management",
+        "project-planning",
+        "requirements",
+        "software-engineering"
+      ],
+      "stars": 0,
+      "pushedAt": "2026-06-12T06:14:38Z",
+      "url": "https://github.com/aish-1509/Adv-SWE-Project",
+      "homepage": null
+    }
+  ]
+}
