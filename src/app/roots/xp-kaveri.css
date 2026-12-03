@@ -233,3 +233,7 @@
 }
 html[data-mode="focus"] .kv-fx { display: none; }
 html[data-mode="focus"] .kv-spark::before { animation: none; }
+@media (max-width: 680px) {
+  .kv-stops { grid-template-columns: repeat(9, minmax(24px, 1fr)); }
+  .kv-stops::before { display: none; }
+}

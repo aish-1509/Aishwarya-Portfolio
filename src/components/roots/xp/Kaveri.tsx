@@ -1127,7 +1127,7 @@ export function Kaveri() {
         </div>
         <div className="kv-caption" aria-live="polite" aria-atomic="true">
           <p className="kv-cap-kicker">{cap.kicker}</p>
-          <h5 className="kv-cap-title">{cap.title}</h5>
+          <p className="kv-cap-title">{cap.title}</p>
           <p className="kv-cap-text">{cap.text}</p>
           {cap.story && (
             <p className="kv-story">

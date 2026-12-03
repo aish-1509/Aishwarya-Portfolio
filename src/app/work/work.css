@@ -151,3 +151,4 @@
 @media (max-width: 767px) {
   .wa-lens { min-width: 0; max-width: 100%; margin-inline: 0; padding-inline: 0; }
 }
+.work-exhibition { overflow-x: clip; }

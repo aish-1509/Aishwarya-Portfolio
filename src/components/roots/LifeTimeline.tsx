@@ -178,7 +178,7 @@ export function LifeTimeline({ born }: { born: string }) {
         {school.map((c) => (
           <li key={c.id} className="r-tl-item" style={{ "--kind": KIND[c.kind].color } as CSSProperties}>
             <span className="r-tl-when">{datesOf(c)}</span>
-            <Link href={chapterHref(c.id)} className="r-tl-what r-tl-link" transitionTypes={["chapter"]} aria-label={label(c)}>
+            <Link href={chapterHref(c.id)} className="r-tl-what r-tl-link" transitionTypes={["chapter"]}>
               {c.org.replace(", Singapore", "")}
               <span className="r-tl-sub">{c.title}</span>
             </Link>

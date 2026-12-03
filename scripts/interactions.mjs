@@ -58,7 +58,7 @@ const ok = (c, m) => (c ? pass : fail).push(m);
   ok(await dialog.isVisible(), "mobile menu: opens as dialog");
   ok(await dialog.getByRole("link", { name: /Work/ }).isVisible(), "mobile menu: shows nav links");
   await p.keyboard.press("Escape");
-  await p.waitForTimeout(300);
+  await dialog.waitFor({ state: "detached" });
   ok((await p.getByRole("dialog").count()) === 0, "mobile menu: Escape closes it");
   await ctx.close();
 }

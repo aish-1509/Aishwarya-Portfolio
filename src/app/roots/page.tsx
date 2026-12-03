@@ -28,7 +28,6 @@ import { Ambience } from "@/components/roots/home/Ambience";
 import { Prov, ProvKey } from "@/components/roots/home/Prov";
 import { BathBowl, Saambraani } from "@/components/roots/home/Bath";
 import { FlowerBasket, FlowerPicker, FlowerTray, FlowersAhead, PoojaBell } from "@/components/roots/home/Pooja";
-import { GaneshaShop, OfferingTray, PoojaTray } from "@/components/roots/xp/PoojaTray";
 import { AppalamFry, IdliSteamer, SambarPot, SpiceDabba } from "@/components/roots/home/Kitchen";
 import { BananaLeafMeal, FilterCoffee, JeeraRiceDal, KhichdiBowl, OmapodiPress, RasamPot, TemperingPan } from "@/components/roots/home/Meals";
 import { BakeryCase, MasalaPuriPlate } from "@/components/roots/home/Street";
@@ -38,12 +37,7 @@ import { KolamTrace } from "@/components/roots/home/Kolam";
 import { Album, PhotoWall } from "@/components/roots/home/Album";
 import { DayBar } from "@/components/roots/home/DayBar";
 import { Alankaram } from "@/components/roots/xp/Alankaram";
-import { AnkletMemory } from "@/components/roots/xp/AnkletMemory";
-import { Mehendi } from "@/components/roots/xp/Mehendi";
 import { HotButta } from "@/components/roots/xp/Butta";
-import { VegBiryani } from "@/components/roots/xp/Biryani";
-import { Rasmalai } from "@/components/roots/xp/Rasmalai";
-import { Kaveri } from "@/components/roots/xp/Kaveri";
 import { rootsPhotos, type RootsPhotoId } from "@/content/media";
 import { roots } from "@/content/roots";
 import { birthLabel } from "@/content/roots-birth";
@@ -383,7 +377,7 @@ export default function RootsPage() {
             {/* The Kaveri: the map steps aside and the river takes the whole width — the bridge from the Tamil Nadu of the
                 family's roots back up to Karnataka, where it rises, and Bangalore. */}
             <AtlasZone mode="off" step="thanjavur" className="kv-zone">
-              <Kaveri />
+              <MemoryScene id="kaveri" title="The Kaveri, from the hills to the sea" description="The river runs from Talakaveri in Karnataka past Srirangam and Woraiyur, through the delta to the Bay of Bengal." />
             </AtlasZone>
           </div>
         </div>
@@ -583,8 +577,8 @@ export default function RootsPage() {
                   </Prov>
                 </div>
                 <MemoryScene id="ginger-tea" title="Ginger, sukku and clove tea" description="Fresh and dried ginger, cloves and cardamom, boiled together and strained." />
-                <VegBiryani title="A vegetable biryani, from scratch" lead="Basmati washed until the water runs clear, whole spices bloomed in ghee, the layers sealed for the dum — then the lid lifted." />
-                <Rasmalai title="Rasmalai" lead="Milk split into soft chenna, shaped into discs, swollen in syrup and soaked in saffron milk — then the real thing." />
+                <MemoryScene id="biryani" title="A vegetable biryani, from scratch" description="Basmati washed until the water runs clear, whole spices bloomed in ghee, the layers sealed for the dum — then the lid lifted." />
+                <MemoryScene id="rasmalai" title="Rasmalai" description="Milk split into soft chenna, shaped into discs, swollen in syrup and soaked in saffron milk — then the real thing." />
                 <Prov kind="illustration">
                   <BananaLeafMeal title="A banana-leaf meal" note="A traditional vegetarian meal — not a record of one particular day. The sambar and rasam you cook above are served here." />
                 </Prov>
@@ -645,9 +639,9 @@ export default function RootsPage() {
                     <PoojaBell title="A brass bell" note="Rung as the pooja begins." />
                   </Prov>
                 </div>
-                <PoojaTray />
-                <OfferingTray />
-                <GaneshaShop />
+                <MemoryScene id="pooja-tray" title="The pooja tray" description="Vibhuti, kungumam, manjal, chandanam and akshatai sit in boxes on a brass tray." />
+                <MemoryScene id="offering" title="An offering" description="Coconut, bananas, betel and flowers on a brass plate. Families arrange their offerings in different ways." />
+                <MemoryScene id="ganesha" title="Bringing Ganesha home" description="I remember choosing a little Ganesha in a shop. The shelves held figures in clay, painted clay, brass and wood." />
                 <PhotoWall tone="night" ids={["blr-pooja-room", "blr-pooja-lamps", "blr-alankaram", "blr-kuthu-vilakku"]} size="lg" />
                 <Ambience
                   sources={[
@@ -658,7 +652,7 @@ export default function RootsPage() {
               </Room>
 
               <Room id="night">
-                <Mehendi />
+                <MemoryScene id="mehendi" title="Mehendi" description="Henna leaves, the paste and the patterns that stain the skin." />
                 {/* The window and the album side by side, then the night's photographs across the whole width. */}
                 <div className="room-split room-split-window room-split-night">
                   <Prov kind="illustration">
@@ -693,7 +687,7 @@ export default function RootsPage() {
 
           {/* The return, and every photograph: the map steps away so nothing sits over them. */}
           <AtlasZone mode="off" step="home" tone="night" className="home-after">
-            <AnkletMemory />
+            <MemoryScene id="anklet-memory" title="Thatha tying my anklet" description="A memory of my grandfather tying my anklet." />
             <div className="home-return container-wide">
               <Reveal className="b-return-wrap">
                 <article className="b-return" aria-labelledby="b-return-title">

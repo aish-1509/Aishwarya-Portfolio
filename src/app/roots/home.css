@@ -625,3 +625,5 @@ html[data-mode="focus"] :is(.home, .aj) :is(.bloom-ripple, .bath-swirl, .smoke-w
   .amb > span { animation: none !important; transition: none; }
 }
 html[data-mode="focus"] .amb > span { animation: none !important; }
+.day-link { opacity: 1; }
+.day:not([data-tone="night"]) .day-time { color: #754026; }

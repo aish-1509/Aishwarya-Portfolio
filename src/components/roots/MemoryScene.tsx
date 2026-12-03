@@ -3,6 +3,14 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 const scenes = {
+  "kaveri": lazy(() => import("./xp/Kaveri").then(m => ({ default: m.Kaveri }))),
+  "biryani": lazy(() => import("./xp/Biryani").then(m => ({ default: m.VegBiryani }))),
+  "rasmalai": lazy(() => import("./xp/Rasmalai").then(m => ({ default: m.Rasmalai }))),
+  "pooja-tray": lazy(() => import("./xp/PoojaTray").then(m => ({ default: m.PoojaTray }))),
+  "offering": lazy(() => import("./xp/PoojaTray").then(m => ({ default: m.OfferingTray }))),
+  "ganesha": lazy(() => import("./xp/PoojaTray").then(m => ({ default: m.GaneshaShop }))),
+  "mehendi": lazy(() => import("./xp/Mehendi").then(m => ({ default: m.Mehendi }))),
+  "anklet-memory": lazy(() => import("./xp/AnkletMemory").then(m => ({ default: m.AnkletMemory }))),
   "flowering-avenue": lazy(() => import("./xp/FloweringAvenue").then(m => ({ default: m.FloweringAvenue }))),
   jhumkas: lazy(() => import("./xp/Jhumkas").then(m => ({ default: m.Jhumkas }))),
   "banana-plant": lazy(() => import("./xp/BananaPlant").then(m => ({ default: m.BananaPlant }))),

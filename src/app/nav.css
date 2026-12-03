@@ -3,3 +3,4 @@
 
 .nv[data-home]:not([data-scrolled]) .nv-brand-wrap .nv-brand { color: #f7f4eb; }
 .nv[data-home]:not([data-scrolled]) :is(.nv-island, .nv-tools, .nv-menu) { background: var(--bg); }
+.nv[data-home]:not([data-scrolled]) .nv-brand-wrap { background: #151b20; }

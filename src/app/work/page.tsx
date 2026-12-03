@@ -21,8 +21,9 @@ export default function WorkPage() {
       />
 
       <div className="container-wide mb-10"><a href="#open-source" className="link">Jump to public repositories ↓</a></div>
-      <section className="section-tight" style={{ paddingTop: 0 }}>
+      <section className="section-tight work-exhibition" style={{ paddingTop: 0 }}>
         <div className="container-wide">
+          <h2 className="sr-only">Case studies</h2>
           <WorkAtlas />
         </div>
       </section>
