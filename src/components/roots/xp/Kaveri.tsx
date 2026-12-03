@@ -1021,41 +1021,43 @@ export function Kaveri() {
   const lad = ladderAt(focus);
   const stageNode = (
     <div className="kv" data-view={view} data-playing={playing || undefined} data-focus={focus.kind} data-sel={selKey || undefined}>
-      <div className="kv-top">
-        <div className="kv-views" role="radiogroup" aria-label="What the map shows: the river’s geography, or its temples and the Chola landscape">
-          {(
-            [
-              ["geo", "Geography"],
-              ["culture", "Temples & the Cholas"],
-            ] as const
-          ).map(([v, label]) => (
-            <button key={v} type="button" role="radio" aria-checked={view === v} className="kv-view" onClick={() => chooseView(v)}>
-              {label}
-            </button>
-          ))}
-        </div>
-        {view === "culture" && (
-          <div className="kv-themes">
-            {THEMES.map((t) => (
-              <XpButton key={t.id} pressed={focus.kind === "theme" && focus.id === t.id} onClick={() => goTheme(t.id)} className="kv-theme">
-                {t.label}
-              </XpButton>
+      <div className="kv-toolbar">
+        <div className="kv-top">
+          <div className="kv-views" role="radiogroup" aria-label="What the map shows: the river’s geography, or its temples and the Chola landscape">
+            {(
+              [
+                ["geo", "Geography"],
+                ["culture", "Temples & the Cholas"],
+              ] as const
+            ).map(([v, label]) => (
+              <button key={v} type="button" role="radio" aria-checked={view === v} className="kv-view" onClick={() => chooseView(v)}>
+                {label}
+              </button>
             ))}
           </div>
-        )}
-      </div>
+          {view === "culture" && (
+            <div className="kv-themes">
+              {THEMES.map((t) => (
+                <XpButton key={t.id} pressed={focus.kind === "theme" && focus.id === t.id} onClick={() => goTheme(t.id)} className="kv-theme">
+                  {t.label}
+                </XpButton>
+              ))}
+            </div>
+          )}
+        </div>
 
-      <nav className="kv-ladder" aria-label="Closer, step by step: the Kaveri, the Trichy region, Srirangam, Woraiyur">
-        <ol>
-          {LADDER.map((l, i) => (
-            <li key={l.id}>
-              <button type="button" className="kv-rung" aria-current={lad === i ? "true" : undefined} onClick={() => goLadder(i)}>
-                {l.label}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
+        <nav className="kv-ladder" aria-label="Closer, step by step: the Kaveri, the Trichy region, Srirangam, Woraiyur">
+          <ol>
+            {LADDER.map((l, i) => (
+              <li key={l.id}>
+                <button type="button" className="kv-rung" aria-current={lad === i ? "true" : undefined} onClick={() => goLadder(i)}>
+                  {l.label}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
 
       <div
         ref={stageRef}
