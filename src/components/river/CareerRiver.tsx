@@ -366,12 +366,12 @@ const VIEW_KEY = "river-view";
 
 export function CareerRiver() {
   const enhanced = useEnhancedMotion();
-  // A list first, for everyone; the timeline is one click away (and remembered for the visit).
+  // Explore opens on the river. A chosen view persists for the visit; Focus and reduced motion use the list.
   const [view, setView] = useState<"list" | "timeline">(() => {
     try {
-      return typeof window !== "undefined" && sessionStorage.getItem(VIEW_KEY) === "timeline" ? "timeline" : "list";
+      return typeof window !== "undefined" && sessionStorage.getItem(VIEW_KEY) === "list" ? "list" : "timeline";
     } catch {
-      return "list";
+      return "timeline";
     }
   });
   const timeline = enhanced && view === "timeline";

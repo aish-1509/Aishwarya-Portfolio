@@ -2,7 +2,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 import { projectCountWord } from "@/content/projects";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { WorkAtlas } from "@/components/projects/WorkAtlas";
-import { IndependentWork } from "@/components/projects/IndependentWork";
+import { GitHubShelf } from "@/components/projects/GitHubShelf";
 import "./work.css";
 import { Finale } from "@/components/sections/Finale";
 
@@ -16,7 +16,7 @@ export default function WorkPage() {
     <>
       <PageHeader
         eyebrow="Selected work"
-        title="Engineering work"
+        title="Research, evaluation and systems — built then proven."
         lead={`${projectCountWord} case studies across AI evaluation, deep-learning research, production computer vision, full-stack engineering and human-centred research. Each one is honest about method, results and limits — and three let you explore the core idea yourself.`}
       />
 
@@ -28,7 +28,7 @@ export default function WorkPage() {
         </div>
       </section>
 
-      <IndependentWork />
+      <GitHubShelf />
 
       <Finale />
     </>

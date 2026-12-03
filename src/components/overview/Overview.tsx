@@ -7,6 +7,7 @@ import { experience } from "@/content/experience";
 import { projects, type Project } from "@/content/projects";
 import { domains, skills } from "@/content/skills";
 import { logos } from "@/content/logos";
+import eclipse from "@/assets/images/eclipse.webp";
 import { rootsPhotos } from "@/content/media";
 import { KIND, type Kind } from "@/content/career";
 import { ORDER, N, dataPresent, spanOf } from "@/components/river/time";
@@ -44,7 +45,7 @@ function NowTile() {
         Now
       </span>
       <span className="ov-now-mark" aria-hidden>
-        A
+        <Image src={eclipse} alt="" sizes="170px" className="aspect-square w-full rounded-full object-cover mix-blend-screen" />
       </span>
       <span className="ov-foot">
         <span className="ov-title">{apple.title}</span>

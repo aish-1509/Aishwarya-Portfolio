@@ -1,7 +1,7 @@
 import { pageMetadata } from "@/lib/page-metadata";
 import { Finale } from "@/components/sections/Finale";
 import { experience } from "@/content/experience";
-import { profile } from "@/content/profile";
+import { AppleNow } from "@/components/career/AppleNow";
 import Link from "next/link";
 import { Career } from "@/components/career/Career";
 import { Leadership } from "@/components/career/Leadership";
@@ -22,17 +22,14 @@ export const metadata = pageMetadata(
 export default function ExperiencePage() {
   return (
     <>
-      <header className="container-wide pt-28 pb-8" id="now">
-        <p className="eyebrow">Professional experience</p><h1 className="t-display mt-3">Experience</h1>
-        <p className="t-lead mt-4">{profile.availability}.</p>
-        <div className="mt-6 flex flex-wrap gap-5"><a className="btn btn-primary" href={profile.links.resume} download>Download résumé</a><a className="link self-center" href="#universe">Explore the career map ↓</a></div>
-      </header>
-      <section className="container-wide pb-12" aria-label="Selected roles">
+      <AppleNow />
+      <Career />
+      <details className="container-wide py-6">
+        <summary className="link cursor-pointer">Read the employment timeline as text</summary>
         <ol className="role-list">{experience.filter(role => role.kind === "work" && role.id !== "ccds-research").map(role => <li key={role.id}>
           <p>{role.period}</p><div><h2>{role.org}</h2><strong>{role.title}{role.engagement ? ` (${role.engagement})` : ""}</strong><p>{role.summary}</p>{role.project && <Link className="link" href={`/work/${role.project}`}>Read the case study →</Link>}</div>
         </li>)}</ol>
-      </section>
-      <Career />
+      </details>
       <Leadership />
       <Education />
       <Finale />

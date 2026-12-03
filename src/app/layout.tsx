@@ -6,6 +6,9 @@ import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
 import { HashLinks } from "@/components/layout/HashLinks";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { Cursor } from "@/components/fx/Cursor";
+import { EasterEgg } from "@/components/fx/EasterEgg";
 import { Spotlight } from "@/components/motion/Spotlight";
 import { Toaster } from "@/components/fx/Toaster";
 import { ThreadLine } from "@/components/fx/ThreadLine";
@@ -99,10 +102,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <ThemeProvider>
-
+          <SmoothScroll />
           <HashLinks />
           <Spotlight />
-
+          <Cursor />
           <a href="#main" className="skip-link">
             Skip to content
           </a>
@@ -112,7 +115,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
           <CommandPalette />
           <Toaster />
-
+          <EasterEgg />
           <ThreadLine />
         </ThemeProvider>
       </body>

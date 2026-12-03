@@ -1,7 +1,7 @@
 /**
  * Company & institution logos. Every org renders a consistent logo tile using
  * its real mark from `src/content/media.ts` (`art`). An org without artwork —
- * or Apple, when `site.features.appleArtwork` is off — falls back to an
+ * including Apple — falls back to an
  * original colour-coded monogram, so a tile always renders.
  */
 import type { BrandArtKey } from "@/content/media";

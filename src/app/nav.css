@@ -1,6 +1,2 @@
 /* The nav spans what the widest compositions do (the opening, /roots): fluid above 1680, as their containers are. */
 .nv .container-wide { --gutter: clamp(20px, 4.6vw, 8rem); max-width: 124rem; }
-
-.nv[data-home]:not([data-scrolled]) .nv-brand-wrap .nv-brand { color: #f7f4eb; }
-.nv[data-home]:not([data-scrolled]) :is(.nv-island, .nv-tools, .nv-menu) { background: var(--bg); }
-.nv[data-home]:not([data-scrolled]) .nv-brand-wrap { background: #151b20; }

@@ -163,7 +163,7 @@ export function Opening() {
       else nameRef.current?.querySelectorAll(".op-w").forEach((w) => rects.push(rel(w.getBoundingClientRect(), 34, 6)));
       if (plateRef.current) rects.push(rel(plateRef.current.getBoundingClientRect(), 30, 22));
       el.querySelectorAll(".op-statement, .op-say > p[data-on], .op-kicker, .op-caption, .op-cue, .op-index-k, .op-role, .op-role-line, .op-now").forEach((n) => rects.push(...lines(n, 22)));
-      el.querySelectorAll(".op-cta, .op-quiet, .op-cue-arrow, .op-signal").forEach((n) => rects.push(rel(n.getBoundingClientRect(), 22, 2)));
+      el.querySelectorAll(".op-cta, .op-quiet, .op-access, .op-cue-arrow, .op-signal").forEach((n) => rects.push(rel(n.getBoundingClientRect(), 22, 2)));
       return rects;
     };
     const originX = () => (el.querySelector(".op-frame")?.getBoundingClientRect().left ?? 0) - el.getBoundingClientRect().left + parseFloat(getComputedStyle(el.querySelector(".op-frame")!).paddingLeft || "0");
@@ -586,9 +586,18 @@ export function Opening() {
                   <ArrowDown size={17} />
                 </span>
               </a>
+              <a className="op-quiet" href={profile.links.resume} download>Download résumé</a>
               <Portal href="/about" kind="about" className="op-quiet">
                 About me
               </Portal>
+              <div className="op-access">
+                <p>{profile.availability}.</p>
+                <nav aria-label="Professional links">
+                  <a href={profile.links.linkedin}>LinkedIn</a>
+                  <a href={profile.links.github}>GitHub</a>
+                  <a href={`mailto:${profile.links.email}`}>Email me</a>
+                </nav>
+              </div>
             </div>
           </div>
         </div>

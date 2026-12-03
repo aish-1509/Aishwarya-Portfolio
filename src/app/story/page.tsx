@@ -6,7 +6,7 @@ import { SelectedWork } from "@/components/sections/SelectedWork";
 import { Impact } from "@/components/sections/Impact";
 import { IntelligenceUniverse } from "@/components/sections/IntelligenceUniverse";
 import { Narrative } from "@/components/sections/Narrative";
-import Link from "next/link";
+import { AppleChapter } from "@/components/sections/AppleChapter";
 import { Finale } from "@/components/sections/Finale";
 import { NextUp } from "@/components/sections/NextUp";
 import "../home.css";
@@ -28,14 +28,11 @@ export const metadata = pageMetadata(
 export default function StoryPage() {
   return (
     <>
-      <header className="container-wide pt-28 pb-10">
-        <h1 className="t-display">My story</h1>
-        <p className="t-lead mt-4">From my roots in India and Singapore to the experiments that shaped my work as an AI engineer.</p>
-        <nav className="mt-6 flex flex-wrap gap-5" aria-label="Story chapters"><a className="link" href="#path">Career story</a><a className="link" href="#proof">Proof lab</a><a className="link" href="#skills">Skills map</a><Link className="link" href="/roots">Family roots</Link></nav>
-      </header>
+      <h1 className="sr-only">Aishwarya Anand’s story</h1>
       <MyRoots />
       <Narrative />
-      <div id="now" className="container-wide py-10"><Link className="link" href="/experience">Current Apple assignment and work history →</Link></div>
+      <NextUp to="now" title="Now" line="what I’m doing today" />
+      <AppleChapter />
       <NextUp to="career" title="Experience" line="where I’ve worked and studied" tone="soft" />
       <CareerRiver />
       <NextUp to="work" title="The work" line="the seven projects from those roles, and what each one proved" />

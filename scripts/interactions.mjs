@@ -15,7 +15,7 @@ const ok = (c, m) => (c ? pass : fail).push(m);
   const response = await ctx.request.get(new URL(await cv.getAttribute("href"), BASE).href);
   ok(response.ok() && (await response.body()).subarray(0, 5).toString() === "%PDF-", "résumé link serves a PDF");
   for (const name of ["GitHub", "LinkedIn", "Email me"]) {
-    ok(await p.locator("main").getByRole("link", { name, exact: true }).isVisible(), name + " visible from home");
+    ok(await p.locator(".hero-shell").getByRole("link", { name, exact: true }).isVisible(), name + " visible from home");
   }
   await p.goto(BASE + "/work/llm-evaluation-panasonic");
   const tabs = p.getByRole("tablist", { name: "Architecture" }).getByRole("tab");
