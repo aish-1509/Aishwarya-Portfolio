@@ -69,6 +69,25 @@ try {
       await p.locator(selector).waitFor();
     }
   });
+  await journey("kolam closes, resets and tolerates an early animation frame", async (p) => {
+    await p.goto(base + "/roots#home-door");
+    const kolam = p.locator(".kolam");
+    await kolam.getByRole("button", { name: "Show finished pattern" }).click();
+    assert.equal(await kolam.getAttribute("data-done"), "true");
+    await kolam.getByRole("button", { name: "Start again" }).click();
+    await p.emulateMedia({ reducedMotion: "no-preference" });
+    await p.evaluate(() => {
+      const raf = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = callback => {
+        window.requestAnimationFrame = raf;
+        return raf(() => callback(performance.now() - 120));
+      };
+      Array.from(document.querySelectorAll(".kolam button")).find(button => button.textContent === "Draw it for me").click();
+    });
+    await p.locator(".kolam[data-done]").waitFor();
+    await kolam.getByRole("button", { name: "Start again" }).click();
+    assert.equal(await kolam.getAttribute("data-done"), null);
+  });
   await journey("cross-project filtering", async (p) => {
     await p.goto(base + "/work");
     await p.getByRole("button", { name: "LLM", exact: true }).click();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { useAtlas } from "@/components/roots/atlas/state";
 
 /**
@@ -88,7 +88,8 @@ export function KolamTrace({ title, note }: { title: string; note: string }) {
   const [k, setK] = useState(0);
   const svg = useRef<SVGSVGElement>(null);
   const auto = useRef(0);
-  const done = k >= pts.length - 2;
+  const done = k === pts.length - 1;
+  useEffect(() => () => cancelAnimationFrame(auto.current), []);
 
   const drawn = useMemo(() => "M" + pts.slice(0, Math.max(2, k + 1)).map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L"), [pts, k]);
   const guide = useMemo(() => "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L"), [pts]);
@@ -103,20 +104,30 @@ export function KolamTrace({ title, note }: { title: string; note: string }) {
     let next = k;
     for (let i = k; i < Math.min(pts.length, k + 40); i++) if (Math.hypot(pts[i][0] - x, pts[i][1] - y) < 16) next = i;
     if (next !== k) {
-      setK(next);
-      if (next >= pts.length - 2) finish();
+      if (next >= pts.length - 2) complete();
+      else setK(next);
     }
   };
   const finish = () => {
     a.explore("kolam");
     a.open(`kolam-${pid}`);
   };
+  const complete = () => {
+    cancelAnimationFrame(auto.current);
+    setK(pts.length - 1);
+    finish();
+  };
   const drawForMe = () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      complete();
+      return;
+    }
     cancelAnimationFrame(auto.current);
     const t0 = performance.now();
     const from = k;
     const run = (now: number) => {
-      const t = Math.min(1, (now - t0) / 3200);
+      // The first frame can begin before the click handler’s performance.now().
+      const t = Math.max(0, Math.min(1, (now - t0) / 3200));
       setK(Math.round(from + (pts.length - 1 - from) * t));
       if (t < 1) auto.current = requestAnimationFrame(run);
       else finish();
@@ -171,6 +182,9 @@ export function KolamTrace({ title, note }: { title: string; note: string }) {
         <span className="bath-btns">
           <button type="button" className="bath-btn" onClick={drawForMe} disabled={done}>
             Draw it for me
+          </button>
+          <button type="button" className="bath-btn" onClick={complete} disabled={done}>
+            Show finished pattern
           </button>
           <button
             type="button"
