@@ -16,6 +16,7 @@ export function RootsCard({ size = "about" }: { size?: "about" | "home" }) {
           src={rootsPhotos["kamalavalli-tank"].src}
           alt=""
           fill
+          preload={size === "home"}
           placeholder="blur"
           sizes={size === "home" ? "(min-width: 1680px) 700px, (min-width: 640px) 42vw, 100vw" : "(min-width: 640px) 260px, 100vw"}
           style={{ objectFit: "cover" }}

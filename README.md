@@ -17,7 +17,7 @@ with Apple), built as a fast, accessible, statically-rendered site.
 ## Getting started
 
 ```bash
-npm install
+npm ci
 npm run dev        # http://localhost:3000
 npm run build      # production build
 npm start          # serve the production build
@@ -31,7 +31,8 @@ npx tsc --noEmit   # typecheck
 src/
   app/                      # routes (App Router)
     page.tsx                # recruiter introduction, résumé and featured work
-    story/ roots/ about/ work/ work/[slug]/ experience/ contact/
+    story/ roots/ roots/photos/ about/ work/ work/[slug]/ experience/ contact/
+    resume/ research/ lab/   # printable recruiter view, research records, browser experiments
     not-found.tsx  sitemap.ts  robots.ts  opengraph-image.tsx (portrait share card)
     layout.tsx  globals.css  # root layout + design tokens
   assets/images/            # processed photos, logos and artwork (see docs/IMAGE_MANIFEST.md)
@@ -54,11 +55,14 @@ images/       # raw image drop folder — git-ignored; the site uses src/assets/
 
 ## Editing content
 
-All copy, projects and imagery are **data-driven** — edit the files in `src/content/`, never
-the components:
+Professional records and project evidence live in `src/content/`. For example:
 
 - `profile.ts` — name, taglines, bio, manifesto, education (NTU + NPS), skills, languages,
   impact metrics (each with its org's logo), narrative chapters (each with its logos), links
+- `career.ts` and `study-records.ts` — shared role, dates, research protocols and measured outcomes.
+- `aapred-folds.json` — original fold-level research results.
+- `independent-work.ts` — independently shareable projects.
+- `public-excerpts.ts` — cited passages used for browser-local portfolio search.
 - `projects.ts` — the seven case studies (problem → contribution → approach → evaluation →
   results → limitations). Cover motif per slug is mapped in `components/ui/Cover.tsx`; the
   logo on each cover in `components/ui/BrandCover.tsx`.
@@ -70,21 +74,22 @@ the components:
 
 ## Testing
 
-With the app running (`npm start` on a port), point the scripts at it:
+Run `npm test` with Node 22.13 or later for the notebook and retrieval tests. With the production server running, point the browser suites at its URL.
 
 ```bash
 BASE=http://localhost:3100 node scripts/shots.mjs         # full-page screenshots to /tmp/shots + audit
-BASE=http://localhost:3100 node scripts/interactions.mjs  # recruiter and keyboard checks
+BASE=http://localhost:3100 npm run test:browser          # recruiter, keyboard and notebook journeys
 ```
 
 Inside the Claude Code sandbox (no ports), use the in-process harness instead — `scripts/qa/README.md`;
 `scripts/qa/tests/river.cjs` is the career river's full suite.
 
-These drive the **system Chrome** via Playwright. See `docs/QA_REPORT.md` for the latest run.
+The default browser is system Chrome. The notebook suite also accepts `ENGINE=webkit`. The earlier QA report in `docs/` records the original site baseline.
 
 ## Production deployment
 
 The `main` branch of `aish-1509/Aishwarya-Portfolio` deploys to Vercel using the Next.js preset.
+The production build runs the unit suite and lint before compiling Next.js.
 The production domain in `src/lib/site.ts` drives canonical URLs, the sitemap and link previews.
 Set `NEXT_PUBLIC_SITE_URL` if the production domain changes.
 
