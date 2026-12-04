@@ -21,16 +21,11 @@ const catalogue = [
     tags: topics[p.slug],
     href: "/work/" + p.slug,
   })),
-  ...independentWork.map((p, i) => ({
+  ...independentWork.map((p) => ({
     title: p.name,
-    origin:
-      i === 1
-        ? "Public coding assessment"
-        : i === 2
-          ? "Public team project"
-          : "Public engineering project",
-    tags: i === 2 ? ["AI/ML"] : ["Computer vision", "Engineering"],
-    href: i === 1 ? "/work/point-cloud" : profile.links.github + "/" + p.repo,
+    origin: p.origin,
+    tags: p.tags,
+    href: p.href ?? profile.links.github + "/" + p.repo,
   })),
   {
     title: "Vision Transformer from scratch",

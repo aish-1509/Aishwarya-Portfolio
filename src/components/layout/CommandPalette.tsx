@@ -92,6 +92,7 @@ export function CommandPalette({ open, setOpen }: { open: boolean; setOpen: (ope
     return [
       { id: "home", group: "Navigate", title: "Home", icon: Home, run: go("/") },
       { id: "lab", group: "Navigate", title: "Intelligence Lab", hint: "Run the experiments", icon: Hash, run: go("/lab") },
+      { id: "answer-evaluator", group: "Projects", title: "AI answer evaluation API", hint: "FastAPI, command line and scoring evidence", icon: FileText, run: go("/work/ai-evaluation-api") },
       { id: "research", group: "Navigate", title: "Research", hint: "Studies, protocols and sources", icon: FileText, run: go("/research") },
       { id: "resume", group: "Navigate", title: "Recruiter View and résumé", hint: "Experience, availability and download", icon: FileText, run: go("/resume") },
       { id: "story", group: "Navigate", title: "My story", hint: "The whole story — roots to now, every role, the work, the Proof lab, the map", icon: FileText, run: go("/story") },

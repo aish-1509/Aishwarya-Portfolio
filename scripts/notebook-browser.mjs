@@ -113,7 +113,11 @@ try {
   await journey("cross-project filtering", async (p) => {
     await p.goto(base + "/work");
     await p.getByRole("button", { name: "LLM", exact: true }).click();
-    assert.equal(await p.locator(".nb-finder li").count(), 2);
+    assert.equal(await p.locator(".nb-finder li").count(), 3);
+    await p.locator(".nb-finder").getByRole("link", { name: "AI answer evaluation API" }).click();
+    await p.getByText("Inspect two scoring failures").click();
+    await p.getByText(/produce a score of 0.8889/).waitFor();
+    await p.goto(base + "/work");
     await p
       .getByRole("button", { name: "Computer vision", exact: true })
       .first()

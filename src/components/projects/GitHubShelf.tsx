@@ -21,7 +21,7 @@ export function GitHubShelf() {
           Code, in the open.
         </h2>
         <p className="t-lead mt-4 max-w-[52ch] pretty">
-          Three featured engineering projects, followed by more public repositories from {data.user}.
+          Engineering projects, assessment code and research repositories from {data.user}.
         </p>
         <ul className="gh-list">
           {independentWork.map(project => (
