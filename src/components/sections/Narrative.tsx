@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
+import { BookOpen, Orbit } from "lucide-react";
 import {
   motion,
   useMotionTemplate,
@@ -17,7 +18,8 @@ import { CompanyLogo, artAllowed } from "@/components/ui/CompanyLogo";
 import { LogoTile } from "@/components/ui/LogoTile";
 import { scrollSpring } from "@/lib/motion";
 import { stable } from "@/lib/stable";
-import { useEnhancedMotion } from "@/lib/useEnhancedMotion";
+import { useMode } from "@/lib/mode";
+import { useHydrated, useMediaQuery } from "@/lib/useEnhancedMotion";
 
 const BEATS = profile.narrative;
 const N = BEATS.length;
@@ -276,7 +278,7 @@ function ScrollStage() {
         className="sticky flex flex-col overflow-hidden"
         style={{ top: "var(--nav-h)", height: "calc(100svh - var(--nav-h))" }}
       >
-        <div className="container-wide w-full pt-5 md:pt-8">
+        <div className="path-rail-wrap container-wide w-full pt-5 md:pt-8">
           <ol className="path-rail">
             {BEATS.map((_, i) => (
               <RailItem key={i} progress={smooth} i={i} />
@@ -288,8 +290,8 @@ function ScrollStage() {
           </div>
         </div>
 
-        <div className="container-wide grid w-full flex-1 items-center gap-6 lg:grid-cols-12 lg:gap-14">
-          <div className="order-2 lg:order-1 lg:col-span-6">
+        <div className="path-layout container-wide grid w-full flex-1 items-center gap-6 lg:grid-cols-12 lg:gap-14">
+          <div className="path-art order-2 lg:order-1 lg:col-span-6">
             <motion.div className="orbit relative mx-auto aspect-square" style={{ "--rot": rot } as unknown as CSSProperties}>
               <motion.div className="orbit-glow" style={{ background: glow }} />
               <Rings progress={smooth} color={color} />
@@ -311,17 +313,33 @@ function ScrollStage() {
   );
 }
 
-/**
- * The path — the career as six chapters, arriving at Now: Apple. With motion, a
- * pinned stage crossfades the chapters while each one's organisations fly onto
- * the orbit, the scene's colour morphs per chapter and a rail shows progress; at
- * Now the rings take the six colours of Apple's 1977 mark and the mark takes the
- * core; the animated stage is
- * `aria-hidden` and mirrored by a screen-reader list. Without motion (server,
- * no JS, reduced motion) it's a static, fully readable list.
- */
+function ChapterView({ defaultRings }: { defaultRings: boolean }) {
+  const hydrated = useHydrated();
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const rings = hydrated && (choice ?? defaultRings);
+
+  return (
+    <div id="chapter-rings" style={{ scrollMarginTop: "var(--nav-h)" }}>
+      {hydrated && (
+        <div className="container flex flex-wrap items-center gap-5 py-5">
+          <button className="btn btn-outline" type="button" aria-controls="chapter-view" onClick={() => setChoice(!rings)}>
+            {rings ? <BookOpen size={18} aria-hidden /> : <Orbit size={18} aria-hidden />}
+            {rings ? "Read chapters as text" : "Show chapter rings"}
+          </button>
+          {rings && <span className="text-sm">Scroll through six chapters</span>}
+        </div>
+      )}
+      <div id="chapter-view">
+        {rings && <ScrollStage />}
+        <BeatList srOnly={rings} />
+      </div>
+    </div>
+  );
+}
+
 export function Narrative() {
-  const enhanced = useEnhancedMotion();
+  const mode = useMode();
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
   return (
     <section id="path" data-section="My story" className="inverse section-tight" aria-labelledby="path-title" style={{ scrollMarginTop: "var(--nav-h)" }}>
       <header className="container">
@@ -334,14 +352,7 @@ export function Narrative() {
           </h2>
         </div>
       </header>
-      {enhanced ? (
-        <>
-          <details className="container mt-8"><summary className="link cursor-pointer">Read the career chapters</summary><BeatList /></details>
-          <ScrollStage />
-        </>
-      ) : (
-        <BeatList />
-      )}
+      <ChapterView key={`${mode}-${reduced}`} defaultRings={mode === "explore" && !reduced} />
     </section>
   );
 }

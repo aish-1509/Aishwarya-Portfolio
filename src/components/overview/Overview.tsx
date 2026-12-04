@@ -76,8 +76,8 @@ function RootsTile() {
 /* ---------------------------------------------------------------- story */
 function StoryTile() {
   return (
-    <Link href="/story#path" className="ov-tile ov-dark ov-story" data-cursor="Open">
-      <span className="ov-k">My story</span>
+    <Link href="/story#chapter-rings" className="ov-tile ov-dark ov-story" data-cursor="Open">
+      <span className="ov-k">My story · Chapter rings</span>
       <span className="ov-story-title">From studying intelligence to measuring whether it can be trusted.</span>
       <ol className="ov-chapters" aria-label="Six chapters">
         {profile.narrative.map((b, i) => (

@@ -832,6 +832,17 @@ html[data-mode="focus"] .path-now-dot { animation: none; }
   color: var(--fg-muted);
 }
 
+/* A phone held sideways has room beside the copy, but too little below it for the orbit. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .path-rail-wrap { padding-top: 0.5rem; }
+  .path-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1rem; }
+  .path-art { grid-column: 1; order: 0; }
+  .path-copy { grid-column: 2; order: 1; height: 100%; min-height: 0; }
+  .path-layout .orbit { width: min(30vw, 52svh); }
+  .path-title { margin-top: 0.5rem; font-size: clamp(1.3rem, 3vw, 2rem); }
+  .path-body { margin-top: 0.6rem; font-size: 1rem; line-height: 1.35; }
+}
+
 /* --- Eclipse (Now: Apple) ---------------------------------------------------- */
 .eclipse-frame {
   height: calc(100svh - var(--nav-h));

@@ -45,7 +45,7 @@ export const OPEN_PALETTE = "open-command-palette";
 export const openPalette = () => window.dispatchEvent(new Event(OPEN_PALETTE));
 
 const SECTIONS: [string, string][] = [
-  ["path", "My story — how I got here"],
+  ["chapter-rings", "My story — chapter rings"],
   ["now", "Now — what I’m doing today"],
   ["career", "Experience — every role and school"],
   ["work", "The work"],

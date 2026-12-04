@@ -112,6 +112,34 @@ const ok = (c, m) => (c ? pass : fail).push(m);
   await ctx.close();
 }
 
+// Visitors who prefer reduced motion can still choose the scroll-driven story.
+{
+  const p = await browser.newPage({ reducedMotion: "reduce", viewport: { width: 844, height: 390 } });
+  await p.goto(BASE + "/story#chapter-rings");
+  await p.getByRole("button", { name: "Show chapter rings" }).click();
+  const stage = p.locator("#chapter-view .sticky");
+  await stage.waitFor();
+  for (const chapter of [0, 1, 2, 3, 4, 5, 2]) {
+    await stage.evaluate((el, i) => {
+      const track = el.parentElement;
+      const top = window.scrollY + track.getBoundingClientRect().top;
+      window.scrollTo(0, top + ((i + 0.5) / 6) * (track.offsetHeight - window.innerHeight));
+    }, chapter);
+    await p.waitForFunction(i => {
+      const copy = document.querySelector(".path-copy")?.children[i];
+      const orbit = document.querySelector(".orbit")?.getBoundingClientRect();
+      const mark = document.querySelector(".orbit-now");
+      return copy && Number(getComputedStyle(copy).opacity) > 0.95 &&
+        orbit && orbit.top >= 0 && orbit.bottom <= innerHeight &&
+        mark && (i === 5 ? Number(getComputedStyle(mark).opacity) > 0.95 : Number(getComputedStyle(mark).opacity) < 0.05);
+    }, chapter);
+  }
+  ok(true, "opted-in rings stay pinned through six chapters, arrive at Apple and reverse on scroll");
+  await p.getByRole("button", { name: "Read chapters as text" }).click();
+  ok(await stage.count() === 0 && await p.locator("#chapter-view ol > li").count() === 6, "chapter rings switch back to all six readable chapters");
+  await p.close();
+}
+
 // A closing Motion layer must keep its active chapter until its exit completes.
 {
   const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
