@@ -47,6 +47,28 @@ try {
       /MOE Tuition Grant/,
     );
   });
+  await journey("phone employment dates fit the screen", async (p) => {
+    await p.setViewportSize({ width: 375, height: 812 });
+    await p.goto(base + "/experience");
+    const dates = p.locator(".now-facts dd").last();
+    assert.match(await dates.innerText(), /September 2026 – Present/);
+    const box = await dates.boundingBox();
+    assert.ok(box && box.x >= 0 && box.x + box.width <= 375);
+  });
+  await journey("career project links and bookmarked sections", async (p) => {
+    await p.goto(base + "/story");
+    const projects = p.locator("li[id^='project-'] a");
+    assert.equal(await projects.count(), 7);
+    const href = await projects.first().getAttribute("href");
+    await projects.first().click();
+    await p.waitForURL(base + href);
+  });
+  await journey("kitchen drawings load from their bookmarked stations", async (p) => {
+    for (const [hash, selector] of [["banana-leaf", ".meal-leaf"], ["butta", ".xp-butta"]]) {
+      await p.goto(base + "/roots#" + hash);
+      await p.locator(selector).waitFor();
+    }
+  });
   await journey("cross-project filtering", async (p) => {
     await p.goto(base + "/work");
     await p.getByRole("button", { name: "LLM", exact: true }).click();

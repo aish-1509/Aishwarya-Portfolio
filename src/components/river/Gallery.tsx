@@ -165,7 +165,7 @@ function ChapterCard({ c, k, onRef }: { c: Chapter; k: number; onRef: (k: number
               </Magnetic>
               {c.kind !== "education" &&
                 c.projects.map((slug) => (
-                  <a key={slug} href={`#project-${slug}`} className="rv-ghost" tabIndex={active ? 0 : -1}>
+                  <a key={slug} href={`/work/${slug}`} className="rv-ghost" tabIndex={active ? 0 : -1}>
                     Its project <ArrowDown size={15} aria-hidden />
                   </a>
                 ))}

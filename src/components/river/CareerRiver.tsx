@@ -329,7 +329,7 @@ function Calm() {
             {made.length > 0 && (
               <span className="rv-calm-made">
                 {made.map((p) => (
-                  <a key={p!.slug} href={`#project-${p!.slug}`} className="rv-calm-proj">
+                  <a key={p!.slug} href={`/work/${p!.slug}`} className="rv-calm-proj">
                     <span className="rv-calm-proj-k">{c.kind === "education" ? "Final-year project" : "Project"}</span>
                     {p!.shortTitle}
                     <ArrowDown size={13} aria-hidden />

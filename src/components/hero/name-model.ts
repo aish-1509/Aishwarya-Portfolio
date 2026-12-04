@@ -94,7 +94,7 @@ export type Compose = {
 };
 
 function webGLRenderer(canvas: HTMLCanvasElement) {
-  const g = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
+  const g = canvas.getContext("webgl", { failIfMajorPerformanceCaveat: true, powerPreference: "low-power", alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
   if (!g || g.isContextLost()) throw new Error("WebGL unavailable");
   const prog = program(g);
   const attr = (name: string) => g.getAttribLocation(prog, name);

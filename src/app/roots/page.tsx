@@ -29,7 +29,7 @@ import { Prov, ProvKey } from "@/components/roots/home/Prov";
 import { BathBowl, Saambraani } from "@/components/roots/home/Bath";
 import { FlowerBasket, FlowerPicker, FlowerTray, FlowersAhead, PoojaBell } from "@/components/roots/home/Pooja";
 import { AppalamFry, IdliSteamer, SambarPot, SpiceDabba } from "@/components/roots/home/Kitchen";
-import { BananaLeafMeal, FilterCoffee, JeeraRiceDal, KhichdiBowl, OmapodiPress, RasamPot, TemperingPan } from "@/components/roots/home/Meals";
+import { FilterCoffee, JeeraRiceDal, KhichdiBowl, OmapodiPress, RasamPot, TemperingPan } from "@/components/roots/home/Meals";
 import { BakeryCase, MasalaPuriPlate } from "@/components/roots/home/Street";
 import { MonsoonWindow, MorningWindow } from "@/components/roots/home/Window";
 import { FamilyAlbum, MemoryShelf } from "@/components/roots/home/Keepsakes";
@@ -37,7 +37,6 @@ import { KolamTrace } from "@/components/roots/home/Kolam";
 import { Album, PhotoWall } from "@/components/roots/home/Album";
 import { DayBar } from "@/components/roots/home/DayBar";
 import { Alankaram } from "@/components/roots/xp/Alankaram";
-import { HotButta } from "@/components/roots/xp/Butta";
 import { rootsPhotos, type RootsPhotoId } from "@/content/media";
 import { roots } from "@/content/roots";
 import { birthLabel } from "@/content/roots-birth";
@@ -581,14 +580,14 @@ export default function RootsPage() {
                 <MemoryScene id="biryani" title="A vegetable biryani, from scratch" description="Basmati washed until the water runs clear, whole spices bloomed in ghee, the layers sealed for the dum — then the lid lifted." />
                 <MemoryScene id="rasmalai" title="Rasmalai" description="Milk split into soft chenna, shaped into discs, swollen in syrup and soaked in saffron milk — then the real thing." />
                 <Prov kind="illustration">
-                  <BananaLeafMeal title="A banana-leaf meal" note="A traditional vegetarian meal — not a record of one particular day. The sambar and rasam you cook above are served here." />
+                  <MemoryScene id="banana-leaf" title="A banana-leaf meal" description="A traditional vegetarian meal — not a record of one particular day. The sambar and rasam you cook above are served here." />
                 </Prov>
                 <PhotoWall ids={["blr-lunch-table-man", "blr-lunch-table", "blr-lunch-spread", "blr-lunch-table-2", "blr-lunch-spread-2", "blr-lunch-pans", "blr-tempered-rice", "blr-sweet-rice", "blr-vadam", "blr-appalam", "blr-spice-dabba"]} />
                 <Ambience sources={[{ when: "khichdi-lid", kind: "steam", at: ".meal-khichdi" }]} />
               </Room>
 
               <Room id="city">
-                <HotButta title="Hot butta" note="Roasted on the coals, rubbed with lemon and chilli — a Bangalore taste I remember." />
+                <MemoryScene id="butta" title="Hot butta" description="Roasted on the coals, rubbed with lemon and chilli — a Bangalore taste I remember." />
                 <div className="room-grid room-grid-fit room-grid-city">
                   <Prov kind="remembered">
                     <MasalaPuriPlate title="Masala puri" note="Bangalore-style, built up layer by layer — the inexpensive local food I remember from near the Raghavendra temple." />

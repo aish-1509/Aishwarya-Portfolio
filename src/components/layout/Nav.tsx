@@ -241,7 +241,7 @@ export function Nav() {
         {open && (
           <motion.div
             className="nv-sheet"
-            initial={{ opacity: 0 }}
+            initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
@@ -260,7 +260,7 @@ export function Nav() {
             </div>
             <motion.ul
               className="container-wide nv-sheet-list"
-              initial="hidden"
+              initial={reduce ? false : "hidden"}
               animate="show"
               variants={{ hidden: {}, show: { transition: { staggerChildren: reduce ? 0 : 0.06, delayChildren: 0.06 } } }}
             >

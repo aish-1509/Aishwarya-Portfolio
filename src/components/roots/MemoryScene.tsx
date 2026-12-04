@@ -2,7 +2,17 @@
 
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
+type ExhibitCopy = { title: string; lead: string };
+
 const scenes = {
+  "banana-leaf": lazy(async () => {
+    const { BananaLeafMeal } = await import("./home/Meals");
+    return { default: ({ title, lead }: ExhibitCopy) => <BananaLeafMeal title={title} note={lead} /> };
+  }),
+  butta: lazy(async () => {
+    const { HotButta } = await import("./xp/Butta");
+    return { default: ({ title, lead }: ExhibitCopy) => <HotButta title={title} note={lead} /> };
+  }),
   "kaveri": lazy(() => import("./xp/Kaveri").then(m => ({ default: m.Kaveri }))),
   "biryani": lazy(() => import("./xp/Biryani").then(m => ({ default: m.VegBiryani }))),
   "rasmalai": lazy(() => import("./xp/Rasmalai").then(m => ({ default: m.Rasmalai }))),

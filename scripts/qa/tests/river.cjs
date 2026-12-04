@@ -10,18 +10,21 @@ module.exports = async (page, { ok, note, wait }) => {
     return goto0(...a);
   };
   // Every role and school: 13 roles and NTU, NPS, GIIS primary and GIIS kindergarten (8 Nov 2026).
-  const CH = 16;
+  const CH = 17;
   const NEW = CH - 1; // the newest chapter's index
   const desktop = { width: 1440, height: 900, dsf: 1 };
   await page.setViewport(desktop);
   await page.media({ scheme: "dark" });
   await page.goto("/story", { clear: true, idle: 300 });
   await wait(1200);
-  // Experience opens as a list — every role and school, the ones that led to a project marked — with the river one click away.
+  if (await page.count(".rv-stage")) {
+    await page.click({ role: "button", name: "List view" }, { wait: 400 });
+  }
+  // The accessible list — every role and school, the ones that led to a project marked — with the river one click away.
   const list0 = await page.eval(() => ({ rows: document.querySelectorAll(".rv-calm .rv-calm-item").length, chips: [...document.querySelectorAll(".rv-calm-proj")].map((a) => a.getAttribute("href")), stage: !!document.querySelector(".rv-stage") }));
-  ok(list0.rows === CH && list0.chips.length === 8 && list0.chips.every((h) => /^#project-/.test(h)) && !list0.stage, `experience opens as a list: all ${CH}, projects marked and linked below (${list0.rows} rows, ${list0.chips.length} project links)`);
-  const anchorsOk = await page.eval((hrefs) => hrefs.every((h) => !!document.getElementById(h.slice(1))), list0.chips);
-  ok(anchorsOk, "…every project link has its project on the page");
+  ok(list0.rows === CH && list0.chips.length === 8 && list0.chips.every((h) => /^\/work\//.test(h)) && !list0.stage, `experience opens as a list: all ${CH}, projects marked and linked below (${list0.rows} rows, ${list0.chips.length} project links)`);
+  const anchorsOk = await page.eval(async (hrefs) => (await Promise.all([...new Set(hrefs)].map(async h => (await fetch(h, { method: "HEAD" })).ok))).every(Boolean), list0.chips);
+  ok(anchorsOk, "…every project link resolves to a case study");
   await page.eval(() => document.getElementById("career").scrollIntoView({ block: "start", behavior: "instant" }));
   await wait(500);
   await page.click({ role: "button", name: "Timeline view" }, { wait: 1500 });

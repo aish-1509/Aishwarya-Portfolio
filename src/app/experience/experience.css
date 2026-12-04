@@ -20,6 +20,7 @@
     radial-gradient(40% 50% at 12% 90%, rgba(255, 255, 255, 0.05), transparent 70%);
 }
 .now-grid {
+  grid-template-columns: minmax(0, 1fr);
   position: relative;
   display: grid;
   gap: clamp(40px, 5vw, 80px);
@@ -99,7 +100,8 @@
   padding-top: 22px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
-.now-facts dt { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(245, 245, 247, 0.45); }
+.now-copy, .now-art { min-width: 0; }
+.now-facts dt { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(245, 245, 247, 0.64); }
 .now-facts dd { margin-top: 6px; font-size: 1.02rem; font-weight: 500; color: #f5f5f7; }
 .now-summary { margin-top: 26px; max-width: 48ch; font-size: clamp(1.05rem, 1.25vw, 1.2rem); line-height: 1.6; color: rgba(245, 245, 247, 0.78); }
 .now-skills { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -561,7 +563,7 @@
 .chapter-body { margin-top: 26px; display: grid; gap: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .chapter-sec { min-width: 0; }
 .chapter-what { grid-column: 1 / -1; }
-.chapter-h { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(245, 245, 247, 0.45); }
+.chapter-h { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(245, 245, 247, 0.64); }
 .chapter-list { margin-top: 10px; display: grid; gap: 10px; }
 .chapter-list li { position: relative; padding-left: 18px; font-size: 0.98rem; line-height: 1.55; color: rgba(245, 245, 247, 0.84); }
 .chapter-list li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 7px; height: 7px; border-radius: 999px; background: var(--c0, #fff); box-shadow: 0 0 10px var(--c0, #fff); }
@@ -571,7 +573,7 @@
 .chapter-facts dd { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.03em; color: #fff; font-variant-numeric: tabular-nums; }
 .chapter-facts dt { margin-top: 2px; font-size: 0.8rem; line-height: 1.35; color: rgba(245, 245, 247, 0.6); }
 .chapter-skills { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 7px; }
-.chapter-note { margin-top: 10px; font-size: 0.8rem; color: rgba(245, 245, 247, 0.45); }
+.chapter-note { margin-top: 10px; font-size: 0.8rem; color: rgba(245, 245, 247, 0.64); }
 .skill-chip {
   display: inline-flex;
   align-items: center;
@@ -661,7 +663,7 @@
   background: color-mix(in srgb, var(--dom) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--dom) 36%, transparent);
 }
-.venn-empty { margin-top: 10px; font-size: 0.85rem; color: rgba(245, 245, 247, 0.45); }
+.venn-empty { margin-top: 10px; font-size: 0.85rem; color: rgba(245, 245, 247, 0.64); }
 .compare-rows { margin-top: 24px; display: grid; gap: 2px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
 .compare-rows > div {
   display: grid;
@@ -681,12 +683,12 @@
 .spans-label { font-size: 0.74rem; font-weight: 800; color: rgba(245, 245, 247, 0.6); }
 .spans-track { position: relative; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); }
 .spans-bar { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--c0); box-shadow: 0 0 14px color-mix(in srgb, var(--c0) 60%, transparent); transform-origin: left; }
-.spans-axis { display: flex; justify-content: space-between; padding-left: 28px; font-size: 0.72rem; font-variant-numeric: tabular-nums; color: rgba(245, 245, 247, 0.45); }
+.spans-axis { display: flex; justify-content: space-between; padding-left: 28px; font-size: 0.72rem; font-variant-numeric: tabular-nums; color: rgba(245, 245, 247, 0.64); }
 
 /* --- Filters + time --------------------------------------------------------- */
 .filters { display: grid; gap: 10px; }
 .filters-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; overflow: hidden; }
-.filters-k, .scrub-k { margin-right: 6px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(245, 245, 247, 0.45); }
+.filters-k, .scrub-k { margin-right: 6px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(245, 245, 247, 0.64); }
 .dom-chip {
   display: inline-flex;
   align-items: center;
@@ -745,7 +747,7 @@
 .scrub-track:focus-visible { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7); }
 .scrub-rail { position: absolute; left: 0; right: 0; top: 22px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, rgba(255, 179, 64, 0.45), rgba(215, 124, 255, 0.45) 40%, rgba(91, 155, 255, 0.55) 75%, rgba(245, 245, 247, 0.7)); }
 .scrub-break { position: absolute; top: 15px; width: 10px; height: 17px; margin-left: -5px; background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(255, 255, 255, 0.4) 3px 4.5px); border-radius: 2px; }
-.scrub-year { position: absolute; top: 34px; transform: translateX(-50%); font-size: 0.7rem; font-weight: 600; font-variant-numeric: tabular-nums; color: rgba(245, 245, 247, 0.45); }
+.scrub-year { position: absolute; top: 34px; transform: translateX(-50%); font-size: 0.7rem; font-weight: 600; font-variant-numeric: tabular-nums; color: rgba(245, 245, 247, 0.64); }
 .scrub-dot { position: absolute; top: 20px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 999px; background: var(--kind); opacity: 0.55; transition: transform 0.3s var(--ease-out), opacity 0.3s; }
 .scrub-dot[data-on] { opacity: 1; transform: scale(1.6); box-shadow: 0 0 10px var(--kind); }
 .scrub-handle {
