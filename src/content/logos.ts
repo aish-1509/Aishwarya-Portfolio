@@ -1,7 +1,6 @@
 /**
  * Company & institution logos. Every org renders a consistent logo tile using
- * its real mark from `src/content/media.ts` (`art`). An org without artwork —
- * including Apple — falls back to an
+ * its real mark from `src/content/media.ts` (`art`). An org without artwork falls back to an
  * original colour-coded monogram, so a tile always renders.
  */
 import type { BrandArtKey } from "@/content/media";
@@ -18,7 +17,7 @@ export type LogoSpec = {
 
 export const logos: Record<string, LogoSpec> = {
   schaeffler: { key: "schaeffler", name: "Schaeffler Hub for Advanced Research", shortName: "Schaeffler", mark: "S", hue: 155 },
-  apple: { key: "apple", name: "Apple", shortName: "Apple", mark: "A", hue: 220, dark: true },
+  apple: { key: "apple", name: "Apple", shortName: "Apple", mark: "A", hue: 220, dark: true, art: "apple" },
   panasonic: { key: "panasonic", name: "Panasonic R&D Center Singapore", shortName: "Panasonic", mark: "Pa", hue: 218, art: "panasonic" },
   augmentus: { key: "augmentus", name: "Augmentus Robotics", shortName: "Augmentus", mark: "Au", hue: 160, art: "augmentus" },
   inspiraz: { key: "inspiraz", name: "Inspiraz Technology (VizCam)", shortName: "Inspiraz", mark: "In", hue: 100, art: "inspiraz" },
@@ -45,6 +44,7 @@ export const logos: Record<string, LogoSpec> = {
  */
 export const marqueeRows: { key: string; art: BrandArtKey }[][] = [
   [
+    { key: "apple", art: "apple" },
     { key: "panasonic", art: "panasonic" },
     { key: "augmentus", art: "augmentusWordmark" },
     { key: "inspiraz", art: "inspiraz" },

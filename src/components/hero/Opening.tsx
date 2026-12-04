@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useMotionValueEvent, useScroll, useSpring } from "motion/react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { profile } from "@/content/profile";
-import { portrait } from "@/content/media";
+import { brandArt, portrait } from "@/content/media";
 import { useEnhancedMotion, useFinePointer, useHydrated, useLowPower, useMediaQuery } from "@/lib/useEnhancedMotion";
 import { useMode } from "@/lib/mode";
 import { SIGNAL_EVENT } from "@/components/fx/EasterEgg";
@@ -668,7 +668,7 @@ export function Opening() {
           <div className="op-now-wrap">
             <p className="op-index-k op-index-k-now">Now</p>
             <Link href="/story#now" className="op-now">
-              <span className="op-now-dot" aria-hidden />
+              <Image className="op-now-logo" src={brandArt.apple.src} alt="" width={20} height={20} />
               <span>
                 {NOW.title}, {NOW.org}
                 <small>

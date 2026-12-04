@@ -8,6 +8,13 @@ import type { StaticImageData } from "next/image";
 
 import portraitImg from "@/assets/images/portrait.jpg";
 
+import eclipseLandscape from "@/assets/images/apple/eclipse-landscape.jpg";
+import eclipsePortrait from "@/assets/images/apple/eclipse-portrait.jpg";
+import fiftyYears from "@/assets/images/apple/fifty-years.jpg";
+import rainbow1977 from "@/assets/images/apple/rainbow-1977.webp";
+import glass2019 from "@/assets/images/apple/glass-2019.jpg";
+import storeSign from "@/assets/images/apple/store-sign.jpg";
+import blueBand from "@/assets/images/apple/blue-band.jpg";
 
 import ntu from "@/assets/images/logos/ntu.png";
 import ntuPadded from "@/assets/images/logos/ntu-padded.jpg";
@@ -51,6 +58,7 @@ export type BrandArt = {
 };
 
 export const brandArt = {
+  apple: { src: rainbow1977, fit: "contain", bg: "#ffffff", pad: 20, light: true },
   panasonic: { src: panasonic, fit: "contain", bg: "#ffffff", pad: 14, light: true },
   augmentus: { src: augmentusIcon, fit: "cover", bg: "#13bc93" },
   augmentusWordmark: { src: augmentusWordmark, fit: "contain", bg: "#06110d", pad: 6 },
@@ -76,6 +84,60 @@ export const brandArt = {
 } satisfies Record<string, BrandArt>;
 
 export type BrandArtKey = keyof typeof brandArt;
+
+/**
+ * Apple artwork for the "Now" chapter. Captions state public facts about the
+ * mark (years), never anything about Aishwarya's work at Apple.
+ */
+export const appleArt = {
+  eclipse: {
+    landscape: eclipseLandscape,
+    portrait: eclipsePortrait,
+    alt: "The Apple logo as a black silhouette, backlit by a ring of light like a solar eclipse",
+  },
+  timeline: [
+    {
+      key: "rainbow",
+      src: rainbow1977,
+      year: "1977",
+      title: "Six colours",
+      alt: "The striped six-colour Apple logo",
+      tone: "light",
+      fit: "contain",
+    },
+    {
+      key: "mono",
+      src: blueBand,
+      year: "1998",
+      title: "One colour",
+      alt: "A white, single-colour Apple logo on a diagonal blue band",
+      tone: "dark",
+      fit: "cover",
+    },
+    {
+      key: "glass",
+      src: glass2019,
+      year: "2019",
+      title: "Layers of glass",
+      alt: "The Apple logo built from translucent layers of green, blue, yellow, red and purple glass",
+      tone: "light",
+      fit: "cover",
+    },
+    {
+      key: "fifty",
+      src: fiftyYears,
+      year: "2026",
+      title: "Fifty years",
+      alt: "The Apple logo drawn in loose rainbow-coloured brush strokes on black",
+      tone: "dark",
+      fit: "cover",
+    },
+  ],
+  store: {
+    src: storeSign,
+    alt: "A glowing white Apple logo sign hanging inside an Apple Store",
+  },
+} as const;
 
 /** Photographs for /roots live in their own registry (src/content/roots-photos.ts). */
 export { rootsPhotos, type RootsPhoto, type RootsPhotoId } from "@/content/roots-photos";

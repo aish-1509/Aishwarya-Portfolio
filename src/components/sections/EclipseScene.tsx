@@ -1,17 +1,36 @@
 "use client";
 
 import { useRef } from "react";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import { motion, useScroll, useSpring, useTransform } from "motion/react";
-import eclipse from "@/assets/images/eclipse.webp";
+import { appleArt } from "@/content/media";
 import { experience } from "@/content/experience";
 import { scrollSpring } from "@/lib/motion";
 import { useEnhancedMotion } from "@/lib/useEnhancedMotion";
 
 const apple = experience.find((r) => r.org === "Apple")!;
 
+/**
+ * Art-directed eclipse: the landscape frame for wide viewports, the portrait
+ * frame for tall ones — one `<picture>`, both optimised by next/image.
+ * Decorative (the heading names the chapter).
+ */
 function EclipsePicture() {
-  return <Image src={eclipse} alt="" fill sizes="100vw" placeholder="blur" className="eclipse-img" />;
+  const common = { alt: "", sizes: "100vw" };
+  const {
+    props: { srcSet: wide },
+  } = getImageProps({ ...common, src: appleArt.eclipse.landscape });
+  const {
+    props: { srcSet: tall, ...rest },
+  } = getImageProps({ ...common, src: appleArt.eclipse.portrait });
+  return (
+    <picture>
+      <source media="(min-aspect-ratio: 1/1)" srcSet={wide} />
+      <source srcSet={tall} />
+      {/* eslint-disable-next-line jsx-a11y/alt-text -- alt="" comes from getImageProps */}
+      <img {...rest} className="eclipse-img" />
+    </picture>
+  );
 }
 
 function CopyTop() {

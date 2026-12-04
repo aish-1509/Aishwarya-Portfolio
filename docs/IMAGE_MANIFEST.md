@@ -13,19 +13,17 @@ optimise (WebP) and blur-load them.
 |---|---|---|---|
 | `IMG_9766.jpg` | `portrait.jpg` | Copied as-is. Checked first: no GPS or camera metadata. | Hero portrait (the LCP image, preloaded) · About page portrait · Contact page profile chip · contact-finale avatar · Open Graph share card |
 
-## Original artwork for the Apple chapter
+## Apple artwork (7)
 
-The owner chose to retain the original eclipse, pointer lighting and four-card timeline using newly commissioned visual studies. The shipped artwork was generated with the built-in ImageGen tool and exported to WebP. All asset paths below are relative to `src/assets/images/`.
-
-| Asset | Subject | Where it appears |
-|---|---|---|
-| `eclipse.webp` | An obsidian disk, silver corona and amber flare | Homepage overview, Experience cover and Story eclipse |
-| `optics/spectrum.webp` | Six translucent spectral blades | Six colours |
-| `optics/ribbon.webp` | A polished silver ribbon on cobalt | One colour |
-| `optics/glass.webp` | Layers of green, blue and violet optical glass | Layers of glass |
-| `optics/light.webp` | A continuous loop of iridescent light | Fifty years |
-
-The first image was prompted as an original 3:2 editorial photograph of an eclipsed optical disk against a black studio background. The gallery was prompted as a four-panel optical still life with the four subjects above. Each quadrant was cropped into a separate image. The text identifies the work as original illustrations.
+| Original | Asset | Processing | Appears in |
+|---|---|---|---|
+| `apple-logo-3840x2160-16996.jpg` | `apple/eclipse-landscape.jpg` | 3840 → 3200 px wide, JPEG q88 | "06 — Now" eclipse scene, wide viewports |
+| `Eclipse-Apple-Logo-Dark-950x1689.jpg` | `apple/eclipse-portrait.jpg` | Copied as-is | "06 — Now" eclipse scene, tall/mobile viewports (art direction via one `<picture>`) · Experience "Now" chapter (the pointer-lit frame) |
+| `Apple-50th-anniversary-wallpaper_Black_Mac.jpg` | `apple/fifty-years.jpg` | 5120 → 3200 px wide, JPEG q88 | "Apple at 50" timeline — *2026 · Fifty years* |
+| `Apple_Computer_Logo_rainbow.svg.webp` | `apple/rainbow-1977.webp` | Copied as-is (transparent) | "Apple at 50" — *1977 · Six colours* · the Apple logo tile (hero badge, logo marquee) |
+| `yJaNqkw6JPf2QuXiYobcY3.jpg` | `apple/glass-2019.jpg` | Copied as-is | "Apple at 50" — *2019 · Layers of glass* |
+| `images-4.jpeg` | `apple/store-sign.jpg` | Copied as-is (739 px wide, so it's kept small on screen) | "Apple at 50" — photo beside the heading |
+| `p-1-91118042-apple-share-buyback-largest-in-us-history.jpg.jxl` | `apple/blue-band.jpg` | **JPEG XL → JPEG** (decoded with `sips`, q90); only Safari can display JXL | "Apple at 50" — *1998 · One colour* |
 
 ## Logos (21)
 

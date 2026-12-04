@@ -65,7 +65,7 @@ the components:
 - `experience.ts` — the career timeline, split into work and leadership (the Apple entry is
   intentionally employer/title/location/dates only).
 - `logos.ts` — every organisation, its real logo (`art`) and the marquee rows.
-- `media.ts` — portrait and organisation artwork. The current Apple contract uses a text label and a neutral monogram.
+- `media.ts` — portrait and organisation artwork. The Apple contract uses the six-colour logo on employer tiles and the Apple eclipse artwork on Story and Experience.
 - The public résumé is served at `/Aishwarya-Anand-Resume.pdf`. It preserves the applicant's supplied résumé, with personal phone information removed and the Apple description limited to the public summary.
 
 ## Testing

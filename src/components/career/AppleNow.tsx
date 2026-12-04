@@ -5,7 +5,7 @@ import Image from "next/image";
 import { motion, useInView, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { ArrowDown } from "lucide-react";
 import { chapterById, skillsOf } from "@/content/career";
-import eclipse from "@/assets/images/eclipse.webp";
+import { appleArt } from "@/content/media";
 import { profile } from "@/content/profile";
 import { domainById } from "@/content/skills";
 import { useEnhancedMotion } from "@/lib/useEnhancedMotion";
@@ -107,7 +107,7 @@ export function AppleNow() {
             }
             transition={{ duration: 1.8, ease: [0.65, 0, 0.35, 1] }}
           >
-            <Image src={eclipse} alt="A dark disc with a silver corona and a single amber flare" fill sizes="(min-width: 1024px) 38vw, 92vw" placeholder="blur" className="now-img" />
+            <Image src={appleArt.eclipse.portrait} alt={appleArt.eclipse.alt} fill sizes="(min-width: 1024px) 38vw, 92vw" placeholder="blur" className="now-img" />
             <motion.div className="now-light" style={{ background: light }} aria-hidden />
             <motion.div className="now-glare" style={{ background: glare }} aria-hidden />
             <span className="now-rim" aria-hidden />

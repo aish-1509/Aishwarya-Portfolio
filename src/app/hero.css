@@ -409,7 +409,7 @@
 .op-role-hint { color: var(--op-faint); }
 .op-now { display: flex; gap: 10px; align-items: baseline; font-weight: 600; line-height: 1.4; color: var(--op-ink); }
 .op-now small { display: block; margin-top: 3px; font-size: 0.78rem; font-weight: 500; color: var(--op-mute); }
-.op-now-dot { flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: #30d158; box-shadow: 0 0 0 3px color-mix(in srgb, #30d158 22%, transparent); transform: translateY(-1px); }
+.op-now-logo { flex: none; width: 1.15em; height: 1.15em; object-fit: contain; align-self: flex-start; margin-top: .12em; }
 .op-now:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
 /* -------------------------------------------------------------------- cue */
