@@ -1,7 +1,9 @@
 "use client";
+import { useHydrated } from "@/lib/useEnhancedMotion";
 import { useState } from "react";
 import sample from "@/content/climate-sample.json";
 export function ClimateSample() {
+  const hydrated = useHydrated();
   const [place, setPlace] = useState(0),
     [year, setYear] = useState("2024"),
     [metric, setMetric] = useState<"rain" | "temperature">("rain");
@@ -17,7 +19,7 @@ export function ClimateSample() {
         daily rate.
       </p>
       <label htmlFor="climate-location">Location</label>
-      <select id="climate-location" value={place} onChange={(e) => setPlace(+e.target.value)}>
+      <select disabled={!hydrated} id="climate-location" value={place} onChange={(e) => setPlace(+e.target.value)}>
           {sample.map((s, i) => (
             <option key={s.name} value={i}>
               {s.name}
@@ -25,12 +27,12 @@ export function ClimateSample() {
           ))}
         </select>
       <label htmlFor="climate-year">Year</label>
-      <select id="climate-year" value={year} onChange={(e) => setYear(e.target.value)}>
+      <select disabled={!hydrated} id="climate-year" value={year} onChange={(e) => setYear(e.target.value)}>
           <option>2023</option>
           <option>2024</option>
         </select>
       <label htmlFor="climate-variable">Variable</label>
-      <select id="climate-variable"
+      <select disabled={!hydrated} id="climate-variable"
           value={metric}
           onChange={(e) => setMetric(e.target.value as typeof metric)}
         >
@@ -92,6 +94,7 @@ export function ClimateSample() {
   );
 }
 export function Traceability() {
+  const hydrated = useHydrated();
   const [spec, setSpec] = useState(
       "A booking must contain between 1 and 8 seats.",
     ),
@@ -128,7 +131,7 @@ export function Traceability() {
       </p>
       <label>
         Requirement
-        <input
+        <input disabled={!hydrated}
           maxLength={180}
           value={spec}
           onChange={(e) => {
@@ -138,7 +141,7 @@ export function Traceability() {
           }}
         />
       </label>
-      <button
+      <button disabled={!hydrated}
         className="btn btn-outline"
         onClick={() => setResult(spec.trim() || " ")}
       >
@@ -172,7 +175,7 @@ export function Traceability() {
               >
                 Export CSV
               </a>
-              <button
+              <button disabled={!hydrated}
                 className="link"
                 onClick={async () => {
                   try {
@@ -197,6 +200,7 @@ export function Traceability() {
   );
 }
 export function FoodSample() {
+  const hydrated = useHydrated();
   const [group, setGroup] = useState(0);
   const samples = [
     [0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0],
@@ -211,13 +215,13 @@ export function FoodSample() {
     half = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / den;
   return (
     <div className="nb-card">
-      <h3>What does twelve responses tell you?</h3>
+      <h3>What do twelve responses tell you?</h3>
       <p>
         Two invented survey arms. Each observation records a yes or no. Choose
         an arm to recompute its response proportion and 95% Wilson interval.
       </p>
       <label htmlFor="food-arm">Message arm</label>
-      <select id="food-arm" value={group} onChange={(e) => setGroup(+e.target.value)}>
+      <select disabled={!hydrated} id="food-arm" value={group} onChange={(e) => setGroup(+e.target.value)}>
           <option value="0">Reference wording</option>
           <option value="1">Alternative wording</option>
         </select>
@@ -237,6 +241,7 @@ export function FoodSample() {
   );
 }
 export function SalesSample() {
+  const hydrated = useHydrated();
   const [market, setMarket] = useState("Retail"),
     [review, setReview] = useState(false);
   return (
@@ -248,7 +253,7 @@ export function SalesSample() {
         decide whether to approve the brief.
       </p>
       <label htmlFor="sales-market">Target market</label>
-      <select id="sales-market"
+      <select disabled={!hydrated} id="sales-market"
           value={market}
           onChange={(e) => {
             setMarket(e.target.value);
@@ -269,7 +274,7 @@ export function SalesSample() {
           ? "Example Shop, stock-counting pilot (R1)"
           : "Example Freight, routing pilot (L1)"}
       </p>
-      <button
+      <button disabled={!hydrated}
         className="btn btn-outline"
         aria-pressed={review}
         onClick={() => setReview(!review)}

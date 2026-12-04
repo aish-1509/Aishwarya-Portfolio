@@ -1,4 +1,5 @@
 "use client";
+import { useHydrated } from "@/lib/useEnhancedMotion";
 import { useState } from "react";
 import {
   calculate,
@@ -7,6 +8,7 @@ import {
   type ExperimentId,
 } from "@/lib/notebook/experiments";
 export function Experiment({ id }: { id: ExperimentId }) {
+  const hydrated = useHydrated();
   const spec = experiments.find((item) => item.id === id)!;
   const [value, setValue] = useState<number>(spec.initial),
     [choice, setChoice] = useState(0);
@@ -29,7 +31,7 @@ export function Experiment({ id }: { id: ExperimentId }) {
                 } as Record<string, string>
               )[id]
             }
-            <select
+            <select disabled={!hydrated}
               value={choice}
               onChange={(e) => setChoice(Number(e.target.value))}
             >
@@ -47,7 +49,7 @@ export function Experiment({ id }: { id: ExperimentId }) {
             {value}
             {spec.unit}
           </strong>
-          <input
+          <input disabled={!hydrated}
             type="range"
             min={spec.min}
             max={spec.max}
@@ -56,7 +58,7 @@ export function Experiment({ id }: { id: ExperimentId }) {
             onChange={(e) => setValue(e.target.valueAsNumber)}
           />
         </label>
-        <button
+        <button disabled={!hydrated}
           type="button"
           className="link"
           onClick={() => {

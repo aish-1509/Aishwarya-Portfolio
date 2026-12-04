@@ -1,4 +1,5 @@
 "use client";
+import { useHydrated } from "@/lib/useEnhancedMotion";
 import Link from "next/link";
 import { useState } from "react";
 import { projects } from "@/content/projects";
@@ -39,6 +40,7 @@ const catalogue = [
   },
 ];
 export function ProjectFinder() {
+  const hydrated = useHydrated();
   const [active, setActive] = useState("All");
   const matches = catalogue.filter(
     (p) => active === "All" || p.tags.includes(active),
@@ -56,7 +58,7 @@ export function ProjectFinder() {
           "Engineering",
           "Industry",
         ].map((tag) => (
-          <button
+          <button disabled={!hydrated}
             type="button"
             className="chip"
             key={tag}

@@ -88,6 +88,15 @@ try {
     await kolam.getByRole("button", { name: "Start again" }).click();
     assert.equal(await kolam.getAttribute("data-done"), null);
   });
+  await journey("Roots sound responds to the pointer and persists", async (p) => {
+    await p.goto(base + "/roots");
+    const sound = p.locator(".r-rail-sound");
+    await sound.click();
+    await p.waitForFunction(() => localStorage.getItem("roots-atlas-audio") === "on");
+    assert.equal(await sound.getAttribute("aria-pressed"), "true");
+    await sound.click();
+    await p.waitForFunction(() => localStorage.getItem("roots-atlas-audio") === "off");
+  });
   await journey("cross-project filtering", async (p) => {
     await p.goto(base + "/work");
     await p.getByRole("button", { name: "LLM", exact: true }).click();
@@ -119,6 +128,7 @@ try {
           .selectOption(id === "splits" ? "1" : "2");
       } else {
         const slider = p.getByRole("slider");
+        await p.waitForFunction(() => !document.querySelector('input[type="range"]').disabled);
         await slider.focus();
         await p.keyboard.press("End");
       }

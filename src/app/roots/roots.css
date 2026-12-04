@@ -436,7 +436,7 @@
   transition: opacity 0.5s var(--r-ease), transform 0.5s var(--r-ease), translate 0.9s var(--r-ease), color 0.5s, background-color 0.5s, box-shadow 0.5s;
 }
 .r-rail[data-shown] { opacity: 1; transform: translate(-50%, 0); }
-html:not([data-viewer]) .r-rail[data-shown]:not([data-done]) .r-rail-link { pointer-events: auto; }
+html:not([data-viewer]) .r-rail[data-shown]:not([data-done]) :is(.r-rail-link, .r-rail-sound) { pointer-events: auto; }
 html:has(.r-rail) { scroll-padding-bottom: max(86px, env(safe-area-inset-bottom)); }
 .r-rail[data-done],
 html[data-viewer] .r-rail { opacity: 0; transform: translate(-50%, 16px); pointer-events: none; }

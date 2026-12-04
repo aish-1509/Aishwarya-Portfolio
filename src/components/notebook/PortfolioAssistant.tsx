@@ -1,8 +1,10 @@
 "use client";
+import { useHydrated } from "@/lib/useEnhancedMotion";
 import { useRef, useState } from "react";
 import { excerpts } from "@/content/public-excerpts";
 import { findAnswer, type Excerpt } from "@/lib/notebook/answers";
 export function PortfolioAssistant() {
+  const hydrated = useHydrated();
   const [query, setQuery] = useState(""),
     [answer, setAnswer] = useState<Excerpt | null>(null),
     [status, setStatus] = useState("");
@@ -36,7 +38,7 @@ export function PortfolioAssistant() {
         }}
       >
         <label htmlFor="portfolio-question">Your question</label>
-        <input
+        <input disabled={!hydrated}
           id="portfolio-question"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -44,7 +46,7 @@ export function PortfolioAssistant() {
           required
           placeholder="What did you evaluate at Panasonic?"
         />
-        <button className="btn btn-primary mt-4" type="submit">
+        <button disabled={!hydrated} className="btn btn-primary mt-4" type="submit">
           Find an answer
         </button>
       </form>
