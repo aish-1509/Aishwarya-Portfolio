@@ -193,9 +193,9 @@ module.exports = async (page, { ok, note, wait }) => {
     if (k === 0) {
       ok(s.id === "eval" && /^Retraining → AI\/ML Evaluation Engineer/.test(s.text), `clicking the name retrains it as the first role (“${s.text}”)`);
       const evidence = await page.eval(() => document.querySelector(".op-say > p[data-on] .op-say-link")?.getAttribute("href"));
-      ok(/in a contract role/.test(s.say) && /Use the evaluation lab/.test(s.say) && evidence === "/story#proof", `…its verified line takes the sentence's place, with its evidence (“${s.say.slice(0, 60)}…” → ${evidence})`);
+      ok(/in a contract role/.test(s.say) && /Use the evaluation lab/.test(s.say) && evidence === "/lab/instruments#proof", `…its verified line takes the sentence's place, with its evidence (“${s.say.slice(0, 60)}…” → ${evidence})`);
       ok(s.live === "The name now reads: AI/ML Evaluation Engineer.", `…announced politely (“${s.live}”)`);
-      ok((await page.count('.op-role[data-current][href="/story#proof"]')) === 1, "…and the index marks that role");
+      ok((await page.count('.op-role[data-current][href="/lab/instruments#proof"]')) === 1, "…and the index marks that role");
       await wait(240);
       await page.shot("c1-retraining");
     }
@@ -249,7 +249,7 @@ module.exports = async (page, { ok, note, wait }) => {
 
   /* ------------------------------------------------------------- index */
   const roleLinks = await page.eval(() => [...document.querySelectorAll(".op-role")].map((a) => a.getAttribute("href")));
-  ok(JSON.stringify(roleLinks) === JSON.stringify(["/story#proof", "/work/human-centred-food-research", "/work/aapred"]), `each role links to its evidence (${roleLinks.join(", ")})`);
+  ok(JSON.stringify(roleLinks) === JSON.stringify(["/lab/instruments#proof", "/work/human-centred-food-research", "/work/aapred"]), `each role links to its evidence (${roleLinks.join(", ")})`);
   const r2 = await center(".op-roles li:nth-child(2) .op-role");
   await page.mouse.move(r2.x, r2.y, { steps: 4 });
   await wait(200);

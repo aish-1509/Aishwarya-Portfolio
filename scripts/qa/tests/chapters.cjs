@@ -67,6 +67,7 @@ module.exports = async (page, { ok, note, wait }) => {
   ok(t2 !== t1, `career: dragging travels (${t1} → ${t2})`);
   ok((await page.count(".rv-tl-line")) === 16, "career: the river draws every chapter");
   await page.shot("career-river");
+  await page.goto("/lab/instruments", { idle: 300 });
   // Proof lab
   await page.eval(() => document.getElementById("proof").scrollIntoView({ block: "start", behavior: "instant" }));
   await wait(1000);

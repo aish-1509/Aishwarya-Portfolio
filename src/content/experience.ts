@@ -1,3 +1,5 @@
+import { studies } from "./study-records.ts";
+
 /**
  * Career & leadership timeline — verified from the LinkedIn export and résumés
  * (see docs/CONTENT_VERIFICATION.md). Newest first: the current role leads.
@@ -38,14 +40,13 @@ export type Role = {
   confidential?: boolean;
 };
 
-export const experience: Role[] = [
+const records: (Omit<Role, "period"> & { yearsOnly?: boolean })[] = [
   {
     id: "apple",
     org: "Apple",
     title: "Data Scientist, AI/ML & LLM Evaluation",
     engagement: "Contract role",
     location: "Singapore",
-    period: "Sep 2026 – Present",
     logoKey: "apple",
     kind: "work",
     lane: "industry",
@@ -63,7 +64,6 @@ export const experience: Role[] = [
     org: "Augmentus Robotics",
     title: "Software Developer, Perception Team",
     location: "Singapore",
-    period: "Jul 2026",
     logoKey: "augmentus",
     kind: "work",
     lane: "industry",
@@ -79,7 +79,6 @@ export const experience: Role[] = [
     org: "Panasonic R&D Center Singapore",
     title: "Generative AI Engineer Intern",
     location: "Singapore",
-    period: "Dec 2025 – Jun 2026",
     logoKey: "panasonic",
     kind: "work",
     lane: "industry",
@@ -87,7 +86,7 @@ export const experience: Role[] = [
     end: "2026-06",
     project: "llm-evaluation-panasonic",
     summary:
-      "Designed an LLM evaluation framework (LLaMA 3.1 vs Qwen2, 32K–128K context), evaluated RAG pipelines by failure mode, reproduced efficient-inference research, and built a production YOLOv8 inference API — cutting peak GPU memory by 35%.",
+      `Designed an LLM evaluation framework (LLaMA 3.1 vs Qwen2, ${studies.panasonic.context} context), evaluated RAG pipelines by failure mode, reproduced efficient-inference research, and built a production YOLOv8 inference API — cutting peak GPU memory by ${studies.panasonic.peakMemoryReduction}.`,
     tags: ["LLM evaluation", "RAG", "FastAPI", "GPU profiling"],
     skills: ["ml-eval", "llm-eval", "rag-eval", "long-context", "percentiles", "failure", "transformers", "yolo", "fastapi", "docker", "redis", "gpu"],
   },
@@ -96,7 +95,6 @@ export const experience: Role[] = [
     org: "NTU College of Computing & Data Science",
     title: "Undergraduate Research Assistant",
     location: "Singapore",
-    period: "Apr 2025 – Jun 2026",
     logoKey: "ccds",
     kind: "work",
     lane: "research",
@@ -113,7 +111,6 @@ export const experience: Role[] = [
     org: "Misumi Kaizen OÜ Group (NTU Venture)",
     title: "Student Co-Lead, LISA 1.0 Sales AI MVP",
     location: "Singapore",
-    period: "Aug 2025 – Nov 2025",
     logoKey: "misumi",
     kind: "work",
     lane: "industry",
@@ -130,7 +127,6 @@ export const experience: Role[] = [
     org: "DXC Technology",
     title: "Software Engineering Intern",
     location: "Singapore",
-    period: "May 2025 – Sep 2025",
     logoKey: "dxc",
     kind: "work",
     lane: "industry",
@@ -147,7 +143,6 @@ export const experience: Role[] = [
     org: "Earth Observatory of Singapore · NTU",
     title: "Research Assistant, Full-Stack Web Development",
     location: "Singapore",
-    period: "Jul 2025 – Aug 2025",
     logoKey: "eos",
     kind: "work",
     lane: "research",
@@ -164,7 +159,6 @@ export const experience: Role[] = [
     org: "Wee Kim Wee School of Communication & Information · NTU",
     title: "Research Assistant, Singapore Food Agency Study",
     location: "Singapore",
-    period: "May 2025 – Aug 2025",
     logoKey: "wkw",
     kind: "work",
     lane: "research",
@@ -181,7 +175,6 @@ export const experience: Role[] = [
     org: "Inspiraz Technology (VizCam)",
     title: "Deep Learning Engineer Intern",
     location: "Singapore",
-    period: "Dec 2024 – Feb 2025",
     logoKey: "inspiraz",
     kind: "work",
     lane: "industry",
@@ -198,7 +191,6 @@ export const experience: Role[] = [
     org: "Schaeffler Hub for Advanced Research",
     title: "Embedded Engineering Intern",
     location: "Singapore",
-    period: "May 2024 – Aug 2024",
     logoKey: "schaeffler",
     kind: "work",
     lane: "industry",
@@ -213,7 +205,6 @@ export const experience: Role[] = [
     org: "NTU — Language & Communication Centre",
     title: "Peer Tutoring — Communication Coach",
     location: "Singapore",
-    period: "May 2025 – Aug 2025",
     logoKey: "lcc",
     kind: "leadership",
     lane: "leadership",
@@ -229,7 +220,6 @@ export const experience: Role[] = [
     org: "NTU Students' Computing & Data Science Club",
     title: "Publicity & Publications Committee",
     location: "Singapore",
-    period: "Aug 2022 – Jul 2025",
     logoKey: "scds",
     kind: "leadership",
     lane: "leadership",
@@ -245,7 +235,7 @@ export const experience: Role[] = [
     org: "NTU College of Computing & Data Science",
     title: "Chief Group Leader — Orientation Programme",
     location: "Singapore",
-    period: "2022 – 2023",
+    yearsOnly: true,
     logoKey: "ccds",
     kind: "leadership",
     lane: "leadership",
@@ -257,3 +247,11 @@ export const experience: Role[] = [
     skills: ["team-leadership", "event-ops"],
   },
 ];
+
+const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function monthLabel(iso:string){return months[Number(iso.slice(5,7))-1]+" "+iso.slice(0,4)}
+export const experience: Role[] = records.map(({yearsOnly, ...role}) => {
+  const start = yearsOnly ? role.start.slice(0,4) : monthLabel(role.start);
+  const end = role.end ? (yearsOnly ? role.end.slice(0,4) : monthLabel(role.end)) : "Present";
+  return {...role, period: start===end ? start : start+" – "+end};
+});

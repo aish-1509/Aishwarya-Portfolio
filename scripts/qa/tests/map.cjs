@@ -1,4 +1,4 @@
-// The intelligence map (on /story since 19 Nov) — real-browser checks on the production build (1440×900 unless noted).
+// The intelligence map (on /lab/instruments since 19 Nov) — real-browser checks on the production build (1440×900 unless noted).
 module.exports = async (page, { ok, note, wait }) => {
   const allErrors = [];
   const goto0 = page.goto;
@@ -43,7 +43,7 @@ module.exports = async (page, { ok, note, wait }) => {
 
   await page.setViewport({ width: 1440, height: 900, dsf: 1 });
   await page.media({ scheme: "dark" });
-  await page.goto("/story", { clear: true, idle: 200 });
+  await page.goto("/lab/instruments", { clear: true, idle: 200 });
   await toStage();
   await wait(1800);
 
@@ -225,7 +225,7 @@ module.exports = async (page, { ok, note, wait }) => {
   await page.key("Enter");
   await wait(1600);
   ok(/Graph neural networks/.test(hit || "") && (await panel()).title === "Graph neural networks", `⌘K finds a skill and opens it on the map (“${hit}”)`);
-  // From any other page, ⌘K hands the skill on to the map — on /story since 19 Nov (it was the homepage's).
+  // From any other page, ⌘K hands the skill on to the map — on /lab/instruments since 19 Nov (it was the homepage's).
   await page.goto("/", { idle: 200 });
   await page.click({ role: "button", name: "Search the site" }, { wait: 500 });
   await page.type("PyTorch");
@@ -233,9 +233,9 @@ module.exports = async (page, { ok, note, wait }) => {
   await page.key("Enter");
   const handed = await until(async () => {
     const v = await page.eval(() => ({ path: location.pathname, hash: location.hash, title: document.querySelector(".uni-panel .uni-title")?.textContent ?? "" }));
-    return v.path === "/story" && v.title === "PyTorch" ? v : null;
+    return v.path === "/lab/instruments" && v.title === "PyTorch" ? v : null;
   }, 6000, 150);
-  ok(!!handed, `⌘K from the homepage opens the skill on the map, on /story (${JSON.stringify(handed || (await page.eval(() => location.pathname + location.hash)))})`);
+  ok(!!handed, `⌘K from the homepage opens the skill on the map, on /lab/instruments (${JSON.stringify(handed || (await page.eval(() => location.pathname + location.hash)))})`);
 
   /* ------------------------------------------------------- sticky filters */
   await toStage(70);
@@ -252,14 +252,14 @@ module.exports = async (page, { ok, note, wait }) => {
   await page.shot("s7-sticky");
 
   /* -------------------------------------------------------- hint memory */
-  await page.goto("/story", { idle: 200 });
+  await page.goto("/lab/instruments", { idle: 200 });
   await toStage();
   await wait(700);
   ok((await page.count(".uni-hint")) === 0, "the hint doesn't come back once you've used the map");
 
   /* ----------------------------------------------------------------- phone */
   await page.setViewport({ width: 390, height: 844, mobile: true, dsf: 2 });
-  await page.goto("/story", { idle: 200 });
+  await page.goto("/lab/instruments", { idle: 200 });
   await toStage(120);
   await wait(1500);
   const node = await pt("p:aapred");
@@ -275,7 +275,7 @@ module.exports = async (page, { ok, note, wait }) => {
   /* ------------------------------------------------------------------ calm */
   await page.setViewport({ width: 1440, height: 900, dsf: 1 });
   await page.media({ scheme: "dark", reduced: true });
-  await page.goto("/story", { idle: 200 });
+  await page.goto("/lab/instruments", { idle: 200 });
   const rm = await page.eval(() => ({ canvas: !!document.querySelector(".uni-canvas"), rows: document.querySelectorAll(".uni-list-row").length }));
   ok(!rm.canvas && rm.rows === 49, `reduced motion: the list, complete, no animated map (${JSON.stringify(rm)})`);
   await page.media({ scheme: "dark", reduced: false });

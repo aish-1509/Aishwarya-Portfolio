@@ -348,7 +348,7 @@ export function Narrative() {
             My story
           </p>
           <h2 id="path-title" className="t-display balance mt-5">
-            From studying intelligence to measuring whether it can be trusted.
+            The making of an engineer.
           </h2>
         </div>
       </header>

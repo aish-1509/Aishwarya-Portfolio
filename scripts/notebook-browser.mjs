@@ -1,0 +1,163 @@
+import { chromium, webkit, firefox } from "playwright";
+import assert from "node:assert/strict";
+const base = process.env.BASE || "http://localhost:3100";
+const engine = process.env.ENGINE || "chrome";
+const b = await (
+  engine === "webkit" ? webkit : engine === "firefox" ? firefox : chromium
+).launch(
+  engine === "chrome"
+    ? { channel: process.env.BROWSER_CHANNEL || "chrome" }
+    : {},
+);
+const failures = [],
+  passes = [];
+async function journey(name, fn) {
+  const p = await b.newPage({
+    viewport: { width: 820, height: 1180 },
+    reducedMotion: "reduce",
+    acceptDownloads: true,
+  });
+  p.setDefaultTimeout(9000);
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  try {
+    await fn(p);
+    assert.deepEqual(errors, []);
+    passes.push(name);
+  } catch (e) {
+    failures.push([name, String(e)]);
+  } finally {
+    await p.close();
+  }
+}
+try {
+  await journey("recruiter and PDF", async (p) => {
+    await p.goto(base + "/resume");
+    const a = p.getByRole("link", { name: "Download résumé", exact: true });
+    const pdf = await p.request.get(
+      new URL(await a.getAttribute("href"), base).href,
+    );
+    assert.equal((await pdf.body()).subarray(0, 4).toString(), "%PDF");
+    assert.match(
+      await p.locator("#experience").innerText(),
+      /Sep 2026 – Present/,
+    );
+    assert.match(
+      await p.locator("#education").innerText(),
+      /MOE Tuition Grant/,
+    );
+  });
+  await journey("cross-project filtering", async (p) => {
+    await p.goto(base + "/work");
+    await p.getByRole("button", { name: "LLM", exact: true }).click();
+    assert.equal(await p.locator(".nb-finder li").count(), 2);
+    await p
+      .getByRole("button", { name: "Computer vision", exact: true })
+      .first()
+      .click();
+    assert.match(
+      await p.locator(".nb-finder").innerText(),
+      /point-cloud processing/,
+    );
+  });
+  for (const id of [
+    "evaluation",
+    "retrieval",
+    "attention",
+    "splits",
+    "vision",
+    "point-cloud",
+  ])
+    await journey("compute " + id, async (p) => {
+      await p.goto(base + "/lab/" + id);
+      const out = p.locator(".nb-output");
+      const initial = await out.innerText();
+      if (id === "retrieval" || id === "splits") {
+        await p
+          .locator(".nb-controls select")
+          .selectOption(id === "splits" ? "1" : "2");
+      } else {
+        const slider = p.getByRole("slider");
+        await slider.focus();
+        await p.keyboard.press("End");
+      }
+      await p.waitForFunction(
+        (v) => document.querySelector(".nb-output").innerText !== v,
+        initial,
+      );
+      await p.getByRole("button", { name: "Reset experiment" }).click();
+      await p.waitForFunction(
+        (v) => document.querySelector(".nb-output").innerText === v,
+        initial,
+      );
+    });
+  await journey("assistant citations and abstention", async (p) => {
+    await p.goto(base + "/lab#ask");
+    const input = p.getByLabel("Your question");
+    await input.fill("What did you evaluate at Panasonic?");
+    await p.getByRole("button", { name: "Find an answer" }).click();
+    await p.getByRole("link", { name: "Source · LLM evaluation" }).waitFor();
+    await input.fill("private phone number");
+    await p.getByRole("button", { name: "Find an answer" }).click();
+    await p.getByText(/couldn’t match that question/).waitFor();
+  });
+  await journey("NASA sample and equivalent values", async (p) => {
+    await p.goto(base + "/work/climate-risk-dashboard#explore");
+    await p.getByLabel("Location", { exact: true }).selectOption("1");
+    await p.getByLabel("Year", { exact: true }).selectOption("2023");
+    await p.getByText("Read the monthly values").click();
+    assert.equal(await p.locator("#explore tbody tr").count(), 12);
+    assert.match(await p.locator("#explore").innerText(), /2023-12/);
+  });
+  await journey("boundary cases, validation and CSV", async (p) => {
+    await p.goto(base + "/work/dxc-qa-automation#explore");
+    await p.getByRole("button", { name: "Generate matrix" }).click();
+    assert.equal(await p.locator("#explore tbody tr").count(), 4);
+    const csv = await p
+      .getByRole("link", { name: "Export CSV" })
+      .getAttribute("href");
+    assert.match(decodeURIComponent(csv), /R1,T4,9,Reject/);
+    await p
+      .getByLabel("Requirement", { exact: true })
+      .fill("between 8 and 2 seats");
+    await p.getByRole("button", { name: "Generate matrix" }).click();
+    await p.getByText(/upper bound must/).waitFor();
+  });
+  await journey("food interval recalculates", async (p) => {
+    await p.goto(base + "/work/human-centred-food-research#explore");
+    await p.getByLabel("Message arm").selectOption("1");
+    await p.getByText(/8 of 12 yes/).waitFor();
+  });
+  await journey("sales brief review resets for a new source", async (p) => {
+    await p.goto(base + "/work/lisa-sales-ai#explore");
+    await p.getByRole("button", { name: "Approve sourced brief" }).click();
+    await p.getByLabel("Target market").selectOption("Logistics");
+    await p.getByRole("button", { name: "Approve sourced brief" }).waitFor();
+    assert.match(await p.locator("#explore blockquote").innerText(), /L1/);
+  });
+  await journey("photo collection reaches originals", async (p) => {
+    await p.goto(base + "/roots/photos");
+    const n = await p.locator("main figure").count();
+    assert.ok(n >= 125);
+    const a = p.locator("main figure a").first();
+    assert.equal(
+      (
+        await p.request.get(new URL(await a.getAttribute("href"), base).href)
+      ).status(),
+      200,
+    );
+  });
+  await journey(
+    "legacy story anchor leads to original instruments",
+    async (p) => {
+      await p.goto(base + "/story#skills");
+      await p.locator("#skills a").click();
+      await p.waitForURL("**/lab/instruments#skills");
+      await p.locator("#skills-title").waitFor();
+    },
+  );
+} finally {
+  await b.close();
+}
+console.log(JSON.stringify({ engine, passes, failures }, null, 2));
+process.exitCode = failures.length ? 1 : 0;

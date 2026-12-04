@@ -41,9 +41,6 @@ type Cmd = {
   run: () => void;
 };
 
-export const OPEN_PALETTE = "open-command-palette";
-export const openPalette = () => window.dispatchEvent(new Event(OPEN_PALETTE));
-
 const SECTIONS: [string, string][] = [
   ["chapter-rings", "My story — chapter rings"],
   ["now", "Now — what I’m doing today"],
@@ -73,8 +70,7 @@ function score(c: Cmd, q: string) {
  * theme and mode switches, contact actions. A labelled dialog with an ARIA
  * combobox + listbox; arrow keys, Enter and Escape; focus is restored on close.
  */
-export function CommandPalette() {
-  const [open, setOpen] = useState(false);
+export function CommandPalette({ open, setOpen }: { open: boolean; setOpen: (open: boolean) => void }) {
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -88,12 +84,16 @@ export function CommandPalette() {
     setQ("");
     setActive(0);
     restoreRef.current?.focus?.();
-  }, []);
+  }, [setOpen]);
 
   const commands = useMemo<Cmd[]>(() => {
+    if (!open) return [];
     const go = (href: string) => () => router.push(href);
     return [
       { id: "home", group: "Navigate", title: "Home", icon: Home, run: go("/") },
+      { id: "lab", group: "Navigate", title: "Intelligence Lab", hint: "Run the experiments", icon: Hash, run: go("/lab") },
+      { id: "research", group: "Navigate", title: "Research", hint: "Studies, protocols and sources", icon: FileText, run: go("/research") },
+      { id: "resume", group: "Navigate", title: "Recruiter View and résumé", hint: "Experience, availability and download", icon: FileText, run: go("/resume") },
       { id: "story", group: "Navigate", title: "My story", hint: "The whole story — roots to now, every role, the work, the Proof lab, the map", icon: FileText, run: go("/story") },
       { id: "work", group: "Navigate", title: "Work", hint: "All case studies", icon: Briefcase, run: go("/work") },
       { id: "about", group: "Navigate", title: "About", icon: User, run: go("/about") },
@@ -147,7 +147,7 @@ export function CommandPalette() {
         group: "My story",
         title,
         icon: Hash,
-        run: go(`/story#${id}`),
+        run: go(`${["proof", "through-line", "skills"].includes(id) ? "/lab/instruments" : "/story"}#${id}`),
       })),
       {
         id: "theme",
@@ -186,7 +186,7 @@ export function CommandPalette() {
       { id: "linkedin", group: "Actions", title: "Open LinkedIn", icon: ArrowRight, run: () => window.open(profile.links.linkedin, "_blank", "noopener") },
       { id: "github", group: "Actions", title: "Open GitHub", icon: ArrowRight, run: () => window.open(profile.links.github, "_blank", "noopener") },
     ];
-  }, [router, theme, toggle, mode]);
+  }, [open, router, theme, toggle, mode]);
 
   const results = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -196,27 +196,6 @@ export function CommandPalette() {
       .sort((a, b) => b.s - a.s || a.i - b.i)
       .map((r) => r.c);
   }, [commands, q]);
-
-  // Open: ⌘K / Ctrl+K anywhere, "/" outside fields, or the nav button's event.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const typing = (e.target as HTMLElement | null)?.closest?.("input, textarea, [contenteditable='true']");
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setOpen((v) => !v);
-      } else if (e.key === "/" && !typing) {
-        e.preventDefault();
-        setOpen(true);
-      }
-    };
-    const onOpen = () => setOpen(true);
-    window.addEventListener("keydown", onKey);
-    window.addEventListener(OPEN_PALETTE, onOpen);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener(OPEN_PALETTE, onOpen);
-    };
-  }, []);
 
   useEffect(() => {
     if (!open) return;

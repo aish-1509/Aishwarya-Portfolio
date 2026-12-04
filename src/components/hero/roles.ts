@@ -18,7 +18,7 @@ export const ROLES: Role[] = [
     id: "eval",
     label: EVAL,
     line: "LLM evaluation at Panasonic R&D; now AI/ML evaluation at Apple, in a contract role.",
-    href: "/story#proof",
+    href: "/lab/instruments#proof",
     cta: "Use the evaluation lab",
   },
   {

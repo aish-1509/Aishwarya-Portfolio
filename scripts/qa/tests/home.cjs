@@ -31,7 +31,7 @@ module.exports = async (page, { ok, note, wait }) => {
   };
   // Every tile, and where it must go.
   const SLUGS = ["aapred", "llm-evaluation-panasonic", "production-ocr", "climate-risk-dashboard", "dxc-qa-automation", "lisa-sales-ai", "human-centred-food-research"];
-  const LINKS = { "ov-now": "/story#now", "ov-roots": "/roots", "ov-story": "/story#chapter-rings", "ov-career": "/story#career", "ov-lab": "/story#proof", "ov-map": "/story#skills" };
+  const LINKS = { "ov-now": "/story#now", "ov-roots": "/roots", "ov-story": "/story#chapter-rings", "ov-career": "/story#career", "ov-lab": "/lab", "ov-map": "/lab/instruments#skills" };
   const indicator = () => page.eval(() => (document.querySelector(".nv-section")?.textContent || "").replace(/\s+/g, " ").trim());
   const indicatorShown = () => page.eval(() => { const e = document.querySelector(".nv-section"); return !!e && getComputedStyle(e).display !== "none" && e.getBoundingClientRect().width > 0; });
 

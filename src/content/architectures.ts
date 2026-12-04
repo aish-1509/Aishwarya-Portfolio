@@ -112,7 +112,7 @@ export const architectures: Record<string, Architecture[]> = {
         {
           id: "model",
           label: "Model",
-          parts: [{ id: "yolo", label: "YOLOv8", sub: "on GPU", detail: "A GPU out-of-memory failure was diagnosed and fixed — cutting peak GPU utilisation by 35%." }],
+          parts: [{ id: "yolo", label: "YOLOv8", sub: "on GPU", detail: "A GPU out-of-memory failure was diagnosed and fixed — cutting peak GPU memory by 35%." }],
         },
         {
           id: "service",

@@ -241,11 +241,11 @@ function Dial() {
 
 function LabTile() {
   return (
-    <Link href="/story#proof" className="ov-tile ov-dark ov-lab" data-cursor="Try it">
+    <Link href="/lab" className="ov-tile ov-dark ov-lab" data-cursor="Try it">
       <span className="ov-copy">
-        <span className="ov-k">Proof lab</span>
+        <span className="ov-k">Intelligence Lab</span>
         <span className="ov-title-lg">How do you know an AI system actually works?</span>
-        <span className="ov-sub">Two of the projects as instruments you can use — turn the dial on an LLM evaluation, then look inside AAPred.</span>
+        <span className="ov-sub">Run a retrieval query, inspect attention weights or downsample a 3D scan.</span>
       </span>
       <Dial />
       <Go />
@@ -293,7 +293,7 @@ function Constellation() {
 
 function MapTile() {
   return (
-    <Link href="/story#skills" className="ov-tile ov-dark ov-map" data-cursor="Explore">
+    <Link href="/lab/instruments#skills" className="ov-tile ov-dark ov-map" data-cursor="Explore">
       <span className="ov-copy">
         <span className="ov-k">Intelligence map</span>
         <span className="ov-title-lg">Everything I work with — and where I actually used it.</span>
@@ -329,17 +329,17 @@ export function Overview() {
         </header>
         <div className="ov-grid">
           <NowTile />
-          <RootsTile />
-          <StoryTile />
           <CareerTile />
           {/* "Explore the work" in the opening lands on the first project. */}
           {featured.map((p, i) => (
             <ProjectTile key={p.slug} p={p} size="lg" id={i === 0 ? "work" : undefined} />
           ))}
+          <LabTile />
+          <RootsTile />
+          <StoryTile />
           {rest.map((p) => (
             <ProjectTile key={p.slug} p={p} size="sm" />
           ))}
-          <LabTile />
           <MapTile />
         </div>
       </div>

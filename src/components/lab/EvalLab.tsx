@@ -328,7 +328,7 @@ export function EvalLab() {
   const readout = (() => {
     if (mode === "quality")
       return matched
-        ? `At ${ctx}K tokens both models see identical inputs on identical hardware — so a gap in a bar is a gap in the model. Turn the dial: the criteria don't fall together.`
+        ? `At ${ctx}K tokens these illustrative scores compare matched inputs. Precision, serving runtime and batching also affect a real measurement.`
         : "Model B was quietly run at 32K while A ran at the dial's setting. B's bars look better — but the difference is the setup, not the model.";
     if (mode === "latency") {
       if (report === "mean")

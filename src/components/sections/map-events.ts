@@ -9,12 +9,12 @@ export const MAP_SELECT = "map-select";
 export const MAP_PENDING = "map-pending";
 
 export function requestMapNode(id: string, navigate: (href: string) => void) {
-  if (window.location.pathname === "/story" && document.getElementById("skills")) {
+  if (window.location.pathname === "/lab/instruments" && document.getElementById("skills")) {
     window.dispatchEvent(new CustomEvent<string>(MAP_SELECT, { detail: id }));
     return;
   }
   try {
     sessionStorage.setItem(MAP_PENDING, id);
   } catch {}
-  navigate("/story#skills");
+  navigate("/lab/instruments#skills");
 }

@@ -1,3 +1,5 @@
+import { ClimateSample, Traceability, FoodSample, SalesSample } from "@/components/notebook/CaseExperiments";
+import "../../notebook.css";
 import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { ViewTransition } from "react";
@@ -36,6 +38,10 @@ export async function generateMetadata({
 
 /** Interactive explainers — each a labelled illustration of the idea, never the real data. */
 const EXPLAINERS: Record<string, { title: string; lead: string; Demo: () => React.ReactNode }> = {
+  "climate-risk-dashboard": { title: "Read the climate record", lead: "A separate public-data reconstruction using NASA POWER.", Demo: ClimateSample },
+  "dxc-qa-automation": { title: "Test the edges of a requirement", lead: "Generate test cases from a fictional booking rule.", Demo: Traceability },
+  "human-centred-food-research": { title: "How uncertain is a response rate?", lead: "Compute a response interval using invented data.", Demo: FoodSample },
+  "lisa-sales-ai": { title: "From source note to reviewed brief", lead: "Try a small independent reconstruction of a sales-research workflow.", Demo: SalesSample },
   aapred: {
     title: "Why the split matters.",
     lead: "The whole project turns on one evaluation question. Toggle how the test set is chosen and watch what leaks.",
@@ -244,7 +250,7 @@ export default async function CaseStudy({
                   <p className="t-body-lg pretty mt-4" style={{ color: "var(--fg-muted)" }}>
                     {explainer.lead}
                   </p>
-                  <div className="mt-8">
+                  <div className="nb nb-embedded mt-8">
                     <explainer.Demo />
                   </div>
                 </div>
@@ -253,6 +259,12 @@ export default async function CaseStudy({
 
             <LabeledList id="evaluation" heading="How it was evaluated" items={project.evaluation} />
             <LabeledList id="results" heading="Verified results" items={project.results} check />
+            <div className="my-6 flex flex-wrap gap-5">
+              <a className="link" href="/Aishwarya-Anand-Resume.pdf">Professional record · résumé</a>
+              {slug==="aapred" && <Link href="/research#folds" className="link">Inspect the original fold records</Link>}
+              {slug==="production-ocr" && <Link href="/lab/vision" className="link">Run the independent pixel classifier</Link>}
+              {slug==="llm-evaluation-panasonic" && <Link href="/lab/retrieval" className="link">Test a retrieval failure</Link>}
+            </div>
             <LabeledList id="limits" heading="Limitations & honesty" items={project.limitations} />
 
             <section id="stack" className="case-section">

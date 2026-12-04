@@ -23,4 +23,7 @@ export const navRoutes = [
   { href: "/experience", label: "Experience" },
   { href: "/story", label: "Story" },
   { href: "/contact", label: "Contact" },
+  { href: "/lab", label: "Intelligence Lab" },
+  { href: "/research", label: "Research" },
+  { href: "/resume", label: "Recruiter View" },
 ];

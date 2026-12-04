@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --experimental-strip-types --test scripts/notebook.test.mjs",
+    "test:browser": "node scripts/interactions.mjs && node scripts/notebook-browser.mjs"
   },
   "dependencies": {
     "lenis": "^1.3.27",

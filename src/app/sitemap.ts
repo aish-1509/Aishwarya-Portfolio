@@ -1,3 +1,4 @@
+import { experiments } from "@/lib/notebook/experiments";
 import type { MetadataRoute } from "next";
 import { projects } from "@/content/projects";
 import { site } from "@/lib/site";
@@ -5,7 +6,7 @@ import { site } from "@/lib/site";
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = site.url.replace(/\/$/, "");
 
-  const routes = ["", "/story", "/work", "/about", "/experience", "/contact", "/roots"].map((path) => ({
+  const routes = ["", "/story", "/work", "/about", "/experience", "/contact", "/roots", "/roots/photos", "/research", "/resume", "/lab", "/lab/instruments", "/work/point-cloud", ...experiments.map(e=>"/lab/"+e.id)].map((path) => ({
     url: `${base}${path}`,
     changeFrequency: "monthly" as const,
     priority: path === "" ? 1 : 0.8,

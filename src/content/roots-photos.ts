@@ -1,3 +1,4 @@
+import frangipani from "@/assets/images/roots/frangipani.webp";
 /**
  * Every photograph on /roots — the image-credit registry, in one place. Which temple or place each shows is
  * her word (8 Nov 2026); captions and descriptions say only what can be seen. Her own unless marked: the
@@ -144,6 +145,18 @@ import blrAloePoster from "@/assets/images/roots/bangalore/aloe-poster.jpg";
 import blrSingaporeMagnet from "@/assets/images/roots/bangalore/singapore-magnet.jpg";
 import blrSpiceDabbaTop from "@/assets/images/roots/bangalore/spice-dabba-top.jpg";
 
+import photoEveningWalk from "@/assets/images/roots/bangalore/evening-walk.webp";
+
+import photoDiningHall from "@/assets/images/roots/bangalore/dining-hall.webp";
+
+import photoBananaDoorway from "@/assets/images/roots/bangalore/banana-doorway.webp";
+
+import photoBananaPot from "@/assets/images/roots/bangalore/banana-pot.webp";
+
+import photoDosaTable from "@/assets/images/roots/bangalore/dosa-table.webp";
+
+import photoHomeShrine from "@/assets/images/roots/bangalore/home-shrine.webp";
+
 export type RootsTheme = "temple" | "family" | "home" | "garden" | "kitchen" | "pooja" | "evening" | "food" | "street" | "city" | "textiles" | "jewellery" | "flowers";
 export type RootsPhoto = { src: StaticImageData; alt: string; caption: string; place: string; theme: RootsTheme; own: boolean; credit: string; consent?: string };
 
@@ -151,6 +164,13 @@ const HERS = "Aishwarya Anand";
 const FAMILY_OK = "Family approval confirmed by her, 8 Nov 2026";
 
 export const rootsPhotos = {
+  "frangipani": { src: frangipani, alt: "White frangipani flowers with yellow centres above broad green leaves.", caption: "Frangipani in the sunlight", place: "Family collection", theme: "flowers", own: true, credit: HERS },
+  "blr-home-shrine": { src: photoHomeShrine, alt: "Flowers, fruit and bowls arranged before a brightly painted household shrine.", caption: "Offerings at home", theme: "pooja", place: "Bangalore", own: true, credit: HERS },
+  "blr-dosa-table": { src: photoDosaTable, alt: "A folded dosa served on a banana leaf, with cups and bowls on a patterned table.", caption: "Breakfast on a banana leaf", theme: "food", place: "Bangalore", own: true, credit: HERS },
+  "blr-banana-pot-sun": { src: photoBananaPot, alt: "A young banana plant in a dark pot beside a painted railing.", caption: "Leaves in the sunlight", theme: "garden", place: "Bangalore", own: true, credit: HERS },
+  "blr-banana-doorway": { src: photoBananaDoorway, alt: "A potted banana plant beside a blue wall and stone temple steps.", caption: "Banana plant by the doorway", theme: "garden", place: "Bangalore", own: true, credit: HERS },
+  "blr-dining-hall": { src: photoDiningHall, alt: "A busy dining hall with groups gathered around tables.", caption: "At the dining hall", theme: "food", place: "Bangalore", own: true, credit: HERS },
+  "blr-evening-walk": { src: photoEveningWalk, alt: "Two people standing together on a tree-lined street under amber streetlights.", caption: "On an evening walk", theme: "evening", place: "Bangalore", own: true, credit: HERS },
   "kamalavalli-tank": { src: kamalavalliTank, alt: "The temple tank of Kamalavalli Nachiyar Kovil at dusk: a carved stone mandapam stands in still green water, palms behind, a blue-skinned deity figure at the water's edge", caption: "The temple tank at dusk", place: "Woraiyur", theme: "temple", own: true, credit: HERS },
   "kamalavalli-gopuram": { src: kamalavalliGopuram, alt: "The painted rajagopuram of Kamalavalli Nachiyar Kovil, Woraiyur, its gateway marked with the Vaishnava namam", caption: "The rajagopuram, its gateway marked with the namam", place: "Woraiyur", theme: "temple", own: false, credit: "Used with permission" },
   "kamalavalli-corridor": { src: kamalavalliCorridor, alt: "A corridor of granite pillars inside Kamalavalli Nachiyar Kovil, a kolam drawn in white on the stone floor", caption: "Granite pillars, and a kolam on the stone", place: "Woraiyur", theme: "temple", own: false, credit: "Used with permission" },

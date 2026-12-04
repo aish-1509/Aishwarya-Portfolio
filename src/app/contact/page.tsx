@@ -22,7 +22,7 @@ export default function ContactPage() {
             {profile.contact.headline}
           </h1>
           <p className="t-lead rise pretty mt-7 max-w-[46ch]" style={{ ["--rise-delay" as string]: "170ms" }}>
-            {profile.contact.body}
+            {profile.availability}.
           </p>
           <div className="glass-chip rise mt-9 inline-flex items-center gap-3 rounded-full py-1.5 pl-1.5 pr-5" style={{ ["--rise-delay" as string]: "260ms" }}>
             <span className="avatar" style={{ width: 44, height: 44 }} aria-hidden>
@@ -40,7 +40,7 @@ export default function ContactPage() {
 
       <section className="relative pb-28 pt-6 md:pb-36">
         <div className="container-wide">
-          <p className="t-lead mb-6">{profile.availability}.</p>
+
           <a href={profile.links.resume} download className="btn btn-primary mb-8">Download résumé</a>
           <ContactCards />
           <p className="mt-10 max-w-[60ch] text-[0.98rem]" style={{ color: "var(--fg-faint)" }}>

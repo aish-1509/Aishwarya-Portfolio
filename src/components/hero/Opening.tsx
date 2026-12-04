@@ -23,26 +23,6 @@ const INTRO_KEY = "opening-seen";
 const isDark = () => document.documentElement.getAttribute("data-theme") === "dark";
 type P = { x: number; y: number };
 
-/** A link that opens its page through the site's portal transitions (template.tsx). */
-function Portal({ href, kind, className, children, onPointerMove }: { href: string; kind: "work" | "about"; className: string; children: React.ReactNode; onPointerMove?: (e: RPointerEvent<HTMLAnchorElement>) => void }) {
-  return (
-    <Link
-      href={href}
-      className={className}
-      transitionTypes={[`portal-${kind}`]}
-      onPointerMove={onPointerMove}
-      onClick={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        document.documentElement.style.setProperty("--portal-x", `${Math.round(r.left + r.width / 2)}px`);
-        document.documentElement.style.setProperty("--portal-y", `${Math.round(r.top + r.height / 2)}px`);
-      }}
-      data-cursor={kind === "work" ? "Enter" : "Meet"}
-    >
-      {children}
-    </Link>
-  );
-}
-
 /** An identity's evidence link — a chapter link opens that chapter in place. */
 function SayLink({ href, children }: { href: string; children: React.ReactNode }) {
   const chapter = href.startsWith("/story?chapter=") ? href.slice("/story?chapter=".length) : null;
@@ -611,9 +591,7 @@ export function Opening() {
                 </span>
               </a>
               <a className="op-quiet" href={profile.links.resume} download>Download résumé</a>
-              <Portal href="/about" kind="about" className="op-quiet">
-                About me
-              </Portal>
+              <Link href="/resume" className="op-quiet">Recruiter View</Link>
               <div className="op-access">
                 <p>{profile.availability}.</p>
                 <nav aria-label="Professional links">

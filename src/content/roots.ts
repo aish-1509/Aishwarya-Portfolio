@@ -165,7 +165,7 @@ export const roots = {
     next: [
       { href: "/story#path", kicker: "Continue", label: "The work that followed", note: "My story — from the schools that shaped me to now" },
       { href: "/story#career", kicker: "Experience", label: "Every role and school", note: "The career river, chapter by chapter" },
-      { href: "/story#skills", kicker: "The intelligence map", label: "Every skill, and where I used it", note: "Connections across the work" },
+      { href: "/lab/instruments#skills", kicker: "The intelligence map", label: "Every skill, and where I used it", note: "Connections across the work" },
     ],
   },
 

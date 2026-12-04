@@ -1,22 +1,18 @@
+import Link from "next/link";
 import { pageMetadata } from "@/lib/page-metadata";
 import { MyRoots } from "@/components/sections/MyRoots";
 import { CareerRiver } from "@/components/river/CareerRiver";
-import { ProofLab } from "@/components/lab/ProofLab";
-import { SelectedWork } from "@/components/sections/SelectedWork";
-import { Impact } from "@/components/sections/Impact";
-import { IntelligenceUniverse } from "@/components/sections/IntelligenceUniverse";
 import { Narrative } from "@/components/sections/Narrative";
 import { AppleChapter } from "@/components/sections/AppleChapter";
 import { Finale } from "@/components/sections/Finale";
 import { NextUp } from "@/components/sections/NextUp";
 import "../home.css";
 import "../river.css";
-import "../universe.css";
-import "../numbers.css";
+import "../notebook.css";
 
 export const metadata = pageMetadata(
   "/story", "My story",
-  "The whole story of Aishwarya Anand, top to bottom: her roots, six chapters from the schools to Apple, every role and school, the seven projects and their numbers, the Proof lab and the intelligence map.",
+  "Aishwarya Anand’s journey from school and research to production engineering and AI evaluation, told through six scroll-driven chapters.",
 );
 
 /**
@@ -28,21 +24,18 @@ export const metadata = pageMetadata(
 export default function StoryPage() {
   return (
     <>
-      <h1 className="sr-only">Aishwarya Anand’s story</h1>
+      <h1 className="sr-only">The making of an engineer</h1>
       <MyRoots />
       <Narrative />
       <NextUp to="now" title="Now" line="what I’m doing today" />
       <AppleChapter />
       <NextUp to="career" title="Experience" line="where I’ve worked and studied" tone="soft" />
       <CareerRiver />
-      <NextUp to="work" title="The work" line="the seven projects from those roles, and what each one proved" />
-      <SelectedWork />
-      <Impact />
-      <NextUp to="proof" title="Proof lab" line="how I test whether AI actually works — try it yourself" tone="page" />
-      <ProofLab />
-      <NextUp to="skills" title="Intelligence map" line="every skill, and where I used it" />
-      <IntelligenceUniverse />
-      <NextUp to="contact" title="Contact" line="say hello" />
+      <div className="container-wide py-16">
+        <section id="work" data-section="The work" className="nb-preview"><h2 className="t-title">What I built along the way</h2><p id="evidence" className="t-lead my-4">From production OCR to model evaluation, each case study follows a decision from evidence to outcome.</p><Link href="/work" className="link">Explore the work →</Link></section>
+        <section id="proof" data-section="Proof lab" className="nb-preview"><h2 className="t-title">Put the methods to the test</h2><p className="t-lead my-4">Change the evidence, the split or the decision threshold and inspect the result.</p><div className="flex flex-wrap gap-6"><Link href="/lab" className="link">Open Intelligence Lab →</Link><Link id="through-line" href="/lab/instruments#proof" className="link">Original proof lab →</Link></div></section>
+        <section id="skills" data-section="Intelligence map" className="nb-preview"><h2 className="t-title">How the work connects</h2><Link href="/lab/instruments#skills" className="link mt-4">Explore the intelligence map →</Link></section>
+      </div>
       <Finale />
     </>
   );

@@ -7,8 +7,9 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 
 import { useLenis } from "lenis/react";
 import { Moon, Search, Sun, X } from "lucide-react";
 import { useTheme } from "@/components/theme/ThemeProvider";
-import { openPalette } from "@/components/layout/CommandPalette";
+import { openPalette } from "@/components/layout/PaletteLauncher";
 import { toast } from "@/components/fx/Toaster";
+import { profile } from "@/content/profile";
 import { setMode, useMode } from "@/lib/mode";
 import { springDefault, springSoft } from "@/lib/motion";
 
@@ -18,6 +19,8 @@ const NAV_LINKS = [
   { href: "/experience", label: "Experience" },
   { href: "/story", label: "Story" },
   { href: "/contact", label: "Contact" },
+  { href: "/lab", label: "Lab" },
+  { href: "/resume", label: "Recruiter View" },
 ];
 
 /** Light ⇄ dark, spreading from the button (ThemeProvider). Labelled, not just an icon. */
@@ -215,6 +218,7 @@ export function Nav() {
         </div>
 
         <div className="nv-tools">
+          <a href={profile.links.resume} download className="nv-tool" aria-label="Download résumé PDF">CV ↓</a>
           <button type="button" onClick={openPalette} className="nv-tool" aria-label="Search the site (⌘K)" data-cursor="Search">
             <Search size={15} aria-hidden />
             <span>Search</span>
@@ -285,6 +289,7 @@ export function Nav() {
                 >
                   <Search size={16} aria-hidden /> Search
                 </button>
+                <a href={profile.links.resume} download className="nv-wide">Download résumé PDF</a>
                 <FocusSwitch wide />
                 <ThemeToggle wide />
               </motion.li>

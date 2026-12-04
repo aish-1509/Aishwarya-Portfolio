@@ -99,8 +99,8 @@ export function LeakageDemo() {
       </p>
       <p className="demo-verdict">
         {leaked
-          ? "Scores look strong — partly because the model has already seen near-identical structures."
-          : "Every test structure is unseen, so the score measures generalisation rather than recall."}
+          ? "Shared groups can inflate an evaluation score. This diagram counts overlap; it does not train a model."
+          : "The displayed groups no longer overlap. Other sources of similarity can still remain."}
       </p>
       <p className="demo-note">Toy illustration of the evaluation idea — colours are structure families. Not AAPred&apos;s data.</p>
     </div>

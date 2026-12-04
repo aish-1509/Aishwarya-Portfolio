@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { ProjectFinder } from "@/components/projects/ProjectFinder";
+import "../notebook.css";
 import { pageMetadata } from "@/lib/page-metadata";
 import { projectCountWord } from "@/content/projects";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -17,12 +20,13 @@ export default function WorkPage() {
       <PageHeader
         eyebrow="Selected work"
         title="Research, evaluation and systems — built then proven."
-        lead={`${projectCountWord} case studies across AI evaluation, deep-learning research, production computer vision, full-stack engineering and human-centred research. Each one is honest about method, results and limits — and three let you explore the core idea yourself.`}
+        lead={`${projectCountWord} case studies across AI evaluation, deep-learning research, production computer vision, full-stack engineering and human-centred research. Each one is honest about method, results and limits — and each includes an experiment you can use.`}
       />
 
-      <div className="container-wide mb-10"><a href="#open-source" className="link">Jump to public repositories ↓</a></div>
+      <div className="container-wide mb-10"><nav className="flex flex-wrap gap-6" aria-label="Technical work"><Link href="/work/point-cloud" className="link">Public 3D perception project →</Link><Link href="/lab" className="link">Intelligence Lab →</Link><a href="#open-source" className="link">Public repositories ↓</a></nav></div>
       <section className="section-tight work-exhibition" style={{ paddingTop: 0 }}>
         <div className="container-wide">
+          <ProjectFinder />
           <h2 className="sr-only">Case studies</h2>
           <WorkAtlas />
         </div>

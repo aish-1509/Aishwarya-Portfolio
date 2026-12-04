@@ -1,0 +1,386 @@
+[
+  {
+    "name": "Singapore",
+    "latitude": 1.35,
+    "longitude": 103.82,
+    "source": "https://power.larc.nasa.gov/api/temporal/monthly/point?parameters=T2M,PRECTOTCORR&community=AG&longitude=103.82&latitude=1.35&start=2023&end=2024&format=JSON",
+    "months": [
+      {
+        "month": "202301",
+        "temperature": 26.0,
+        "rain": 13.22
+      },
+      {
+        "month": "202302",
+        "temperature": 25.97,
+        "rain": 15.79
+      },
+      {
+        "month": "202303",
+        "temperature": 26.36,
+        "rain": 23.93
+      },
+      {
+        "month": "202304",
+        "temperature": 28.09,
+        "rain": 8.4
+      },
+      {
+        "month": "202305",
+        "temperature": 28.57,
+        "rain": 5.65
+      },
+      {
+        "month": "202306",
+        "temperature": 28.15,
+        "rain": 7.81
+      },
+      {
+        "month": "202307",
+        "temperature": 27.78,
+        "rain": 16.61
+      },
+      {
+        "month": "202308",
+        "temperature": 27.73,
+        "rain": 22.67
+      },
+      {
+        "month": "202309",
+        "temperature": 27.73,
+        "rain": 14.67
+      },
+      {
+        "month": "202310",
+        "temperature": 28.42,
+        "rain": 15.92
+      },
+      {
+        "month": "202311",
+        "temperature": 28.02,
+        "rain": 20.96
+      },
+      {
+        "month": "202312",
+        "temperature": 27.16,
+        "rain": 20.07
+      },
+      {
+        "month": "202401",
+        "temperature": 26.61,
+        "rain": 19.92
+      },
+      {
+        "month": "202402",
+        "temperature": 27.22,
+        "rain": 16.2
+      },
+      {
+        "month": "202403",
+        "temperature": 27.75,
+        "rain": 25.8
+      },
+      {
+        "month": "202404",
+        "temperature": 28.99,
+        "rain": 8.18
+      },
+      {
+        "month": "202405",
+        "temperature": 28.93,
+        "rain": 22.54
+      },
+      {
+        "month": "202406",
+        "temperature": 28.4,
+        "rain": 8.58
+      },
+      {
+        "month": "202407",
+        "temperature": 28.02,
+        "rain": 9.29
+      },
+      {
+        "month": "202408",
+        "temperature": 27.65,
+        "rain": 9.89
+      },
+      {
+        "month": "202409",
+        "temperature": 27.95,
+        "rain": 12.27
+      },
+      {
+        "month": "202410",
+        "temperature": 28.02,
+        "rain": 12.97
+      },
+      {
+        "month": "202411",
+        "temperature": 27.63,
+        "rain": 13.01
+      },
+      {
+        "month": "202412",
+        "temperature": 26.95,
+        "rain": 10.35
+      }
+    ]
+  },
+  {
+    "name": "Bengaluru",
+    "latitude": 12.97,
+    "longitude": 77.59,
+    "source": "https://power.larc.nasa.gov/api/temporal/monthly/point?parameters=T2M,PRECTOTCORR&community=AG&longitude=77.59&latitude=12.97&start=2023&end=2024&format=JSON",
+    "months": [
+      {
+        "month": "202301",
+        "temperature": 18.82,
+        "rain": 0.01
+      },
+      {
+        "month": "202302",
+        "temperature": 21.88,
+        "rain": 0.01
+      },
+      {
+        "month": "202303",
+        "temperature": 24.86,
+        "rain": 1.29
+      },
+      {
+        "month": "202304",
+        "temperature": 28.0,
+        "rain": 0.99
+      },
+      {
+        "month": "202305",
+        "temperature": 26.85,
+        "rain": 4.37
+      },
+      {
+        "month": "202306",
+        "temperature": 25.59,
+        "rain": 3.34
+      },
+      {
+        "month": "202307",
+        "temperature": 23.94,
+        "rain": 2.28
+      },
+      {
+        "month": "202308",
+        "temperature": 25.39,
+        "rain": 2.13
+      },
+      {
+        "month": "202309",
+        "temperature": 23.4,
+        "rain": 5.65
+      },
+      {
+        "month": "202310",
+        "temperature": 23.49,
+        "rain": 1.85
+      },
+      {
+        "month": "202311",
+        "temperature": 23.15,
+        "rain": 2.27
+      },
+      {
+        "month": "202312",
+        "temperature": 22.3,
+        "rain": 0.55
+      },
+      {
+        "month": "202401",
+        "temperature": 23.0,
+        "rain": 0.11
+      },
+      {
+        "month": "202402",
+        "temperature": 25.38,
+        "rain": 0.0
+      },
+      {
+        "month": "202403",
+        "temperature": 27.99,
+        "rain": 0.0
+      },
+      {
+        "month": "202404",
+        "temperature": 30.31,
+        "rain": 0.0
+      },
+      {
+        "month": "202405",
+        "temperature": 27.71,
+        "rain": 3.75
+      },
+      {
+        "month": "202406",
+        "temperature": 24.09,
+        "rain": 4.93
+      },
+      {
+        "month": "202407",
+        "temperature": 23.7,
+        "rain": 1.99
+      },
+      {
+        "month": "202408",
+        "temperature": 23.9,
+        "rain": 6.12
+      },
+      {
+        "month": "202409",
+        "temperature": 23.92,
+        "rain": 1.65
+      },
+      {
+        "month": "202410",
+        "temperature": 23.2,
+        "rain": 7.34
+      },
+      {
+        "month": "202411",
+        "temperature": 21.88,
+        "rain": 1.38
+      },
+      {
+        "month": "202412",
+        "temperature": 21.58,
+        "rain": 3.27
+      }
+    ]
+  },
+  {
+    "name": "Chennai",
+    "latitude": 13.08,
+    "longitude": 80.27,
+    "source": "https://power.larc.nasa.gov/api/temporal/monthly/point?parameters=T2M,PRECTOTCORR&community=AG&longitude=80.27&latitude=13.08&start=2023&end=2024&format=JSON",
+    "months": [
+      {
+        "month": "202301",
+        "temperature": 23.92,
+        "rain": 0.12
+      },
+      {
+        "month": "202302",
+        "temperature": 25.28,
+        "rain": 0.04
+      },
+      {
+        "month": "202303",
+        "temperature": 27.74,
+        "rain": 1.92
+      },
+      {
+        "month": "202304",
+        "temperature": 30.26,
+        "rain": 0.41
+      },
+      {
+        "month": "202305",
+        "temperature": 31.13,
+        "rain": 2.05
+      },
+      {
+        "month": "202306",
+        "temperature": 30.53,
+        "rain": 5.14
+      },
+      {
+        "month": "202307",
+        "temperature": 29.48,
+        "rain": 2.88
+      },
+      {
+        "month": "202308",
+        "temperature": 29.6,
+        "rain": 6.87
+      },
+      {
+        "month": "202309",
+        "temperature": 28.01,
+        "rain": 7.47
+      },
+      {
+        "month": "202310",
+        "temperature": 27.78,
+        "rain": 1.78
+      },
+      {
+        "month": "202311",
+        "temperature": 26.82,
+        "rain": 11.57
+      },
+      {
+        "month": "202312",
+        "temperature": 25.22,
+        "rain": 9.77
+      },
+      {
+        "month": "202401",
+        "temperature": 24.74,
+        "rain": 1.83
+      },
+      {
+        "month": "202402",
+        "temperature": 26.37,
+        "rain": 0.0
+      },
+      {
+        "month": "202403",
+        "temperature": 28.84,
+        "rain": 0.0
+      },
+      {
+        "month": "202404",
+        "temperature": 31.67,
+        "rain": 0.01
+      },
+      {
+        "month": "202405",
+        "temperature": 32.1,
+        "rain": 1.2
+      },
+      {
+        "month": "202406",
+        "temperature": 29.7,
+        "rain": 6.43
+      },
+      {
+        "month": "202407",
+        "temperature": 29.24,
+        "rain": 5.29
+      },
+      {
+        "month": "202408",
+        "temperature": 28.69,
+        "rain": 5.59
+      },
+      {
+        "month": "202409",
+        "temperature": 28.94,
+        "rain": 3.31
+      },
+      {
+        "month": "202410",
+        "temperature": 28.06,
+        "rain": 9.38
+      },
+      {
+        "month": "202411",
+        "temperature": 26.44,
+        "rain": 12.78
+      },
+      {
+        "month": "202412",
+        "temperature": 25.54,
+        "rain": 7.3
+      }
+    ]
+  }
+]

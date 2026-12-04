@@ -44,7 +44,7 @@ export const IDENTITIES: Identity[] = [
     light: palette("#dafdff", "#46d9ec", "#2f8cff"),
     ink: palette("#06333d", "#077a8e", "#1f5fe0"),
     line: "LLM evaluation at Panasonic R&D; now AI/ML evaluation at Apple, in a contract role.",
-    link: { label: "Use the evaluation lab", href: "/story#proof" },
+    link: { label: "Use the evaluation lab", href: "/lab/instruments#proof" },
   },
   {
     id: "ds",

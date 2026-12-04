@@ -12,7 +12,7 @@ import { EasterEgg } from "@/components/fx/EasterEgg";
 import { Spotlight } from "@/components/motion/Spotlight";
 import { Toaster } from "@/components/fx/Toaster";
 import { ThreadLine } from "@/components/fx/ThreadLine";
-import { CommandPalette } from "@/components/layout/CommandPalette";
+import { PaletteLauncher } from "@/components/layout/PaletteLauncher";
 import { deepLinkInitScript, introInitScript, modeInitScript, themeInitScript } from "@/lib/init-scripts";
 import { site } from "@/lib/site";
 import { profile } from "@/content/profile";
@@ -113,7 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <noscript><nav className="no-script-links" aria-label="Pages"><Link href="/">Home</Link><Link href="/work">Work</Link><Link href="/experience">Experience</Link><Link href="/about">About</Link><Link href="/story">Story</Link><Link href="/contact">Contact</Link></nav></noscript>
           <main id="main">{children}</main>
           <Footer />
-          <CommandPalette />
+          <PaletteLauncher />
           <Toaster />
           <EasterEgg />
           <ThreadLine />

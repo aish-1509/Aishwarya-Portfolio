@@ -67,7 +67,7 @@ export function AppleChapter() {
   return (
     <>
       <EclipseScene />
-      <AppleGallery />
+      <details className="container-wide py-5"><summary className="link cursor-pointer">Explore the Apple logo gallery</summary><AppleGallery /></details>
     </>
   );
 }

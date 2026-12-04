@@ -43,8 +43,8 @@ const PRINCIPLES: Principle[] = [
   },
   {
     k: "02",
-    t: "Design benchmarks that can't leak.",
-    d: "Grouped splits and leakage-aware protocols, so a strong number means generalisation and not memorisation.",
+    t: "Test the split before trusting the benchmark.",
+    d: "Check what related examples can still cross the split, and report the variation between folds.",
     example: "10-fold GroupKFold grouped by PDB ID, so no structure appears in both training and test — the specific leakage binding-affinity work is prone to.",
     source: "AAPred · NTU",
   },
@@ -65,10 +65,8 @@ const PRINCIPLES: Principle[] = [
 ];
 
 export default function AboutPage() {
-  const { education: uni, school, primarySchool: giis } = profile;
+  const { education: uni } = profile;
   const steps: Step[] = [
-    { logoKey: "giis", period: giis.period, title: "Global Indian International School", detail: giis.programme, fact: giis.results },
-    { logoKey: "nps", period: school.period, title: "NPS International School", detail: school.programme, fact: school.results },
     { logoKey: "ntu", period: uni.period, title: "Nanyang Technological University", detail: `${uni.degree.replace("Bachelor of Computing (Honours), ", "")} (Honours) — ${uni.specialisation.replace("Specialisation in ", "specialising in ")}`, fact: uni.tuitionGrant },
     { logoKey: "ccds", period: "2025 – 2026", title: "Final-year project · CCDS", detail: "AAPred — multimodal deep learning for antibody–antigen binding affinity", fact: "Graded A" },
   ];
@@ -133,7 +131,7 @@ export default function AboutPage() {
                 </li>
                 <li className="spotlight bento-card p-6 sm:col-span-2">
                   <Languages size={22} aria-hidden style={{ color: "var(--accent)" }} />
-                  <p className="mt-4 font-semibold">{countWord(profile.languages.length)} languages</p>
+                  <p className="mt-4 font-semibold">{countWord(profile.languages.length)} languages · self-assessed</p>
                   <p className="case-text mt-1 text-[1rem]">{profile.human.find((h) => h.title === "Multilingual")?.body}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {profile.languages.map((l) => (
@@ -173,10 +171,11 @@ export default function AboutPage() {
         <div className="container-wide">
           <Reveal as="p" className="eyebrow mb-4">Learning path</Reveal>
           <Reveal as="h2" className="t-display balance max-w-[20ch]" delay={60}>
-            From kindergarten to an A-graded thesis.
+            From studying computer science to testing a research hypothesis.
           </Reveal>
           <div className="mt-14">
             <LearningPath steps={steps} />
+            <Link href="/story#chapter-rings" className="link mt-7 inline-block">Explore the earlier chapters →</Link>
           </div>
 
           <div className="mt-24 grid gap-12 md:grid-cols-12">
@@ -186,7 +185,7 @@ export default function AboutPage() {
                 Every skill here is wired to the projects it came from in the intelligence map.
               </Reveal>
               <Reveal>
-                <Link href="/story#skills" className="link link-arrow mt-5" style={{ fontWeight: 600 }}>
+                <Link href="/lab/instruments#skills" className="link link-arrow mt-5" style={{ fontWeight: 600 }}>
                   Explore the map <ArrowRight size={17} aria-hidden />
                 </Link>
               </Reveal>

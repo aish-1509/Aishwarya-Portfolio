@@ -174,6 +174,7 @@ export default function RootsPage() {
                 <h1 id="r-title" className="r-hero-title r-rise" style={vars({ "--rise": 2 })}>
                   {hero.title}
                 </h1>
+                <Link className="link mt-4 inline-block" href="/roots/photos">Browse the complete photograph collection →</Link>
                 <p className="r-hero-lead r-rise" style={vars({ "--rise": 3 })}>
                   {hero.lead}
                 </p>

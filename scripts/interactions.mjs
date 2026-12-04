@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 
 const BASE = process.env.BASE || "http://localhost:3100";
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "chrome" });
 const pass = [];
 const fail = [];
 const ok = (c, m) => (c ? pass : fail).push(m);
@@ -11,7 +11,7 @@ const ok = (c, m) => (c ? pass : fail).push(m);
   const ctx = await browser.newContext();
   const p = await ctx.newPage();
   await p.goto(BASE);
-  const cv = p.getByRole("link", { name: "Download résumé" });
+  const cv = p.getByRole("link", { name: "Download résumé", exact: true });
   const response = await ctx.request.get(new URL(await cv.getAttribute("href"), BASE).href);
   ok(response.ok() && (await response.body()).subarray(0, 5).toString() === "%PDF-", "résumé link serves a PDF");
   for (const name of ["GitHub", "LinkedIn", "Email me"]) {
@@ -76,7 +76,7 @@ const ok = (c, m) => (c ? pass : fail).push(m);
   const start = await p.evaluate(() => document.documentElement.getAttribute("data-theme"));
   ok(start === "light", "theme: starts light under colorScheme=light");
   await p.getByRole("button", { name: /switch to .* theme/i }).first().click();
-  await p.waitForTimeout(200);
+  await p.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "dark");
   const after = await p.evaluate(() => document.documentElement.getAttribute("data-theme"));
   const stored = await p.evaluate(() => localStorage.getItem("theme"));
   ok(after === "dark", "theme: toggle switches to dark");
