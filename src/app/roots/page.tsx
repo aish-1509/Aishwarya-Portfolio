@@ -1,6 +1,6 @@
 import { MemoryScene } from "@/components/roots/MemoryScene";
 import { pageMetadata } from "@/lib/page-metadata";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -526,7 +526,15 @@ export default function RootsPage() {
                 <div className="room-grid">
                   <Prov kind="photo" text="My video">
                   <figure className="home-card aloe">
-                    <video className="aloe-video" autoPlay muted loop playsInline preload="metadata" poster={rootsPhotos["blr-aloe-poster"].src.src} aria-label="Hands peeling a leaf of aloe vera over a steel bowl">
+                    <video
+                      className="aloe-video"
+                      controls
+                      muted
+                      playsInline
+                      preload="none"
+                      poster={getImageProps({ src: rootsPhotos["blr-aloe-poster"].src, alt: "", width: 384, quality: 75 }).props.src}
+                      aria-label="Hands peeling a leaf of aloe vera over a steel bowl"
+                    >
                       <source src="/media/roots/aloe.webm" type="video/webm" />
                       <source src="/media/roots/aloe.mp4" type="video/mp4" />
                     </video>

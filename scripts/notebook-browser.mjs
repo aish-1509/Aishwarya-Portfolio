@@ -97,6 +97,19 @@ try {
     await sound.click();
     await p.waitForFunction(() => localStorage.getItem("roots-atlas-audio") === "off");
   });
+  await journey("family film and altar drawing load on demand", async (p) => {
+    await p.goto(base + "/roots");
+    const video = p.locator(".aloe-video");
+    assert.equal(await video.getAttribute("preload"), "none");
+    assert.equal(await p.evaluate(() => performance.getEntriesByType("resource").some(r => /aloe\.(webm|mp4)/.test(r.name))), false);
+    assert.equal(await p.locator(".alk-altar-art").count(), 0);
+    await p.locator("#alankaram-altar").scrollIntoViewIfNeeded();
+    await p.locator(".alk-altar-stage").scrollIntoViewIfNeeded();
+    await p.locator(".alk-altar-art").waitFor({ state: "attached" });
+    await video.scrollIntoViewIfNeeded();
+    await video.evaluate(async el => { await el.play(); el.pause(); });
+    assert.ok(await video.evaluate(el => el.readyState >= 2));
+  });
   await journey("cross-project filtering", async (p) => {
     await p.goto(base + "/work");
     await p.getByRole("button", { name: "LLM", exact: true }).click();

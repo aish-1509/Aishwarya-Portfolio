@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useInView } from "motion/react";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useAtlas } from "@/components/roots/atlas/state";
 import { chime } from "@/components/roots/home/sound";
@@ -714,6 +715,8 @@ function FullSize() {
 /* ------------------------------------------------------------------ preparing the space, drawn */
 
 function Altar() {
+  const stage = useRef<HTMLDivElement>(null);
+  const showDrawing = useInView(stage, { once: true, margin: "600px 0px" });
   const a = useAtlas();
   const motion = useEnhancedMotion();
   const placed = useCallback((t: Thing) => !!a.opened[`alk-${t}`], [a.opened]);
@@ -843,8 +846,8 @@ function Altar() {
       lead="Drawn: how many families dress the space for Varalakshmi Pooja — every home does it a little differently. Set each thing in its place."
       style={{ "--lit": lit ? 1 : 0 } as CSSProperties}
       stage={
-        <div className="alk-altar-stage" data-zoom={zoom || undefined} data-lit={lit || undefined}>
-          <AltarArt placed={placed} hung={hung} fresh={fresh} lit={lit} zoom={zoom} callout={callout} onPick={pickThing} onHang={hangAt} />
+        <div ref={stage} className="alk-altar-stage" data-zoom={zoom || undefined} data-lit={lit || undefined}>
+          {showDrawing && <AltarArt placed={placed} hung={hung} fresh={fresh} lit={lit} zoom={zoom} callout={callout} onPick={pickThing} onHang={hangAt} />}
         </div>
       }
       links={[
