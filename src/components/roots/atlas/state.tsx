@@ -232,8 +232,10 @@ export function AtlasProvider({ children }: { children: ReactNode }) {
       // On a phone the map is a band across the top: land the story just below it.
       const band = window.matchMedia("(max-width: 1023px)").matches ? (document.querySelector(".atlas")?.getBoundingClientRect().height ?? 0) : 0;
       const offset = -nav - 12 - (band > 120 ? band : window.matchMedia("(max-width: 1023px)").matches ? window.innerHeight * 0.36 : 0);
-      if (lenis && !reduced) lenis.scrollTo(el, { offset, duration: 1.1, onComplete: release });
-      else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + offset, behavior: reduced ? "auto" : "smooth" });
+      // Use a document coordinate in both modes. An element target also applies CSS scroll padding in Lenis.
+      const top = el.getBoundingClientRect().top + window.scrollY + offset;
+      if (lenis && !reduced) lenis.scrollTo(top, { duration: 1.1, onComplete: release });
+      else window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
     },
     [lenis],
   );

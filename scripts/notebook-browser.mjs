@@ -203,17 +203,54 @@ try {
     await p.getByRole("button", { name: "Approve sourced brief" }).waitFor();
     assert.match(await p.locator("#explore blockquote").innerText(), /L1/);
   });
-  await journey("photo collection reaches originals", async (p) => {
+  await journey("archive counts, search, sequences and keyboard viewer", async (p) => {
     await p.goto(base + "/roots/photos");
-    const n = await p.locator("main figure").count();
-    assert.ok(n >= 125);
-    const a = p.locator("main figure a").first();
-    assert.equal(
-      (
-        await p.request.get(new URL(await a.getAttribute("href"), base).href)
-      ).status(),
-      200,
-    );
+    const figures = p.locator(".archive-library figure");
+    const total = await figures.count();
+    const ids = await figures.evaluateAll(nodes => nodes.map(node => node.id));
+    assert.equal(new Set(ids).size, total);
+    assert.ok(total >= 143);
+    const status = p.locator(".archive-total");
+    assert.equal(await status.textContent(), total + " entries");
+    const archive = p.getByRole("button", { name: "Full archive · " + total });
+    await p.getByRole("button", { name: /Curated collection/ }).click();
+    await p.waitForFunction(() => document.querySelector(".archive-modes button").getAttribute("aria-pressed") === "true");
+    const selected = await figures.count();
+    assert.ok(selected >= 25 && selected <= 35);
+    assert.equal(await status.textContent(), selected + " entries");
+    await archive.click();
+    const search = p.getByLabel("Search photographs");
+    await search.fill("beginnings");
+    await p.waitForFunction(() => document.querySelectorAll(".archive-print").length === 3);
+    await search.fill("jewellery counters");
+    await p.getByRole("link", { name: /At the jewellery counters/ }).waitFor();
+    await search.fill("absent-subject-xyz");
+    await p.getByRole("button", { name: "Clear filters" }).click();
+    await p.getByLabel("Subject", { exact: true }).selectOption("evening");
+    await p.getByText(/Dinner by candlelight · 2 views/).click();
+    const opener = p.locator("#blr-candlelit-dinner-2 a");
+    const response = await p.request.get(new URL(await opener.getAttribute("href"), base).href);
+    assert.equal(response.status(), 200);
+    await opener.click();
+    const dialog = p.getByRole("dialog", { name: /At the table, by candlelight/ });
+    await dialog.getByRole("button", { name: "Zoom in" }).click();
+    assert.equal(await dialog.getByRole("button", { name: "Zoom out" }).getAttribute("aria-pressed"), "true");
+    await p.keyboard.press("ArrowRight");
+    await p.getByRole("button", { name: "Zoom in" }).waitFor();
+    await p.keyboard.press("ArrowLeft");
+    await dialog.waitFor();
+    await p.keyboard.press("Escape");
+    assert.equal(await p.getByRole("dialog").count(), 0);
+    assert.equal(await opener.evaluate(a => a === document.activeElement), true);
+    await p.getByLabel("Subject", { exact: true }).selectOption("");
+    assert.equal(await figures.count(), total);
+    await p.goto(base + "/roots");
+    assert.match(await p.locator(".album-count").textContent(), new RegExp(selected + " selected"));
+    await p.getByRole("link", { name: "Full archive · " + total + " entries →" }).waitFor({ state: "attached" });
+    for (const link of await p.locator(".exhibit-chapters a,.exhibit-stops a,.exhibit-object-links a").all()) {
+      const hash = await link.getAttribute("href");
+      assert.equal(await p.locator(hash).count(), 1, hash);
+    }
   });
   await journey(
     "legacy story anchor leads to original instruments",

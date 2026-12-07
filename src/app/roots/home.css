@@ -146,11 +146,11 @@ p.bath-title { margin: 0; }
 :is(.bath-btn, .hw-btn, .lamplight-btn, .tdoor-btn, .fpick-btn, .album-chip):hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 :is(.bath-btn, .hw-btn, .lamplight-btn, .tdoor-btn, .fpick-btn, .album-chip):active:not(:disabled) { transform: scale(0.97); }
 :is(.bath-btn, .fpick-btn, .lamplight-btn, .tdoor-btn)[aria-pressed="true"],
-.album-chip[aria-checked="true"] { color: var(--accent-ink); background: var(--accent); box-shadow: none; }
+.album-chip[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); box-shadow: none; }
 /* Pressed and still under the pointer (as it always is just after the click): stay solid — the plain hover tint
    would otherwise win and leave light text on a pale wash. */
 :is(.bath-btn, .fpick-btn, .lamplight-btn, .tdoor-btn)[aria-pressed="true"]:hover:not(:disabled),
-.album-chip[aria-checked="true"]:hover { color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 86%, #000); }
+.album-chip[aria-pressed="true"]:hover { color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 86%, #000); }
 :is(.bath-btn, .hw-btn):disabled { opacity: 0.42; cursor: default; }
 /* Done (pressed, and nothing more to do): a step completed reads as done, at full strength, not greyed out. */
 .bath-btn[aria-pressed="true"]:disabled { opacity: 1; }

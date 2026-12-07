@@ -149,7 +149,7 @@ module.exports = async (page, { ok, note, wait }) => {
     const img = document.querySelector(".r-hero-img img");
     return { loaded: !!img && img.complete && img.naturalWidth > 0, h: Math.round(document.querySelector(".r-hero")?.getBoundingClientRect().height ?? 0), place: document.querySelector(".r-hero-place")?.textContent };
   });
-  ok(hero.loaded && hero.h >= 880 && hero.place === "Woraiyur · Tiruchirappalli", `opening: the tank at dusk fills the screen, "${hero.place}"`);
+  ok(hero.loaded && hero.h >= 880 && hero.place === "Woraiyur · Bangalore · Singapore", `opening: the tank at dusk fills the screen, "${hero.place}"`);
   const a0 = await atlas();
   ok(a0.mode === "off", `opening: the map waits out of sight (${a0.mode})`);
   await page.shot("a1-hero");
@@ -175,9 +175,9 @@ module.exports = async (page, { ok, note, wait }) => {
   // Press and hold on the Earth (the right of the screen), well clear of the words.
   await page.mouse.move(1000, 520);
   await page.mouse.press();
-  await wait(700);
+  await page.waitFor(".r-globe-lines li[data-on]");
   const early = await page.eval(() => document.querySelectorAll(".r-globe-lines li[data-on]").length);
-  await wait(600);
+  await page.waitFor(`.r-globe-lines li:nth-child(${early + 1})[data-on]`);
   await page.mouse.release();
   const holding = await page.eval(() => ({ lit: +document.querySelector(".at-globe")?.dataset.lit, on: document.querySelectorAll(".r-globe-lines li[data-on]").length }));
   await page.shot("c2-globe-holding");
@@ -395,6 +395,12 @@ module.exports = async (page, { ok, note, wait }) => {
   await page.click({ role: "button", name: "Grind" });
   await page.click({ role: "button", name: "Grind" });
   await wait(900);
+  await page.eval(async () => {
+    const v = document.querySelector(".aloe-video");
+    v.scrollIntoView({ block: "center", behavior: "instant" });
+    await v.play();
+    v.pause();
+  });
   const wash = await page.eval(() => ({ count: document.querySelector(".hw-count")?.textContent, ground: document.querySelector(".hw-real")?.hasAttribute("data-ready"), video: (() => { const v = document.querySelector(".aloe-video"); return !!v && v.muted && v.readyState >= 1; })() }));
   for (const name of ["Kadalai maavu", "Manjal", "Water"]) await page.click({ role: "button", name, exact: true });
   await page.click(".bath-mix");
@@ -439,6 +445,8 @@ module.exports = async (page, { ok, note, wait }) => {
   const kitchen = await page.eval(() => ({ stirred: document.querySelector(".sambar")?.hasAttribute("data-stirred"), appalam: document.querySelector(".appalam")?.dataset.stage }));
   ok(cups === 7 && /Kadugu/.test(cup || "") && kitchen.stirred && kitchen.appalam === "2", `Paati's kitchen: the spice box opens on its seven cups (${cup}); the sambar stirred; an appalam in, blistered, and out (${JSON.stringify(kitchen)})`);
   // Kitchen → the leaf: the sambar just stirred is already served, still steaming; the rasam (not yet ladled) isn't.
+  await page.eval(() => document.getElementById("banana-leaf").scrollIntoView({ block: "center", behavior: "instant" }));
+  await page.waitFor('#banana-leaf [data-dish="sambar"]');
   const leaf1 = await page.eval(() => {
     const d = (id) => document.querySelector(`#banana-leaf [data-dish="${id}"]`);
     return { sambar: d("sambar")?.hasAttribute("data-on"), from: d("sambar")?.dataset.from, steam: !!d("sambar")?.querySelector(".leaf-steam"), rasam: d("rasam")?.hasAttribute("data-on"), status: document.querySelector("#banana-leaf .meal-status")?.textContent, link: !!document.querySelector('.sambar .hw-ahead[href="#banana-leaf"]') };
@@ -586,6 +594,7 @@ module.exports = async (page, { ok, note, wait }) => {
 
   /* ------------------------------------------------ K. every photograph, on the walls */
   const photos = await page.eval(async () => {
+    document.querySelectorAll("details").forEach(details => { if (details.querySelector("img")) details.open = true; });
     // The alankaaram's part thumbnails (.alk-tile) are shown on wide screens only; hidden, they never load.
     const all = [...document.querySelectorAll(".roots img")].filter((i) => !i.closest(".r-hero-img, .atlas") && !(i.closest(".alk-tile") && getComputedStyle(i.closest(".alk-tile")).display === "none"));
     for (const i of all) {
@@ -594,12 +603,17 @@ module.exports = async (page, { ok, note, wait }) => {
     }
     await new Promise((r) => setTimeout(r, 2500));
     const srcs = new Set(all.map((i) => (i.currentSrc || i.src).replace(/.*url=([^&]+).*/, "$1")));
-    return { n: all.length, unique: srcs.size, broken: all.filter((i) => !(i.complete && i.naturalWidth > 0)).length, bare: all.filter((i) => !i.alt && !i.closest("[aria-hidden]")).length };
+    const response = await fetch("/roots/photos");
+    const archive = new DOMParser().parseFromString(await response.text(), "text/html");
+    const archiveIds = new Set([...archive.querySelectorAll(".archive-print")].map(figure => figure.id));
+    const selected = [...document.querySelectorAll(".album .wall-btn img")];
+    const archiveAlt = new Set([...archive.querySelectorAll(".archive-print img")].map(img => img.alt));
+    return { archive: archiveIds.size, selected: selected.length, catalogued: selected.every(img => archiveAlt.has(img.alt)), n: all.length, unique: srcs.size, broken: all.filter((i) => !(i.complete && i.naturalWidth > 0)).length, bare: all.filter((i) => !i.alt && !i.closest("[aria-hidden]")).length };
   });
-  ok(photos.unique >= 133 && photos.broken === 0 && photos.bare === 0, `every photograph is on the page and loads, each described (${photos.unique} different photographs in ${photos.n} places; ${photos.broken} broken; ${photos.bare} without words)`);
+  ok(photos.archive >= 143 && photos.selected >= 25 && photos.catalogued && photos.broken === 0 && photos.bare === 0, `all exhibited images load and have descriptions, and the selection is in the full archive (${photos.selected} selected, ${photos.archive} archive entries, ${photos.broken} broken images, ${photos.bare} without descriptions)`);
   const album = await page.eval(() => ({ count: document.querySelector(".album-count")?.textContent, tiles: document.querySelectorAll(".album .wall-tile").length }));
-  ok(/^1[23]\d photographs$/.test(album.count || "") && album.tiles >= 120, `the whole album: ${album.count} (${album.tiles} on the wall)`);
-  await page.click({ role: "radio", name: "Paati's kitchen" });
+  ok(album.count === album.tiles + " selected" && album.tiles >= 25 && album.tiles <= 35, `the curated album: ${album.count} (${album.tiles} on the wall)`);
+  await page.click({ role: "button", name: "Paati's kitchen" });
   await wait(600);
   const kAlbum = await page.eval(() => document.querySelectorAll(".album .wall-tile").length);
   await page.click(".album .wall-btn", { wait: 900 });
@@ -609,7 +623,7 @@ module.exports = async (page, { ok, note, wait }) => {
   await page.key("Escape");
   await wait(600);
   const back2 = await page.eval(() => document.activeElement?.classList.contains("wall-btn"));
-  ok(kAlbum >= 10 && view.open && view.tone === "night" && new RegExp(`/ ${kAlbum}$`).test(view.count || "") && back2, `the album by theme: Paati's kitchen (${kAlbum}); a photograph opens whole and walks its set (${view.count}); Escape returns focus`);
+  ok(kAlbum >= 2 && view.open && view.tone === "night" && new RegExp(`/ ${kAlbum}$`).test(view.count || "") && back2, `the album by theme: Paati's kitchen (${kAlbum}); a photograph opens whole and walks its set (${view.count}); Escape returns focus`);
 
   /* ------------------------------------------------ L. the visit remembers — and never gates */
   await page.send("Page.reload", { ignoreCache: false });

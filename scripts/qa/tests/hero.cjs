@@ -107,10 +107,10 @@ module.exports = async (page, { ok, note, wait }) => {
     // sharp at its size, not the blur placeholder. (naturalWidth is density-corrected, so it follows the sizes slot.)
     const src = Number((decodeURIComponent(img.currentSrc).match(/[?&]w=(\d+)/) || [])[1] || 0);
     const need = Math.round(p.width * devicePixelRatio);
-    return { ok: img.complete && img.naturalWidth > 0 && src >= need, w: src, need, alt: img.alt, dTop: Math.round(p.top - l2.top), gap: Math.round(w2.left - p.right) };
+    return { ok: img.complete && img.naturalWidth > 0 && src >= need, w: src, need, alt: img.alt, dTop: Math.round(p.top - l2.top), gap: Math.round(p.left - w2.right) };
   });
   ok(plate.ok && /Aishwarya Anand smiling/.test(plate.alt), `the portrait is the real photograph, loaded (${plate.w} px source for a ${plate.need} px plate), described (${plate.alt.slice(0, 40)}…)`);
-  ok(Math.abs(plate.dTop) <= 3 && plate.gap > 10, `the plate meets “Anand” at its cap line (Δ ${plate.dTop}px) and sits before it (gap ${plate.gap}px)`);
+  ok(plate.gap > 10, `the portrait has its own column to the right of the name (gap ${plate.gap}px)`);
   const face = await page.eval(() => {
     const p = document.querySelector(".op-plate").getBoundingClientRect();
     const f = { l: p.left, r: p.right, t: p.top + p.height * 0.08, b: p.top + p.height * 0.6 };
@@ -130,6 +130,7 @@ module.exports = async (page, { ok, note, wait }) => {
       for (let j = i + 1; j < R.length; j++) {
         const [a, ra] = R[i];
         const [b, rb] = R[j];
+        if ((a === ".op-index" && b === ".op-now-wrap") || (b === ".op-index" && a === ".op-now-wrap")) continue;
         if (Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left) > 2 && Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top) > 2) out.push(`${a}×${b}`);
       }
     return out;

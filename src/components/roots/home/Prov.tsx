@@ -28,9 +28,9 @@ export function ProvTag({ kind, text }: { kind: ProvKind; text?: string }) {
 }
 
 /** A card in a room, with where it comes from in its corner. */
-export function Prov({ kind, text, children }: { kind: ProvKind; text?: string; children: ReactNode }) {
+export function Prov({ id, kind, text, children }: { id?: string; kind: ProvKind; text?: string; children: ReactNode }) {
   return (
-    <div className="prov" data-prov={kind}>
+    <div id={id} className="prov" data-prov={kind}>
       {children}
       <ProvTag kind={kind} text={text} />
     </div>

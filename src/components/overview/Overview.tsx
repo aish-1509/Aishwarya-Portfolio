@@ -172,11 +172,11 @@ function CareerTile() {
 }
 
 /* ------------------------------------------------------------- projects */
-function ProjectTile({ p, size, id }: { p: Project; size: "lg" | "sm"; id?: string }) {
+function ProjectTile({ p, size }: { p: Project; size: "lg" | "sm" }) {
   const metric = p.metrics?.[0];
   const hue = Number(p.accentHue ?? 220);
   return (
-    <Link id={id} href={`/work/${p.slug}`} className={`ov-tile ov-proj ov-proj-${size}`} data-cursor="Open">
+    <Link href={`/work/${p.slug}`} className={`ov-tile ov-proj ov-proj-${size}`} data-cursor="Open">
       <ViewTransition name={`cover-${p.slug}`} share="morph" default="none">
         <span className="ov-proj-cover">
           <BrandCover slug={p.slug} hue={hue} live={size === "lg"} plate={size === "lg" ? "clamp(56px, 5.4vw, 112px)" : "clamp(44px, 3.6vw, 80px)"} className="ov-proj-art" />
@@ -314,34 +314,39 @@ function MapTile() {
  * content (experience, projects, skills, profile); nothing is drawn as data that isn't data.
  */
 export function Overview() {
-  const featured = projects.filter((p) => p.featured);
-  const rest = projects.filter((p) => !p.featured);
+  const signatures = ["llm-evaluation-panasonic", "aapred", "human-centred-food-research"];
+  const selected = signatures.map((slug) => projects.find((p) => p.slug === slug)!);
   return (
-    <section id="overview" data-section="At a glance" className="ov" aria-labelledby="ov-title" style={{ scrollMarginTop: "var(--nav-h)" }}>
+    <section id="overview" data-section="At a glance" className="ov" aria-labelledby="ov-title">
       <div className="container-wide">
         <header className="ov-head">
-          <Reveal as="h2" id="ov-title" className="ov-h">
-            Everything, at a glance.
-          </Reveal>
-          <Reveal as="p" className="ov-lead" delay={80}>
-            Where I am now, where I come from, and what I’ve built — open any of it for the whole story.
-          </Reveal>
+          <Reveal as="h2" id="ov-title" className="ov-h">Experience and education</Reveal>
+          <p className="ov-lead">AI evaluation at Apple and Panasonic R&amp;D. Computer science at NTU. Engineering at DXC.</p>
         </header>
-        <div className="ov-grid">
-          <NowTile />
-          <CareerTile />
-          {/* "Explore the work" in the opening lands on the first project. */}
-          {featured.map((p, i) => (
-            <ProjectTile key={p.slug} p={p} size="lg" id={i === 0 ? "work" : undefined} />
-          ))}
+        <div className="ov-grid ov-credentials"><NowTile /><CareerTile /></div>
+        <section id="work" className="ov-group" aria-labelledby="signature-title">
+          <h3 id="signature-title">Three signature projects</h3>
+          <div className="ov-grid ov-signatures">{selected.map((p) => <ProjectTile key={p.slug} p={p} size="lg" />)}</div>
+        </section>
+        <div className="ov-grid ov-destinations">
           <LabTile />
+          <Link href="/research" className="ov-tile ov-reading">
+            <span className="ov-k">Research</span><span className="ov-title-lg">What survives a stricter test?</span>
+            <span className="ov-sub">Read the AAPred thesis results and the separate GEPBind manuscript record, with the evaluation protocol for each.</span><Go />
+          </Link>
+          <Link href="/about" className="ov-tile ov-reading">
+            <span className="ov-k">About me</span><span className="ov-title-lg">How I approach a problem</span>
+            <span className="ov-sub">From defining the first benchmark to teaching someone else how to reproduce it.</span><Go />
+          </Link>
           <RootsTile />
-          <StoryTile />
-          {rest.map((p) => (
-            <ProjectTile key={p.slug} p={p} size="sm" />
-          ))}
-          <MapTile />
         </div>
+        <section className="ov-group" aria-labelledby="index-title">
+          <h3 id="index-title">Explore the full portfolio</h3>
+          <div className="ov-grid ov-remaining">
+            <StoryTile /><MapTile />
+            {projects.filter((p) => !signatures.includes(p.slug)).map((p) => <ProjectTile key={p.slug} p={p} size="sm" />)}
+          </div>
+        </section>
       </div>
     </section>
   );

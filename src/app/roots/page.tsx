@@ -6,6 +6,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { Draw } from "@/components/roots/Draw";
+import { ExhibitionGuide } from "@/components/roots/ExhibitionGuide";
 import { RootsHero } from "@/components/roots/RootsHero";
 import { EMBLEMS } from "@/components/roots/Emblems";
 import { Hibiscus, KolamMedallion, Lotus, TileBand, ZariBorder } from "@/components/roots/Ornaments";
@@ -63,6 +64,7 @@ import "./xp-biryani.css";
 import "./xp-rasmalai.css";
 import "./xp-kaveri.css";
 import "./wide.css";
+import "./exhibition.css";
 
 export const metadata = pageMetadata(
   "/roots", "Roots — Woraiyur, Bangalore and Singapore",
@@ -165,18 +167,21 @@ export default function RootsPage() {
               <div className="r-hero-body container-wide" data-tone="night">
                 <p className="r-kicker r-rise" style={vars({ "--rise": 0 })}>
                   <Lotus className="r-kicker-lotus" water={false} />
-                  {hero.kicker}
+                  En Vergal · My Roots · A personal heritage exhibition
                 </p>
                 <p className="r-hero-place r-rise" style={vars({ "--rise": 1 })}>
-                  {hero.place}
+                  Woraiyur · Bangalore · Singapore
                 </p>
                 <h1 id="r-title" className="r-hero-title">
-                  {hero.title}
+                  The places that made me.
                 </h1>
-                <Link className="link mt-4 inline-block" href="/roots/photos">Browse the complete photograph collection →</Link>
                 <p className="r-hero-lead r-rise" style={vars({ "--rise": 3 })}>
-                  {hero.lead}
+                  Family photographs and the places I return to, from the temple tank at Woraiyur to my grandparents’ garden in Bangalore and my life in Singapore.
                 </p>
+                <nav className="exhibit-chapters" aria-label="Enter a chapter">
+                  <a href="#r-story-title">Roots</a><a href="#beginnings">Beginnings</a><a href="#belonging">Belonging</a><a href="#becoming">Becoming</a>
+                </nav>
+                <Link className="exhibit-archive-link" href="/roots/photos">Browse the photograph collection →</Link>
               </div>
               <ZariBorder id="hero" className="r-zari r-hero-zari" />
             </RootsHero>
@@ -189,11 +194,12 @@ export default function RootsPage() {
                     <KolamMedallion className="r-medallion" />
                   </Draw>
                   <Reveal as="p" className="r-kicker r-kicker-ink">
-                    Where we come from
+                    {hero.kicker} · {hero.place}
                   </Reveal>
                   <Reveal as="h2" id="r-story-title" className="r-h2 r-h2-ink" delay={60}>
-                    One place, on both sides.
+                    {hero.title}
                   </Reveal>
+                  <p className="r-leaf-text">{hero.lead}</p>
                   <div className="r-leaves">
                     {leaves.map((t, i) => (
                       <Reveal key={i} className="r-leaf" delay={120 + i * 140} style={vars({ "--n": i })}>
@@ -282,7 +288,8 @@ export default function RootsPage() {
                 <p>{J.srirangam.lines[1]}</p>
               </blockquote>
               <p className="aj-line">{J.srirangam.lines[2]}</p>
-              <PhotoWall ids={["thiruvanaikaval-gopuram", "thiruvanaikaval-corridor", "thiruvanaikaval-gopuram-court", "thiruvanaikaval-garden", "thiruvanaikaval-bananas"]} tone="night" size="lg" />
+              <Plate id="thiruvanaikaval-corridor" className="aj-plate-wide" sizes="(min-width: 1024px) 47vw, 90vw" />
+              <PhotoWall ids={["thiruvanaikaval-gopuram", "thiruvanaikaval-gopuram-court", "thiruvanaikaval-garden", "thiruvanaikaval-bananas"]} tone="night" size="lg" />
               {/* Last, so it adds no space: the place the Kaveri's "Srirangam, in my story" link lands. */}
               <span id="srirangam-step" className="aj-anchor" aria-hidden />
             </AtlasStep>
@@ -397,7 +404,9 @@ export default function RootsPage() {
                   {l}
                 </p>
               ))}
-              <PhotoWall ids={["blr-old-photo", "blr-paati-thatha", "blr-old-building", "blr-creeper-wall"]} tone="night" size="lg" />
+              <Plate id="blr-old-photo" className="exhibit-original" sizes="(min-width: 1024px) 45vw, 90vw" />
+              <PhotoWall ids={["thanjavur-family", "blr-paati-thatha"]} tone="night" size="lg" />
+              <details className="aj-detail"><summary>Bangalore streets from the album</summary><PhotoWall ids={["blr-old-building", "blr-creeper-wall"]} tone="night" /></details>
               {PLACES.bangalore.details?.map((d) => (
                 <details key={d.label} className="aj-detail">
                   <summary>{d.label}</summary>
@@ -454,6 +463,7 @@ export default function RootsPage() {
 
             {/* The little things: a garland, and the index of the house. */}
             <div className="home-little container-wide">
+              <ExhibitionGuide place="house" />
               <h3 className="b-h3">{belonging.littleTitle}</h3>
               <p className="b-sub">{belonging.littleLead}</p>
               <LittleThings />
@@ -488,6 +498,7 @@ export default function RootsPage() {
               </Room>
 
               <Room id="garden">
+                <PhotoWall ids={["blr-garden-front", "blr-hibiscus-garden", "frangipani"]} size="lg" />
                 <div className="room-grid room-grid-garden">
                   <Prov kind="remembered">
                     <HibiscusBloom caption="Thatha's hibiscus — touch the bud." />
@@ -511,6 +522,8 @@ export default function RootsPage() {
               </Room>
 
               <Room id="wash">
+                <h4 className="wall-title">From garden leaves to the wash bowl</h4>
+                <PhotoWall ids={["blr-hibiscus-leaves", "blr-aloe-poster", "blr-hairwash-paste"]} />
                 <HairWash
                   labels={{
                     grind: "Grind them on the stone",
@@ -591,10 +604,12 @@ export default function RootsPage() {
                   <MemoryScene id="banana-leaf" title="A banana-leaf meal" description="A traditional vegetarian meal — not a record of one particular day. The sambar and rasam you cook above are served here." />
                 </Prov>
                 <PhotoWall ids={["blr-lunch-table-man", "blr-lunch-table", "blr-lunch-spread", "blr-lunch-table-2", "blr-lunch-spread-2", "blr-lunch-pans", "blr-tempered-rice", "blr-sweet-rice", "blr-vadam", "blr-appalam", "blr-spice-dabba"]} />
+                <Plate id="blr-breakfast" tone="day" className="exhibit-original" sizes="(min-width: 1024px) 52vw, 90vw" />
                 <Ambience sources={[{ when: "khichdi-lid", kind: "steam", at: ".meal-khichdi" }]} />
               </Room>
 
               <Room id="city">
+                <ExhibitionGuide place="city" />
                 <MemoryScene id="butta" title="Hot butta" description="Roasted on the coals, rubbed with lemon and chilli — a Bangalore taste I remember." />
                 <div className="room-grid room-grid-fit room-grid-city">
                   <Prov kind="remembered">
@@ -616,7 +631,7 @@ export default function RootsPage() {
                   tone="night"
                   ids={["blr-street-night", "blr-streamers", "blr-market-lane", "blr-tree-bloom", "blr-tree-bloom-2", "blr-tree-bloom-3", "blr-house-garden", "blr-house-garden-2", "blr-bookshop", "blr-bookshop-2", "blr-mall-night", "blr-shopfront-night", "blr-auto-lpg", "blr-gas-cylinders"]}
                 />
-                <h4 className="wall-title">Eating out</h4>
+                <h4 id="city-everyday" className="wall-title">Eating out</h4>
                 <PhotoWall
                   tone="night"
                   size="sm"
@@ -635,15 +650,17 @@ export default function RootsPage() {
               </Room>
 
               <Room id="pooja">
+                <Plate id="blr-alankaram" className="exhibit-original" sizes="(min-width: 1024px) 52vw, 90vw" />
+                <nav className="exhibit-object-links" aria-label="Explore the pooja room"><a href="#pooja-light">Brass lamp</a><a href="#pooja-flowers">Flowers</a><a href="#offering">Offering</a><a href="#pooja-bell">Brass bell</a></nav>
                 <Alankaram />
                 <div className="room-grid">
-                  <Prov kind="illustration">
+                  <Prov id="pooja-light" kind="illustration">
                     <LampLight id="pooja-lamp" label="Light the lamp" litLabel="Lit" note="The tall brass lamp of the pooja room." />
                   </Prov>
-                  <Prov kind="remembered">
+                  <Prov id="pooja-flowers" kind="remembered">
                     <FlowerTray title="Flowers from the garden" empty="Pick flowers in Thatha's garden — or here." />
                   </Prov>
-                  <Prov kind="illustration">
+                  <Prov id="pooja-bell" kind="illustration">
                     <PoojaBell title="A brass bell" note="Rung as the pooja begins." />
                   </Prov>
                 </div>
@@ -674,7 +691,7 @@ export default function RootsPage() {
                 <PhotoWall
                   tone="night"
                   className="wall-night"
-                  ids={["blr-candlelit-dinner", "blr-candles", "blr-candlelit-dinner-2", "blr-candles-2", "blr-candles-3", "blr-painting", "blr-roses", "blr-flowers-table", "blr-roses-lilies", "blr-bouquet", "blr-mehendi", "blr-mehendi-2", "blr-anklet", "blr-fridge"]}
+                  ids={["blr-candles", "blr-candlelit-dinner", "blr-candlelit-dinner-2", "blr-candles-2", "blr-candles-3", "blr-painting", "blr-roses", "blr-flowers-table", "blr-roses-lilies", "blr-bouquet", "blr-mehendi", "blr-mehendi-2", "blr-anklet", "blr-fridge"]}
                 />
                 <MemoryShelf title="The memory shelf" note="Everything you've opened in the house, kept for this visit — nothing to collect, nothing to finish." />
                 <Ambience
@@ -695,6 +712,11 @@ export default function RootsPage() {
 
           {/* The return, and every photograph: the map steps away so nothing sits over them. */}
           <AtlasZone mode="off" step="home" tone="night" className="home-after">
+            <section id="family-keepsake" className="exhibit-keepsake container-wide">
+              <Plate id="blr-anklet" className="exhibit-original" sizes="(min-width: 850px) 43vw, 94vw" />
+              <div><p className="r-kicker">Family album · Bangalore</p><h3>Thatha, at the clasp.</h3>
+              <p>Of all the things I carry from Paati and Thatha’s home, there is this small moment. Thatha is fastening my anklet. The photograph brings me back to his hands.</p></div>
+            </section>
             <MemoryScene id="anklet-memory" title="Thatha tying my anklet" description="A memory of my grandfather tying my anklet." />
             <div className="home-return container-wide">
               <Reveal className="b-return-wrap">
@@ -714,7 +736,7 @@ export default function RootsPage() {
             </div>
 
             <div className="home-album container-wide">
-              <Album title="Every photograph" lead="All of them, by what they show — tap any one to see it whole." />
+              <Album title="From the family archive" lead="A selection from the four chapters." />
               <p className="home-illustrative">{H.illustrative}</p>
             </div>
           </AtlasZone>
@@ -762,6 +784,8 @@ export default function RootsPage() {
               </div>
 
               <div className="container-wide b-close">
+                <p className="r-kicker">Epilogue · Becoming</p>
+                <h3 className="exhibit-epilogue">My roots are in India. My life has grown in Singapore.</h3>
                 {becoming.close.map((l, i) => (
                   <Reveal key={i} as="p" className={i ? "b-close-b" : "b-close-a"} delay={i * 120}>
                     {l}

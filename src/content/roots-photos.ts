@@ -158,7 +158,7 @@ import photoDosaTable from "@/assets/images/roots/bangalore/dosa-table.webp";
 import photoHomeShrine from "@/assets/images/roots/bangalore/home-shrine.webp";
 
 export type RootsTheme = "temple" | "family" | "home" | "garden" | "kitchen" | "pooja" | "evening" | "food" | "street" | "city" | "textiles" | "jewellery" | "flowers";
-export type RootsPhoto = { src: StaticImageData; alt: string; caption: string; place: string; theme: RootsTheme; own: boolean; credit: string; consent?: string };
+export type RootsPhoto = { src: StaticImageData; alt: string; caption: string; place: string; theme: RootsTheme; own: boolean; credit: string; date?: string; photographer?: string; consent?: string };
 
 const HERS = "Aishwarya Anand";
 const FAMILY_OK = "Family approval confirmed by her, 8 Nov 2026";
@@ -169,7 +169,7 @@ export const rootsPhotos = {
   "blr-dosa-table": { src: photoDosaTable, alt: "A folded dosa served on a banana leaf, with cups and bowls on a patterned table.", caption: "Breakfast on a banana leaf", theme: "food", place: "Bangalore", own: true, credit: HERS },
   "blr-banana-pot-sun": { src: photoBananaPot, alt: "A young banana plant in a dark pot beside a painted railing.", caption: "Leaves in the sunlight", theme: "garden", place: "Bangalore", own: true, credit: HERS },
   "blr-banana-doorway": { src: photoBananaDoorway, alt: "A potted banana plant beside a blue wall and stone temple steps.", caption: "Banana plant by the doorway", theme: "garden", place: "Bangalore", own: true, credit: HERS },
-  "blr-dining-hall": { src: photoDiningHall, alt: "A busy dining hall with groups gathered around tables.", caption: "At the dining hall", theme: "food", place: "Bangalore", own: true, credit: HERS },
+  "blr-dining-hall": { src: photoDiningHall, alt: "Shoppers sit and stand at illuminated glass display counters, with jewellery lining the walls.", caption: "At the jewellery counters", theme: "jewellery", place: "Bangalore", own: true, credit: HERS },
   "blr-evening-walk": { src: photoEveningWalk, alt: "Two people standing together on a tree-lined street under amber streetlights.", caption: "On an evening walk", theme: "evening", place: "Bangalore", own: true, credit: HERS },
   "kamalavalli-tank": { src: kamalavalliTank, alt: "The temple tank of Kamalavalli Nachiyar Kovil at dusk: a carved stone mandapam stands in still green water, palms behind, a blue-skinned deity figure at the water's edge", caption: "The temple tank at dusk", place: "Woraiyur", theme: "temple", own: true, credit: HERS },
   "kamalavalli-gopuram": { src: kamalavalliGopuram, alt: "The painted rajagopuram of Kamalavalli Nachiyar Kovil, Woraiyur, its gateway marked with the Vaishnava namam", caption: "The rajagopuram, its gateway marked with the namam", place: "Woraiyur", theme: "temple", own: false, credit: "Used with permission" },
@@ -192,7 +192,7 @@ export const rootsPhotos = {
   "blr-anklet": { src: blrAnklet, alt: "Thatha's hands fastening a gold anklet around Aishwarya's ankle — he in a blue kurta, she in green checked pyjamas", caption: "Thatha, fastening an anklet", place: "Bangalore", theme: "family", own: true, credit: HERS, consent: FAMILY_OK },
   "blr-anklet-detail": { src: blrAnkletDetail, alt: "Close: Thatha's fingers closing the clasp of a gold anklet at Aishwarya's ankle; another fine gold chain already on her other ankle", caption: "Thatha's fingers, at the clasp", place: "Bangalore", theme: "family", own: true, credit: HERS, consent: FAMILY_OK },
   "blr-mehendi": { src: blrMehendi, alt: "Two hands and forearms patterned with deep-red mehendi, held palms up", caption: "Mehendi, dark to the fingertips", place: "Bangalore", theme: "textiles", own: true, credit: HERS },
-  "blr-tricolour": { src: blrTricolour, alt: "The Indian tricolour hung at a railing on 14 August 2024, the eve of Independence Day", caption: "The tricolour at the railing, the day before Independence Day, 2024", place: "Bangalore", theme: "home", own: true, credit: HERS },
+  "blr-tricolour": { src: blrTricolour, alt: "The Indian tricolour hung at a railing on 14 August 2024, the eve of Independence Day", caption: "The tricolour at the railing, the day before Independence Day, 2024", place: "Bangalore", date: "2024-08-14", theme: "home", own: true, credit: HERS },
   "blr-painting": { src: blrPainting, alt: "A bright painting of flowers in a red pot under a blue sky, propped on a clothes-drying rack outdoors", caption: "A painting of flowers, out in the sun", place: "Bangalore", theme: "home", own: true, credit: HERS },
   "blr-fridge": { src: blrFridge, alt: "A fridge door crowded with travel magnets — Singapore, Bali, Canada, Qatar, Vietnam and more — under a toy steam engine, painted masks on the wall beside it", caption: "A fridge door of everywhere — Singapore among them", place: "Bangalore", theme: "home", own: true, credit: HERS },
   "blr-offering": { src: blrOffering, alt: "An offering basket held out: a coconut, a banana, pink flowers and strings of white flower buds", caption: "An offering of coconut, banana and flowers", place: "Bangalore", theme: "pooja", own: true, credit: HERS },
@@ -288,7 +288,7 @@ export const rootsPhotos = {
   "blr-fabric-shop": { src: blrFabricShop, alt: "Hands unfolding block-printed cottons on a shop counter", caption: "Block-printed cottons, unfolded", place: "Bangalore", theme: "textiles", own: true, credit: HERS },
   "blr-fabric-bag": { src: blrFabricBag, alt: "Folded printed fabrics in a cloth bag", caption: "Fabrics, bought", place: "Bangalore", theme: "textiles", own: true, credit: HERS },
   "blr-jhumkas": { src: blrJhumkas, alt: "Blue enamel jhumkas with pearl drops on their card, held in a hand", caption: "Blue jhumkas", place: "Bangalore", theme: "jewellery", own: true, credit: HERS },
-  "blr-rangoli": { src: blrRangoli, alt: "A colourful rangoli on a tiled floor: a pink, blue and green lotus pattern with a white border", caption: "A rangoli in colour, Independence Day 2024", place: "Bangalore", theme: "home", own: true, credit: HERS },
+  "blr-rangoli": { src: blrRangoli, alt: "A colourful rangoli on a tiled floor: a pink, blue and green lotus pattern with a white border", caption: "A rangoli in colour, Independence Day 2024", place: "Bangalore", date: "2024-08-15", theme: "home", own: true, credit: HERS },
   "blr-rangoli-2": { src: blrRangoli2, alt: "A second rangoli with a tricolour design, petals scattered round it", caption: "And another, in the tricolour", place: "Bangalore", theme: "home", own: true, credit: HERS },
   "blr-mehendi-2": { src: blrMehendi2, alt: "Mehendi dots and flowers on a palm, another hand beside", caption: "Mehendi, in dots and flowers", place: "Bangalore", theme: "textiles", own: true, credit: HERS },
   "blr-pooja-lamps": { src: blrPoojaLamps, alt: "A pooja dressed with banana leaves, marigolds and roses, two lamps either side of a small wooden shrine", caption: "A pooja, with lamps and marigolds", place: "Bangalore", theme: "pooja", own: true, credit: HERS },

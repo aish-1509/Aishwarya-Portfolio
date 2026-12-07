@@ -264,7 +264,7 @@ export function Nav() {
               animate="show"
               variants={{ hidden: {}, show: { transition: { staggerChildren: reduce ? 0 : 0.06, delayChildren: 0.06 } } }}
             >
-              {NAV_LINKS.map((link, i) => (
+              {[...NAV_LINKS, { href: "/roots", label: "Roots" }].map((link, i) => (
                 <motion.li
                   key={link.href}
                   variants={{

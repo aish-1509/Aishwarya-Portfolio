@@ -54,7 +54,7 @@ module.exports = async (page, { ok, note, wait }) => {
   await page.click("#overview .ov-roots");
   await wait(3000);
   const landed = await page.eval(() => ({ path: location.pathname, title: document.querySelector("#r-title")?.textContent || "", top: Math.round(scrollY) }));
-  ok(landed.path === "/roots" && /Woraiyur/.test(landed.title) && landed.top < 60, `A · it opens the roots at their beginning: "${landed.title}" (scrolled ${landed.top}px)`);
+  ok(landed.path === "/roots" && /The places that made me/.test(landed.title) && landed.top < 60, `A · it opens the roots at their beginning: "${landed.title}" (scrolled ${landed.top}px)`);
   await page.shot("a1-roots-from-home");
   await reach('[data-atlas-step="woraiyur"]');
   const w = await atlas();

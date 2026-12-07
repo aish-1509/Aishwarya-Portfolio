@@ -84,7 +84,7 @@ export function measureLockup(root: HTMLElement): Lockup | null {
     cap,
     l1: { x: r1.left - o.left, base: b1 },
     l2: { x: r2.left - o.left, capTop, align: getComputedStyle(w2.parentElement!).textAlign === "right" ? "right" : "left" },
-    right: main.getBoundingClientRect().right - o.left,
+    right: h1.getBoundingClientRect().right - o.left,
     plate: p ? rel(p) : null,
     split: (b1 + capTop) / 2,
   };
@@ -113,7 +113,7 @@ export function layoutIdentity(it: Identity, L: Lockup): Placed {
   } else {
     const avail1 = L.right - L.l1.x;
     // On a desktop the plate rises into line two's band (19 Nov): a right-set line two stops short of it.
-    const beside = !!L.plate && L.plate.y0 < L.l2.capTop + L.cap * L.n && L.plate.y1 > L.l2.capTop;
+    const beside = !!L.plate && L.plate.x0 < L.right && L.plate.y0 < L.l2.capTop + L.cap * L.n && L.plate.y1 > L.l2.capTop;
     const from2 = L.l2.align === "right" ? (beside ? L.plate!.x1 + L.n * 0.12 : L.l1.x) : L.l2.x;
     const avail2 = L.right - from2;
     g.font = font(L, 100);

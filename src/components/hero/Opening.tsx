@@ -527,7 +527,7 @@ export function Opening() {
             />
           )}
           <p className="op-kicker op-in" style={vars({ "--d": "40ms" })}>
-            {profile.roles.join(" · ")}
+            AI/ML Evaluation Engineer · Data Scientist
           </p>
           <div className="op-lockup">
             <h1 ref={nameRef} className="op-name">
@@ -547,7 +547,7 @@ export function Opening() {
               <span className="op-plate-light" aria-hidden />
               <ViewTransition name="hero-portrait" share="morph" default="none">
                 <span className="op-plate-frame">
-                  <Image src={portrait.src} alt={portrait.alt} fill preload quality={90} placeholder="blur" sizes="(min-width: 2200px) 480px, (min-width: 1180px) 22vw, (min-width: 720px) 300px, 64vw" className="op-photo" />
+                  <Image src={portrait.src} alt={portrait.alt} fill preload quality={90} placeholder="blur" sizes="(min-width: 1800px) 440px, (min-width: 720px) 27vw, 24vw" className="op-photo" />
                   <span className="op-plate-sheen" aria-hidden />
                 </span>
               </ViewTransition>
@@ -555,9 +555,6 @@ export function Opening() {
               <svg className="op-marks" aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none">
                 <path d="M0,10 V0 H10 M90,0 H100 V10 M100,90 V100 H90 M10,100 H0 V90" pathLength={100} vectorEffect="non-scaling-stroke" />
               </svg>
-              <figcaption className="op-caption">
-                <span>Fig. 01</span> {profile.name}, {profile.location}
-              </figcaption>
             </figure>
           </div>
 
@@ -570,7 +567,7 @@ export function Opening() {
             {/* One slot, every sentence stacked in it (so nothing below ever moves): her line, or the role the name has become. */}
             <div className="op-say op-in" style={vars({ "--d": "660ms" })}>
               <p className="op-support" data-on={identity === "name" || undefined} aria-hidden={identity !== "name" || undefined}>
-                I build and evaluate AI systems with precision, curiosity and a human-centred eye — around one question: do they actually work?
+                I test how language models behave under pressure, investigate where retrieval fails, and build machine learning systems that people can rely on.
               </p>
               {IDENTITIES.filter((it) => it.line).map((it) => (
                 <p key={it.id} className="op-say-id" data-on={identity === it.id || undefined} aria-hidden={identity !== it.id || undefined}>
