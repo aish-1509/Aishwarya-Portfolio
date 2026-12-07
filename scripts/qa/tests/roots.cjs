@@ -648,6 +648,7 @@ module.exports = async (page, { ok, note, wait }) => {
   ok(cleared.shelf === 0 && !cleared.doors && cleared.tray === 0, `clearing the shelf (after asking) closes everything again (${JSON.stringify(cleared)})`);
 
   /* ------------------------------------------------ M. Singapore, and the hand-on */
+  await page.eval(() => document.querySelector('[data-atlas-step="singapore"]').scrollIntoView({ block: "start", behavior: "instant" }));
   await readStep("singapore", false);
   const sg = await atlas();
   ok(sg.mode === "split" && sg.place === "singapore" && sg.kinds.join(",") === "family,journey", `Singapore: the map opens out to where she grew up, the journey drawn (${sg.place}; ${sg.kinds.join(", ")})`);
@@ -657,19 +658,35 @@ module.exports = async (page, { ok, note, wait }) => {
   const offEnd = await atlas();
   const next = await page.eval(() => [...document.querySelectorAll(".b-next a")].map((a) => a.getAttribute("href")));
   ok(offEnd.mode === "off" && next.join(" ") === "/story#path /story#career /lab/instruments#skills", `at the end the map steps away and the story hands on (${offEnd.mode}; ${next.join(" ")})`);
+  const nb = await page.box(".b-next-main");
   await page.eval(() => {
     window.__vt = new Set();
-    const t0 = performance.now();
-    const poll = () => {
-      document.documentElement.getAnimations({ subtree: true }).forEach((a) => a.effect?.pseudoElement?.startsWith("::view-transition") && a.animationName && window.__vt.add(a.animationName));
-      if (performance.now() - t0 < 2000) requestAnimationFrame(poll);
+    const record = () => {
+      for (const animation of document.getAnimations()) {
+        if (animation.effect?.pseudoElement?.startsWith("::view-transition") && animation.animationName) {
+          window.__vt.add(animation.animationName);
+        }
+      }
     };
-    requestAnimationFrame(poll);
+    document.querySelector(".b-next-main").addEventListener("click", () => {
+      const until = performance.now() + 10000;
+      const poll = () => {
+        record();
+        if (performance.now() < until && !window.__vt.has("thread-open")) requestAnimationFrame(poll);
+      };
+      requestAnimationFrame(poll);
+    }, { capture: true, once: true });
   });
-  const nb = await page.box(".b-next-main");
   await page.mouse.click(nb.x + nb.width / 2, nb.y + nb.height / 2);
-  await wait(2700);
-  const vtNames = await page.eval(() => [...(window.__vt || [])]);
+  await page.waitFor("#path", 10000);
+  const vtNames = await page.eval(async () => {
+    const until = performance.now() + 10000;
+    while (performance.now() < until && !window.__vt?.has("thread-open")) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    return [...(window.__vt || [])];
+  });
+  await wait(1200);
   const home = await page.eval(() => {
     const el = document.getElementById("path");
     return { path: location.pathname, hash: location.hash, top: el?.getBoundingClientRect().top ?? 9999,
