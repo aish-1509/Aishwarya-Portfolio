@@ -542,7 +542,8 @@ module.exports = async (page, { ok, note, wait }) => {
   await page.shot("j8-morning");
   await room("city");
   // The hot butta (Butta.tsx, 10 Nov): roasted through, then the lemon, then the chilli — by its buttons.
-  await page.eval(() => document.querySelector("#butta .bt-roast").click());
+  await page.eval(() => document.getElementById("butta").scrollIntoView({block: "center", behavior: "instant"}));
+  await page.click("#butta .bt-roast");
   await wait(4200);
   await page.eval(() => document.querySelector("#butta .bt-lemon-btn").click());
   await wait(2600);

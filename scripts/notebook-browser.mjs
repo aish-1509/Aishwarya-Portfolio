@@ -203,6 +203,19 @@ try {
     await p.getByRole("button", { name: "Approve sourced brief" }).waitFor();
     assert.match(await p.locator("#explore blockquote").innerText(), /L1/);
   });
+  await journey("jump across the family home with motion enabled", async (p) => {
+    await p.emulateMedia({ reducedMotion: "no-preference" });
+    await p.setViewportSize({ width: 1440, height: 900 });
+    await p.goto(base + "/roots#home-kitchen");
+    const kitchen = p.locator("#home-kitchen");
+    await kitchen.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "start" }));
+    await p.locator('.day-link[href="#home-night"]').click();
+    await p.waitForFunction(() => {
+      const top = document.getElementById("home-night").getBoundingClientRect().top;
+      return location.hash === "#home-night" && top >= 0 && top < 200;
+    });
+    assert.equal(await p.locator("#home-night").evaluate(el => document.activeElement === el), true);
+  });
   await journey("archive counts, search, sequences and keyboard viewer", async (p) => {
     await p.goto(base + "/roots/photos");
     const figures = p.locator(".archive-library figure");

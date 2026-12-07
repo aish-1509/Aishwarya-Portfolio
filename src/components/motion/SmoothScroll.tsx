@@ -19,8 +19,7 @@ export function SmoothScroll() {
         lerp: 0.1,
         smoothWheel: true,
         wheelMultiplier: 0.95,
-        // Lenis honours each target's scroll-margin-top (globals.css gives every section the nav's height).
-        anchors: true,
+        // HashLinks handles same-page navigation, including jumps over deferred exhibition rooms.
         stopInertiaOnNavigate: true,
       }}
     >
