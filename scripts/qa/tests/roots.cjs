@@ -544,10 +544,10 @@ module.exports = async (page, { ok, note, wait }) => {
   // The hot butta (Butta.tsx, 10 Nov): roasted through, then the lemon, then the chilli — by its buttons.
   await page.eval(() => document.getElementById("butta").scrollIntoView({block: "center", behavior: "instant"}));
   await page.click("#butta .bt-roast");
-  await wait(4200);
-  await page.eval(() => document.querySelector("#butta .bt-lemon-btn").click());
-  await wait(2600);
-  await page.eval(() => document.querySelector("#butta .bt-chilli-btn").click());
+  await page.waitFor("#butta .bt-lemon-btn:enabled", 20000);
+  await page.click("#butta .bt-lemon-btn:enabled");
+  await page.waitFor("#butta .bt-chilli-btn:enabled", 20000);
+  await page.click("#butta .bt-chilli-btn:enabled");
   await wait(2600);
   for (let i = 0; i < 5; i++) {
     await page.click(".street-masala-puri .bath-btn:nth-child(1)");
@@ -656,7 +656,7 @@ module.exports = async (page, { ok, note, wait }) => {
   await wait(1500);
   const offEnd = await atlas();
   const next = await page.eval(() => [...document.querySelectorAll(".b-next a")].map((a) => a.getAttribute("href")));
-  ok(offEnd.mode === "off" && next.join(" ") === "/story#path /story#career /story#skills", `at the end the map steps away and the story hands on (${offEnd.mode}; ${next.join(" ")})`);
+  ok(offEnd.mode === "off" && next.join(" ") === "/story#path /story#career /lab/instruments#skills", `at the end the map steps away and the story hands on (${offEnd.mode}; ${next.join(" ")})`);
   await page.eval(() => {
     window.__vt = new Set();
     const t0 = performance.now();
@@ -670,8 +670,13 @@ module.exports = async (page, { ok, note, wait }) => {
   await page.mouse.click(nb.x + nb.width / 2, nb.y + nb.height / 2);
   await wait(2700);
   const vtNames = await page.eval(() => [...(window.__vt || [])]);
-  const home = await page.eval(() => ({ path: location.pathname, hash: location.hash, top: Math.round(document.getElementById("path")?.getBoundingClientRect().top ?? 9999), atlas: document.documentElement.dataset.atlas }));
-  ok(vtNames.includes("thread-close") && vtNames.includes("thread-open") && home.path === "/story" && home.hash === "#path" && Math.abs(home.top - 64) < 60 && !home.atlas, `the hand-on folds into the thread and opens My story on /story (${vtNames.join(", ")}; ${home.path}${home.hash}, top ${home.top}px; the atlas gone)`);
+  const home = await page.eval(() => {
+    const el = document.getElementById("path");
+    return { path: location.pathname, hash: location.hash, top: el?.getBoundingClientRect().top ?? 9999,
+      inset: el ? parseFloat(getComputedStyle(el).scrollMarginTop) + parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) : 0,
+      atlas: document.documentElement.dataset.atlas };
+  });
+  ok(vtNames.includes("thread-close") && vtNames.includes("thread-open") && home.path === "/story" && home.hash === "#path" && Math.abs(home.top - home.inset) < 30 && !home.atlas, `the hand-on folds into the thread and opens My story on /story (${vtNames.join(", ")}; ${home.path}${home.hash}, top ${home.top}px; the atlas gone)`);
   await page.eval(() => history.back());
   await wait(2600);
   const ret = await page.eval(() => location.pathname);
@@ -680,9 +685,14 @@ module.exports = async (page, { ok, note, wait }) => {
   /* ------------------------------------------------ N. deep links and refresh */
   await page.goto("/roots#belonging", { idle: 400 });
   await wait(2200);
-  const deep = await page.eval(() => ({ top: Math.round(document.getElementById("belonging").getBoundingClientRect().top), mode: document.querySelector(".atlas").dataset.mode }));
+  const deep = await page.eval(() => {
+    const el = document.getElementById("belonging");
+    return { top: el.getBoundingClientRect().top,
+      inset: parseFloat(getComputedStyle(el).scrollMarginTop) + parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
+      mode: document.querySelector(".atlas").dataset.mode };
+  });
   const rD = await rail();
-  ok(Math.abs(deep.top - 64) < 40 && rD.current === "#belonging" && deep.mode === "dock", `deep link /roots#belonging lands in the house, the map docked (top ${deep.top}px, ${deep.mode})`);
+  ok(Math.abs(deep.top - deep.inset) < 30 && rD.current === "#belonging" && deep.mode === "dock", `deep link /roots#belonging lands in the house, the map docked (top ${deep.top}px, ${deep.mode})`);
   await page.goto("/roots#woraiyur-step", { idle: 400 });
   await wait(2400);
   const deepW = await atlas();

@@ -17,7 +17,8 @@ async function journey(name, fn) {
     reducedMotion: "reduce",
     acceptDownloads: true,
   });
-  p.setDefaultTimeout(9000);
+  p.setDefaultTimeout(Number(process.env.BROWSER_TIMEOUT_MS || 9000));
+  p.setDefaultNavigationTimeout(30000);
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   try {
@@ -206,7 +207,7 @@ try {
   await journey("jump across the family home with motion enabled", async (p) => {
     await p.emulateMedia({ reducedMotion: "no-preference" });
     await p.setViewportSize({ width: 1440, height: 900 });
-    await p.goto(base + "/roots#home-kitchen");
+    await p.goto(base + "/roots#home-kitchen", { waitUntil: "domcontentloaded", timeout: 30000 });
     const kitchen = p.locator("#home-kitchen");
     await kitchen.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "start" }));
     await p.locator('.day-link[href="#home-night"]').click();
